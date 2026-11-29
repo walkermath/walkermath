@@ -192,7 +192,7 @@
 
 <div class="space-y-5 text-sm">
   <div class="flex flex-wrap items-baseline gap-3">
-    <a href="/teach" class="hover:text-[var(--accent)]">[&lt; lessons]</a>
+    <a href="/teach/scoring" class="hover:text-[var(--accent)]">[&lt; scoring]</a>
     <h1 class="text-xl font-bold">grading · {title}</h1>
   </div>
 

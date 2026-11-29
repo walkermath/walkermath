@@ -194,7 +194,7 @@
     <section class="{panel} max-w-xl space-y-2">
       <div class="text-lg font-bold">{run.lessonTitle}</div>
       <p>// this delivery has ended.</p>
-      <a class="underline hover:text-[var(--accent)]" href="/teach">&lt;- [lessons]</a>
+      <a class="underline hover:text-[var(--accent)]" href="/teach">&lt;- [home]</a>
     </section>
     <!-- What it collected; Active Feedback can still be marked (it shows when students look back). -->
     <AnswersPanel runId={run.id} />
@@ -224,7 +224,7 @@
     {#if rs.status === 'ended'}
       <section class="{panel} space-y-2">
         <p class="text-sm">// the lesson has ended. students see "the lesson is over".</p>
-        <a class="underline hover:text-[var(--accent)]" href="/teach">&lt;- [lessons]</a>
+        <a class="underline hover:text-[var(--accent)]" href="/teach">&lt;- [home]</a>
       </section>
       <AnswersPanel runId={run.id} />
     {:else}

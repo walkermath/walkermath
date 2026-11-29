@@ -107,6 +107,7 @@ npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0014_c
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0015_lesson_terms.sql
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0016_grades.sql
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0017_ai_grading.sql
+npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0018_site_structure.sql
 
 # production (once each, when you're ready to deploy): the same commands with --remote
 ```
@@ -131,6 +132,7 @@ npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0017_a
 | `0015_lesson_terms.sql` | per lesson: its own tooltips (a word and a definition, shown as a dotted underline). **Run before deploying**: saving a lesson writes this column. Not safe to run twice. |
 | `0016_grades.sql` | grades given after class (long answers, overrides of automatic marks) and "release scores". Until it's run, saving a grade fails and the to-grade list stays empty; nothing else changes. Safe to run twice. |
 | `0017_ai_grading.sql` | which teachers confirmed the AI grading notice. Only matters once AI grading is turned on. Safe to run twice. |
+| `0018_site_structure.sql` | courses, units (their chain and floating lessons), course and unit documents, each class's course, and the teacher's to-do list. Until it's run, Courses and the to-do list are empty and everything else works. Safe to run twice. |
 
 ## 4. Try it locally
 

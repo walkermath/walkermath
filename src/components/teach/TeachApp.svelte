@@ -1,10 +1,18 @@
 <!-- src/components/teach/TeachApp.svelte -->
-<!-- The teacher area shell: Google sign-in, the header and sub-nav, then the screen for `view`. -->
+<!-- The teacher area shell: Google sign-in, the header, the four tabs and each tab's sub-nav, then
+     the screen for `view`.
+       Home        today, the calendar, to-dos
+       Classes     [classes] [reports] [scoring]
+       Curriculum  [library] [courses]   (the lesson builder and shared library live here too)
+       Admin       the teacher allowlist (site admin only) -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import ClassManager from './ClassManager.svelte';
-  import TeachHome from './TeachHome.svelte';
+  import TeachHomeCalendar from './TeachHomeCalendar.svelte';
+  import LessonLibrary from './LessonLibrary.svelte';
+  import CoursesView from './CoursesView.svelte';
+  import ScoringView from './ScoringView.svelte';
   import LessonBuilder from './LessonBuilder.svelte';
   import TeacherAdmin from './TeacherAdmin.svelte';
   import ReportBuilder from './ReportBuilder.svelte';
@@ -12,7 +20,8 @@
   import TeachLive from '../live/TeachLive.svelte';
   import GradeLesson from './GradeLesson.svelte';
 
-  type View = 'home' | 'classes' | 'lesson' | 'live' | 'reports' | 'library' | 'teachers' | 'grade';
+  type View = 'home' | 'classes' | 'reports' | 'scoring' | 'grade' | 'lessons' | 'courses' | 'lesson' | 'library' | 'live' | 'teachers';
+  type Hub = 'home' | 'classes' | 'curriculum' | 'admin';
   type Teacher = {
     email: string;
     displayName: string;
@@ -24,13 +33,37 @@
 
   let { view = 'home' }: { view?: View } = $props();
 
-  const TABS: { view: View; href: string; label: string; admin?: boolean }[] = [
-    { view: 'home', href: '/teach', label: 'lessons' },
-    { view: 'classes', href: '/teach/classes', label: 'classes' },
-    { view: 'reports', href: '/teach/reports', label: 'reports' },
-    { view: 'library', href: '/teach/library', label: 'library' },
-    { view: 'teachers', href: '/teach/teachers', label: 'teachers', admin: true }
+  const HUB_OF: Record<View, Hub> = {
+    home: 'home',
+    live: 'home',
+    classes: 'classes',
+    reports: 'classes',
+    scoring: 'classes',
+    grade: 'classes',
+    lessons: 'curriculum',
+    courses: 'curriculum',
+    lesson: 'curriculum',
+    library: 'curriculum',
+    teachers: 'admin'
+  };
+  const TABS: { hub: Hub; href: string; label: string; admin?: boolean }[] = [
+    { hub: 'home', href: '/teach', label: 'Home' },
+    { hub: 'classes', href: '/teach/classes', label: 'Classes' },
+    { hub: 'curriculum', href: '/teach/lessons', label: 'Curriculum' },
+    { hub: 'admin', href: '/teach/teachers', label: 'Admin', admin: true }
   ];
+  /** Each hub's own buttons. A view not listed (grade, lesson, library) lights up its nearest one. */
+  const SUBNAV: Partial<Record<Hub, { views: View[]; href: string; label: string }[]>> = {
+    classes: [
+      { views: ['classes'], href: '/teach/classes', label: 'classes' },
+      { views: ['reports'], href: '/teach/reports', label: 'reports' },
+      { views: ['scoring', 'grade'], href: '/teach/scoring', label: 'scoring' }
+    ],
+    curriculum: [
+      { views: ['lessons', 'library'], href: '/teach/lessons', label: 'library' },
+      { views: ['courses'], href: '/teach/courses', label: 'courses' }
+    ]
+  };
 
   const SIGNIN_MESSAGES: Record<string, string> = {
     denied: "That Google account isn't on the teacher list. Ask the site admin to add it, or sign in with another account.",
@@ -84,16 +117,23 @@
       <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">walkerMath\teach</h1>
       <p class="text-xs text-[var(--text-muted)] mt-1 help-text">// lessons, classes and live delivery</p>
       {#if teacher}
-        <nav class="flex gap-4 text-sm mt-3">
+        <nav class="flex flex-wrap gap-4 text-sm mt-3" aria-label="Teacher area">
           {#each TABS.filter((t) => !t.admin || teacher?.isAdmin) as t}
             <a
               href={t.href}
-              class="hover:text-[var(--accent)] transition-colors {view === t.view || ((view === 'lesson' || view === 'live') && t.view === 'home')
-                ? 'text-[var(--accent)] font-bold'
-                : ''}">[{t.label}]</a
+              aria-current={HUB_OF[view] === t.hub ? 'page' : undefined}
+              class="hover:text-[var(--accent)] transition-colors {HUB_OF[view] === t.hub ? 'text-[var(--accent)] font-bold underline underline-offset-4' : ''}"
+              >[{t.label}]</a
             >
           {/each}
         </nav>
+        {#if SUBNAV[HUB_OF[view]]}
+          <nav class="flex flex-wrap gap-3 text-xs mt-2 pl-1" aria-label="Section">
+            {#each SUBNAV[HUB_OF[view]] ?? [] as s}
+              <a href={s.href} class="hover:text-[var(--accent)] {s.views.includes(view) ? 'text-[var(--accent)] font-bold' : 'text-[var(--text-muted)]'}">[{s.label}]</a>
+            {/each}
+          </nav>
+        {/if}
       {/if}
     </div>
     {#if teacher}
@@ -130,7 +170,13 @@
       <TeachLive />
     {:else if view === 'grade'}
       {@const lessonId = new URLSearchParams(location.search).get('lesson') ?? ''}
-      {#if lessonId}<GradeLesson {lessonId} />{:else}<p class="text-xs text-[var(--text-muted)]">// pick a lesson to grade from the lessons page.</p>{/if}
+      {#if lessonId}<GradeLesson {lessonId} />{:else}<ScoringView />{/if}
+    {:else if view === 'scoring'}
+      <ScoringView />
+    {:else if view === 'lessons'}
+      <LessonLibrary />
+    {:else if view === 'courses'}
+      <CoursesView />
     {:else if view === 'reports'}
       <ReportBuilder />
     {:else if view === 'library'}
@@ -142,7 +188,7 @@
         <p class="text-xs text-[var(--text-muted)]">only the site admin can manage teachers.</p>
       {/if}
     {:else}
-      <TeachHome />
+      <TeachHomeCalendar />
     {/if}
   {:else if !error}
     <section class="p-6 border border-[var(--border-color)] bg-[var(--bg-surface)] rounded-md space-y-4 max-w-md">

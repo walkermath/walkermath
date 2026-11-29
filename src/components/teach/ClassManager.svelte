@@ -1,10 +1,15 @@
 <!-- src/components/teach/ClassManager.svelte -->
-<!-- Classes, passcodes and alias rosters for the signed-in teacher. -->
+<!-- Classes › classes: classes, passcodes and alias rosters for the signed-in teacher, each class's
+     course (one per class), and its live / next / last delivery with the same buttons as the
+     calendar. -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { PERIODS } from '../../lib/classroom.ts';
   import AliasCards from './AliasCards.svelte';
+  import DeliveryButtons from './DeliveryButtons.svelte';
+  import { addDays } from './days.ts';
+  import { niceDate, todayIso } from './ui.ts';
 
   type Cls = {
     id: string;
@@ -18,11 +23,17 @@
     /** Minutes before a delivery's start time that students may join. */
     earlyJoinMin: number;
     activeAliases?: number;
+    /** The course this class follows, or null. */
+    courseId?: string | null;
   };
+  type Run = { id: string; lessonId: string; lessonTitle: string; classId: string; date: string; startTime: string; status: string; scheduledStart: number };
+  type CourseOpt = { id: string; title: string; active: boolean };
   type Alias = { id: string; alias: string; retired: boolean; devices: number; boardName: string | null };
   type Card = { alias: string; pin: string };
 
   let classes = $state<Cls[]>([]);
+  let courses = $state<CourseOpt[]>([]);
+  let runs = $state<Run[]>([]);
   let loaded = $state(false);
   let error = $state('');
   let busy = $state(false);
@@ -67,7 +78,34 @@
       loaded = true;
     });
 
-  onMount(loadClasses);
+  onMount(async () => {
+    await loadClasses();
+    const today = todayIso();
+    // Courses for each class's course picker, and recent and coming deliveries for its live/next/last.
+    const [c, r] = await Promise.all([
+      api<{ courses: CourseOpt[] }>('/api/teach/courses').catch(() => ({ courses: [] as CourseOpt[] })),
+      api<{ runs: Run[] }>(`/api/teach/runs?from=${addDays(today, -60)}&to=${addDays(today, 59)}`).catch(() => ({ runs: [] as Run[] }))
+    ]);
+    courses = c.courses;
+    runs = r.runs;
+  });
+
+  /** A class's live delivery, its next one, and the last one taught. */
+  function deliveriesOf(classId: string) {
+    const mine = runs.filter((r) => r.classId === classId).sort((a, b) => a.scheduledStart - b.scheduledStart);
+    return {
+      live: mine.find((r) => r.status === 'live') ?? null,
+      next: mine.find((r) => r.status === 'scheduled' && r.date >= todayIso()) ?? null,
+      last: [...mine].reverse().find((r) => r.status === 'ended') ?? null
+    };
+  }
+
+  const setCourse = (courseId: string) =>
+    run(async () => {
+      if (!current) return;
+      current = (await api<{ class: Cls }>(`/api/teach/classes/${current.id}`, { method: 'PATCH', body: { courseId: courseId || null } })).class;
+      await loadClasses();
+    });
 
   function syncEdit(c: Cls) {
     edit = { name: c.name, period: c.period, bellStart: c.bellStart ?? '', bellEnd: c.bellEnd ?? '' };
@@ -284,6 +322,11 @@
           >
             <div class="text-sm font-bold">{c.period} · {c.name}</div>
             <div class="text-xs text-[var(--text-muted)]">{c.activeAliases ?? 0} students · {bells(c)}</div>
+            {#if deliveriesOf(c.id).live}
+              <div class="text-xs text-[var(--accent)] font-bold truncate">live: {deliveriesOf(c.id).live?.lessonTitle}</div>
+            {:else if deliveriesOf(c.id).next}
+              <div class="text-xs text-[var(--text-muted)] truncate">next: {deliveriesOf(c.id).next?.lessonTitle} · {niceDate(deliveriesOf(c.id).next?.date ?? '')}</div>
+            {/if}
           </button>
         </li>
       {/each}
@@ -327,6 +370,42 @@
           </label>
           <button type="button" class={btn} onclick={rotatePasscode} disabled={busy}>[new code]</button>
         </div>
+      </div>
+
+      <!-- course and deliveries -->
+      {@const ds = deliveriesOf(current.id)}
+      <div class="p-5 border border-[var(--border-color)] bg-[var(--bg-surface)] rounded-md space-y-3 text-xs">
+        <div class="font-bold uppercase tracking-wider text-[var(--text-muted)]">// course and lessons</div>
+        <label class="flex flex-wrap items-center gap-2">
+          <span>follows</span>
+          <select
+            class="px-2 py-1 rounded border border-[var(--border-color)] bg-[var(--bg-primary)]"
+            value={current.courseId ?? ''}
+            disabled={busy}
+            onchange={(e) => setCourse((e.currentTarget as HTMLSelectElement).value)}
+          >
+            <option value="">no course</option>
+            {#each courses.filter((c) => c.active || c.id === current?.courseId) as c (c.id)}<option value={c.id}>{c.title}</option>{/each}
+          </select>
+          {#if current.courseId}<a class="underline hover:text-[var(--accent)]" href="/teach/courses?course={current.courseId}">[open course]</a>{/if}
+          <span class="block w-full text-[var(--text-muted)] help-text">
+            // the calendar's [+] suggests this class's next lesson from its course. make courses under Curriculum › courses.
+          </span>
+        </label>
+        <ul class="space-y-2 pt-2 border-t border-[var(--border-color)]">
+          {#each [['live', ds.live], ['next', ds.next], ['last taught', ds.last]] as [word, r] (word)}
+            {#if r && typeof r === 'object'}
+              <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="w-20 text-[var(--text-muted)]">{word}</span>
+                <a class="font-bold hover:text-[var(--accent)]" href="/teach/lesson?id={r.lessonId}">{r.lessonTitle}</a>
+                <span class="text-[var(--text-muted)]">{niceDate(r.date)}</span>
+                <span class="flex-1"></span>
+                <DeliveryButtons run={r} />
+              </li>
+            {/if}
+          {/each}
+          {#if !ds.live && !ds.next && !ds.last}<li class="text-[var(--text-muted)]">// nothing scheduled. use [+] on the Home calendar.</li>{/if}
+        </ul>
       </div>
 
       <!-- settings -->
