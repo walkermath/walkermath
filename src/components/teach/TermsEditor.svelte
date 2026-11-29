@@ -164,7 +164,7 @@
 {#if (offered || open) && !inline}
   <div
     bind:this={box}
-    class="fixed z-50"
+    class="fixed z-[58]"
     style="top: {at.top}px; left: {at.left}px"
     role={open ? 'dialog' : undefined}
     aria-label={open ? 'Add a tooltip' : undefined}

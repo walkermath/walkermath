@@ -12,8 +12,8 @@
   <p class="text-xs {label} help-text">// students type ^ for powers, sqrt() for roots and i for the imaginary unit.</p>
 {:else}
   <div class="space-y-1">
-    <label class="flex items-center gap-2">
-      <span class="{label} whitespace-nowrap">answer key (optional, students never see it)</span>
+    <label class="block space-y-1">
+      <span class="{label} block">answer key (optional, students never see it)</span>
       <input class="{field} p-1" bind:value={q.answer} maxlength={QUESTION_LIMITS.answer} autocomplete="off" spellcheck="false" placeholder="(x+5)(x+2)   or   x=±3" />
     </label>
     {#if q.answer.trim()}

@@ -23,6 +23,9 @@
   import PageView from './PageView.svelte';
 
   const lessonTerms = useTerms();
+  /** The same hint in every answer box, so it never suggests what to type. */
+  const ANSWER_PROMPT = 'enter your answer here';
+
   let {
     module,
     pages = [],
@@ -328,7 +331,7 @@
               autocomplete="off"
               class={field}
               aria-label="Answer to question {i + 1}"
-              placeholder={editable ? (numberRule(q) ? (q.format === 'percent' ? 'a percent, like 84.13' : 'a decimal number') : 'a number (3/4 and -2.5 work)') : ''}
+              placeholder={editable ? ANSWER_PROMPT : ''}
               maxlength={ANSWER_LIMITS.number}
               value={mine[q.id] ?? ''}
               disabled={!editable}
@@ -338,7 +341,7 @@
           {:else if q.kind === 'math'}
             <MathInput
               ariaLabel="Answer to question {i + 1}"
-              placeholder={editable ? 'type it like (x+2)(x+5) or x=7, or use the buttons' : ''}
+              placeholder={editable ? ANSWER_PROMPT : ''}
               maxlength={ANSWER_LIMITS.math}
               value={mine[q.id] ?? ''}
               disabled={!editable}
@@ -350,7 +353,7 @@
               rows="6"
               class={field}
               aria-label="Answer to question {i + 1}"
-              placeholder={editable ? 'write your answer in full sentences' : ''}
+              placeholder={editable ? ANSWER_PROMPT : ''}
               maxlength={ANSWER_LIMITS.long}
               value={mine[q.id] ?? ''}
               disabled={!editable}
@@ -362,7 +365,7 @@
               rows="2"
               class={field}
               aria-label="Answer to question {i + 1}"
-              placeholder={editable ? 'your answer' : ''}
+              placeholder={editable ? ANSWER_PROMPT : ''}
               maxlength={ANSWER_LIMITS.text}
               value={mine[q.id] ?? ''}
               disabled={!editable}
@@ -468,6 +471,7 @@
           <textarea
             rows="4"
             class={field}
+            placeholder={editable ? ANSWER_PROMPT : ''}
             maxlength={ANSWER_LIMITS.short}
             value={mine.short ?? ''}
             disabled={!editable}

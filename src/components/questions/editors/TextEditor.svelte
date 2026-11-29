@@ -36,8 +36,8 @@
 {/if}
 
 {#if !keyless}
-  <label class="flex items-center gap-2">
-    <span class="{label} whitespace-nowrap">answer key (optional, students never see it)</span>
+  <label class="block space-y-1">
+    <span class="{label} block">answer key (optional, students never see it)</span>
     <input
       class="{field} p-1"
       bind:value={q.answer}
