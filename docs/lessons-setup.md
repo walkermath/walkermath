@@ -105,9 +105,10 @@ npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0012_f
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0013_early_join.sql
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0014_checklist.sql
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0015_lesson_terms.sql
-npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0016_grades.sql
-npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0017_ai_grading.sql
+npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0016_scores.sql
+npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0017_ai_scoring.sql
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0018_site_structure.sql
+npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0019_rename_grade_tables.sql
 
 # production (once each, when you're ready to deploy): the same commands with --remote
 ```
@@ -130,9 +131,10 @@ npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0018_s
 | `0013_early_join.sql` | per class: how many minutes before the start time students may join (default 3). **Run before deploying the code that uses it**: the live lesson lookups read this column. Not safe to run twice (adds a column). |
 | `0014_checklist.sql` | per lesson: the readiness checklist students tick when they join it (set in the lesson builder). **Run before deploying**: saving a lesson writes this column. Not safe to run twice. |
 | `0015_lesson_terms.sql` | per lesson: its own tooltips (a word and a definition, shown as a dotted underline). **Run before deploying**: saving a lesson writes this column. Not safe to run twice. |
-| `0016_grades.sql` | scores given after class (long answers, overrides of automatic marks) and "release scores". Until it's run, saving a score fails and the scoring list stays empty; nothing else changes. Safe to run twice. |
-| `0017_ai_grading.sql` | which teachers confirmed the AI scoring notice. Only matters once AI scoring is turned on. Safe to run twice. |
+| `0016_scores.sql` | scores given after class (long answers, overrides of automatic marks) and "release scores". Until it's run, saving a score fails and the scoring list stays empty; nothing else changes. Safe to run twice. |
+| `0017_ai_scoring.sql` | which teachers confirmed the AI scoring notice. Only matters once AI scoring is turned on. Safe to run twice. |
 | `0018_site_structure.sql` | courses, units (their chain and floating lessons), course and unit documents, each class's course, and the teacher's to-do list. Until it's run, Courses and the to-do list are empty and everything else works. Safe to run twice. |
+| `0019_rename_grade_tables.sql` | only if the first version of 0016 already ran: drops its unused `grades` and `grade_releases` tables and makes `question_scores` and `score_releases`. Harmless otherwise. Safe to run twice. |
 
 ## 4. Try it locally
 

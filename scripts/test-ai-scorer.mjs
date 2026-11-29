@@ -1,11 +1,11 @@
-// scripts/test-ai-grader.mjs
-// The AI grader's pure parts (src/lib/server/aiGrader.ts): the off switches, what goes into the
+// scripts/test-ai-scorer.mjs
+// The AI scorer's pure parts (src/lib/server/aiScorer.ts): the off switches, what goes into the
 // prompt, and reading the reply. The full flow is in test-lessons-api.mjs, with a stand-in grader.
-//   npm run test:ai-grader
+//   npm run test:ai-scorer
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { aiAvailable, buildPrompt, parseSuggestion, redact } from '../src/lib/server/aiGrader.ts';
+import { aiAvailable, buildPrompt, parseSuggestion, redact } from '../src/lib/server/aiScorer.ts';
 
 test('off unless the setting is "on" AND there is a key', () => {
   assert.equal(aiAvailable({}), false);

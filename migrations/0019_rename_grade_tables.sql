@@ -1,11 +1,12 @@
--- migrations/0016_grades.sql
--- Grades a person (or, later, the AI grader) gave: a long answer's points and comment, or an
--- override of an automatic ✓/✗ ("give credit"). One row per student, question and delivery.
--- Automatic grades are never stored: they're worked out from the delivery's frozen key and the
--- answer. A row always wins over the automatic grade. Students see rows only once the module is
--- released for that delivery (grade_releases). Deleted with the delivery or the student's alias.
--- Run once: the tables are created only if missing, so running it twice is harmless.
-CREATE TABLE IF NOT EXISTS grades (
+-- migrations/0019_rename_grade_tables.sql
+-- For databases where the first version of migration 0016 already ran: it made the tables
+-- grades and grade_releases, now called question_scores and score_releases (lesson scores aren't a
+-- school record, so nothing is called a grade). The old tables were never used, so they're dropped
+-- (any rows in them go too) and the new ones made as 0016 makes them. Safe to run twice, and
+-- harmless where 0016 was first run in its new form.
+DROP TABLE IF EXISTS grade_releases;
+DROP TABLE IF EXISTS grades;
+CREATE TABLE IF NOT EXISTS question_scores (
   run_id      TEXT NOT NULL REFERENCES lesson_runs(id) ON DELETE CASCADE,
   module_id   TEXT NOT NULL,                   -- the module's id in the run's snapshot
   alias_id    TEXT NOT NULL REFERENCES student_aliases(id) ON DELETE CASCADE,
@@ -18,10 +19,10 @@ CREATE TABLE IF NOT EXISTS grades (
   updated_at  INTEGER NOT NULL,
   PRIMARY KEY (run_id, module_id, alias_id, question_id)
 );
-CREATE INDEX IF NOT EXISTS idx_grades_alias ON grades (alias_id);
+CREATE INDEX IF NOT EXISTS idx_question_scores_alias ON question_scores (alias_id);
 
--- "Release scores": one row per delivery and module. Grades given after release show right away.
-CREATE TABLE IF NOT EXISTS grade_releases (
+-- "Release scores": one row per delivery and module. Scores given after release show right away.
+CREATE TABLE IF NOT EXISTS score_releases (
   run_id      TEXT NOT NULL REFERENCES lesson_runs(id) ON DELETE CASCADE,
   module_id   TEXT NOT NULL,
   released_at INTEGER NOT NULL,

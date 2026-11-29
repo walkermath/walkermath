@@ -1,4 +1,4 @@
-// src/lib/server/aiGrader.ts
+// src/lib/server/aiScorer.ts
 // AI scoring suggestions for long answers (Phase 7 of the question handler). Built, but OFF:
 //   1. The Worker setting LLM_SCORING must be "on"   (npx wrangler secret put LLM_SCORING)
 //   2. An API key must be set                         (npx wrangler secret put LLM_API_KEY)
@@ -18,7 +18,7 @@
 // in production.
 
 import { pointsOf, questionsOf, type Question } from '../questions/index.ts';
-import { gradedModules, GRADE_COMMENT_MAX } from './grades.ts';
+import { gradedModules, GRADE_COMMENT_MAX } from './questionScores.ts';
 
 export const AI_BATCH = 25;
 const CONCURRENCY = 4;
@@ -169,7 +169,7 @@ export async function suggestGrades(
       .bind(r.id, req.moduleId)
       .all();
     const { results: have } = await db
-      .prepare('SELECT alias_id, source, answer FROM grades WHERE run_id = ?1 AND module_id = ?2 AND question_id = ?3')
+      .prepare('SELECT alias_id, source, answer FROM question_scores WHERE run_id = ?1 AND module_id = ?2 AND question_id = ?3')
       .bind(r.id, req.moduleId, req.questionId)
       .all();
     const had = new Map((have as any[]).map((g) => [g.alias_id, g]));
@@ -209,12 +209,12 @@ export async function suggestGrades(
         stmts.push(
           db
             .prepare(
-              `INSERT INTO grades (run_id, module_id, alias_id, question_id, score, max, comment, source, answer, updated_at)
+              `INSERT INTO question_scores (run_id, module_id, alias_id, question_id, score, max, comment, source, answer, updated_at)
                VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'llm', ?8, ?9)
                ON CONFLICT (run_id, module_id, alias_id, question_id) DO UPDATE SET
                  score = excluded.score, max = excluded.max, comment = excluded.comment, source = 'llm',
                  answer = excluded.answer, updated_at = excluded.updated_at
-               WHERE grades.source = 'llm'`
+               WHERE question_scores.source = 'llm'`
             )
             .bind(t.runId, req.moduleId, t.aliasId, t.q.id, s.score, pointsOf(t.q), s.feedback, t.answer.slice(0, 2000), now)
         );

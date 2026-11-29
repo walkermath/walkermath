@@ -1246,7 +1246,7 @@ console.log('grading after class');
   assert.deepEqual([pa.points[bw.id].total, pa.marks[bw.id][qn]], [4, false], 'clearing an override goes back to the automatic mark');
   await R(false);
   assert.ok((await list()).find((x) => x.lessonId === l.id), 'taking a release back puts it on the list again');
-  const n = () => env.DB.sql.prepare('SELECT (SELECT COUNT(*) FROM grades WHERE run_id = ?1) + (SELECT COUNT(*) FROM grade_releases WHERE run_id = ?1) n').get(run.id).n;
+  const n = () => env.DB.sql.prepare('SELECT (SELECT COUNT(*) FROM question_scores WHERE run_id = ?1) + (SELECT COUNT(*) FROM score_releases WHERE run_id = ?1) n').get(run.id).n;
   assert.equal(n(), 1);
   env.DB.sql.prepare('DELETE FROM lesson_runs WHERE id = ?').run(run.id);
   assert.equal(n(), 0, 'deleted with the delivery');

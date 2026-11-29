@@ -12,7 +12,7 @@ import { questionMark, questionsOf, type QuestionMark } from '../questions/index
 import type { FeedbackByModule } from '../lesson/feedback.ts';
 import { pagesOf, type Page, type RoomModule } from '../lesson/room.ts';
 import { studentFeedback } from './feedback.ts';
-import { gradedModules, releasedModules, studentGrades, studentModuleScore } from './grades.ts';
+import { gradedModules, releasedModules, studentGrades, studentModuleScore } from './questionScores.ts';
 import { roomModules } from './live.ts';
 import { studentNotes } from './notes.ts';
 import type { Student } from './sessions.ts';

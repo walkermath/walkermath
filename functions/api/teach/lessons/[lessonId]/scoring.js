@@ -9,11 +9,11 @@
 //   POST { acknowledgeAi: true } -> { ok }   the teacher confirms the acceptable use notice
 //   POST { suggest: { runIds, moduleId, questionId } } -> { suggested, review, left }
 //        AI suggestions for a long answer (off unless LLM_GRADING is "on" and a key is set; see
-//        src/lib/server/aiGrader.ts). The GET's `ai` says whether it's on and confirmed.
+//        src/lib/server/aiScorer.ts). The GET's `ai` says whether it's on and confirmed.
 
 import { fail, json, readJson } from '../../../../../src/lib/server/http.ts';
-import { cleanGradeInputs, gradingView, saveGrades, setReleased } from '../../../../../src/lib/server/grades.ts';
-import { acknowledgeAi, aiAcknowledged, aiAvailable, suggestGrades } from '../../../../../src/lib/server/aiGrader.ts';
+import { cleanGradeInputs, gradingView, saveGrades, setReleased } from '../../../../../src/lib/server/questionScores.ts';
+import { acknowledgeAi, aiAcknowledged, aiAvailable, suggestGrades } from '../../../../../src/lib/server/aiScorer.ts';
 
 const isId = (v) => typeof v === 'string' && v.length > 0 && v.length <= 64;
 
