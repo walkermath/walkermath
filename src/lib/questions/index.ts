@@ -153,11 +153,13 @@ export const questionTags = (q: Question): string[] => kindOf(q.kind).tags(q);
 
 /**
  * The questions a module asks, or [] if it asks none: a prompt (Bellwork, Check-in, Exit ticket),
- * or an Active Feedback activity. The one answer to "does this module have questions?"
+ * an Active Feedback activity, or an Independent work short answer the teacher grades after class
+ * (one long-answer question, id 'short'). The one answer to "does this module have questions?"
  */
 export function questionsOf(m: { type: string; config: any } | null | undefined): Question[] {
   const c = m?.config;
   if (!c || !Array.isArray(c.questions)) return [];
   if (m!.type === 'prompt' || (m!.type === 'activity' && c.category === 'feedback')) return c.questions;
+  if (m!.type === 'independent' && c.response === 'short') return c.questions.slice(0, 1);
   return [];
 }

@@ -305,7 +305,8 @@ export function buildReport(data: ReportData, req: ReportRequest): Sheet[] {
         inst.columns.push({ header: head('Best score'), value: (run, s) => best.get(`${run.id}|${item.moduleId}|${s.id}`) ?? null });
       } else if (item.kind === 'results') {
         const total = moduleQuestions(mod!).filter((q) => q.answer !== '').length;
-        inst.columns.push({
+        // (No "Correct" column when nothing has a key: only long answers, graded by the teacher.)
+        if (total) inst.columns.push({
           header: head(`Correct (of ${total})`),
           value: (run, s) => {
             const m = find(run);

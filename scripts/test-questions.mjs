@@ -269,3 +269,21 @@ test('scoreModule: stored grades win, then Active Feedback marks, then the key',
   const fb = scoreModule([{ id: 'f', kind: 'text', text: 't', choices: [], answer: '', points: 2 }], { f: 'x' }, {}, { f: 'partial' });
   assert.deepEqual([fb.total, fb.max, fb.questions[0].source], [1, 2, 'feedback']);
 });
+
+test('Independent work: a short answer can be graded after class, as one long-answer question keyed "short"', async () => {
+  const { cleanModule, splitModule, publicModule, joinModule } = await import('../src/lib/lesson/modules.ts');
+  const base = { id: '00000000-0000-4000-8000-000000000001', type: 'independent', title: 'Practice', plannedSec: 600, pacing: 'flex', config: { instructions: 'Do 1-10', links: [], response: 'short' } };
+  const plain = cleanModule(structuredClone(base), 0);
+  assert.equal(plain.config.questions, undefined, 'not graded unless the teacher turns it on: exactly as before');
+  assert.deepEqual(Q.questionsOf(plain), []);
+  const graded = cleanModule({ ...structuredClone(base), config: { ...base.config, questions: [{ id: 'anything', kind: 'text', points: 3, rubric: 'Shows work' }] } }, 0);
+  assert.deepEqual(graded.config.questions, [{ id: 'short', kind: 'long', text: 'Written response', choices: [], answer: '', points: 3, rubric: 'Shows work' }]);
+  assert.equal(Q.questionsOf(graded)[0].id, 'short', 'answers already saved under "short" line up');
+  const tapped = cleanModule({ ...structuredClone(base), config: { ...base.config, response: 'done', questions: [{}] } }, 0);
+  assert.equal(tapped.config.questions, undefined, 'only a short answer can be graded');
+  assert.ok(!JSON.stringify(publicModule(graded)).includes('Shows work'), 'the rubric stays private');
+  const s = splitModule(graded);
+  assert.equal(joinModule(s.config, s.private, 'independent').questions[0].rubric, 'Shows work');
+  const { scoreModule } = await import('../src/lib/questions/score.ts');
+  assert.deepEqual([scoreModule(Q.questionsOf(graded), { short: 'my work' }).pending, scoreModule(Q.questionsOf(graded), { short: 'my work' }).max], [1, 3]);
+});

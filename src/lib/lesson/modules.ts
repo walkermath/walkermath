@@ -7,7 +7,7 @@
 // and publicModule() is the only shape that will ever be sent to students.
 
 import { cleanLine, cleanText, isUuid, newUuid } from './clean.ts';
-import { cleanQuestions, KEYLESS_KINDS, newQuestion as registryNewQuestion, type Question, type QuestionKind } from '../questions/index.ts';
+import { cleanPoints, cleanQuestions, KEYLESS_KINDS, newQuestion as registryNewQuestion, QUESTION_LIMITS, type Question, type QuestionKind } from '../questions/index.ts';
 import { splitSlides } from './slides.ts';
 import { STEP_SEC } from './time.ts';
 import { cleanChecklist } from './checklist.ts';
@@ -143,6 +143,30 @@ export interface IndependentConfig {
   instructions: string;
   links: Link[];
   response: 'none' | 'done' | 'short';
+  /**
+   * A short answer the teacher grades after class: one long-answer question with the id 'short'
+   * (the key the answers have always been saved under), holding its points and private rubric.
+   * Absent = not graded, exactly as before. See independentQuestion().
+   */
+  questions?: Question[];
+}
+
+/** The id of an Independent work short answer's question: the answers' own key. */
+export const SHORT_ID = 'short';
+
+/** An Independent short answer as a long-answer question (points and rubric from the teacher). */
+export function independentQuestion(raw: any): Question {
+  const points = cleanPoints(raw?.points);
+  const rubric = cleanText(raw?.rubric, QUESTION_LIMITS.rubric);
+  return {
+    id: SHORT_ID,
+    kind: 'long',
+    text: 'Written response',
+    choices: [],
+    answer: '',
+    ...(points !== 1 ? { points } : {}),
+    ...(rubric ? { rubric } : {})
+  };
 }
 
 export type ModuleConfig = PromptConfig | NotesConfig | ActivityConfig | IndependentConfig;
@@ -438,7 +462,9 @@ function cleanConfig(type: ModuleType, c: any, where: string): ModuleConfig | st
       const links = cleanLinks(c.links);
       if (typeof links === 'string') return `${where}: ${links}`;
       const response = ['none', 'done', 'short'].includes(c.response) ? c.response : 'done';
-      return { instructions: cleanText(c.instructions, LIMITS.text), links, response };
+      // Graded after class: only a short answer can be, and it's one question (see independentQuestion).
+      const graded = response === 'short' && Array.isArray(c.questions) && c.questions.length > 0;
+      return { instructions: cleanText(c.instructions, LIMITS.text), links, response, ...(graded ? { questions: [independentQuestion(c.questions[0])] } : {}) };
     }
   }
 }

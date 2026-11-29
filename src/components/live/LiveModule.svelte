@@ -452,6 +452,17 @@
       {@render questionList()}
     {:else if spec?.kind === 'short'}
       {#if student}
+        {#if points?.questions.short}
+          {@const p = points.questions.short}
+          <p class="text-sm">
+            {#if p.status === 'pending'}<span class={label}>not graded yet · {p.of} point{p.of === 1 ? '' : 's'}</span>{:else}<span class="font-bold">{p.points} / {p.of} point{p.of === 1 ? '' : 's'}</span>{/if}
+          </p>
+          {#if p.comment}
+            <p class="text-sm p-2 rounded border-l-4 border-[var(--accent)] bg-[var(--accent)]/5">
+              <span class="{label} text-xs">from your teacher:</span> {p.comment}
+            </p>
+          {/if}
+        {/if}
         <label class="block space-y-1">
           <span class="text-sm font-bold">your answer</span>
           <textarea

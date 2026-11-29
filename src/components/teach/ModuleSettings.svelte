@@ -300,6 +300,53 @@
             <option value="short">a short answer (collected at the end)</option>
           </select>
         </label>
+        {#if module.config.response === 'short'}
+          {@const graded = (module.config.questions ?? [])[0]}
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={!!graded}
+              onchange={(e) => {
+                if (e.currentTarget.checked) module.config.questions = [{ id: 'short', kind: 'long', text: 'Written response', choices: [], answer: '' }];
+                else delete module.config.questions;
+              }}
+            />
+            I'll grade it after class
+            <span class="{label} help-text">(points and a comment, from the to-grade list; students see them when you release scores)</span>
+          </label>
+          {#if graded}
+            <div class="pl-6 space-y-2">
+              <label class="flex items-center gap-2">
+                <span class={label}>worth</span>
+                <input
+                  type="number"
+                  class="{field} w-20 p-1"
+                  min="0.5"
+                  max="100"
+                  step="0.5"
+                  value={graded.points ?? 1}
+                  onchange={(e) => {
+                    const n = Number(e.currentTarget.value);
+                    if (n === 1 || !Number.isFinite(n)) delete graded.points;
+                    else graded.points = n;
+                  }}
+                />
+                <span class={label}>point{(graded.points ?? 1) === 1 ? '' : 's'}</span>
+              </label>
+              <label class="block space-y-1">
+                <span class={label}>rubric (optional, students never see it)</span>
+                <textarea
+                  class={field}
+                  rows="2"
+                  maxlength="1000"
+                  value={graded.rubric ?? ''}
+                  oninput={(e) => (e.currentTarget.value.trim() ? (graded.rubric = e.currentTarget.value) : delete graded.rubric)}
+                  placeholder="What a full-credit answer has"
+                ></textarea>
+              </label>
+            </div>
+          {/if}
+        {/if}
       {/if}
     </div>
   {/if}
