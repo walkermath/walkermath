@@ -63,12 +63,15 @@ export async function releasesForRuns(db: any, runIds: string[]): Promise<Map<st
   return new Map((results as any[]).map((r) => [`${r.run_id}|${r.module_id}`, Number(r.released_at)]));
 }
 
-/** One student's released grades in a run: module id -> question id -> grade. Unreleased modules are left out. */
+/**
+ * One student's released grades in a run: module id -> question id -> grade. Unreleased modules
+ * are left out, and so are AI suggestions (source 'llm'): a student only ever sees a teacher's grade.
+ */
 export async function studentGrades(db: any, runId: string, aliasId: string): Promise<Record<string, Record<string, StoredGrade>>> {
   const { results } = await db
     .prepare(
       `SELECT g.* FROM grades g JOIN grade_releases r ON r.run_id = g.run_id AND r.module_id = g.module_id
-       WHERE g.run_id = ?1 AND g.alias_id = ?2`
+       WHERE g.run_id = ?1 AND g.alias_id = ?2 AND g.source = 'teacher'`
     )
     .bind(runId, aliasId)
     .all();
@@ -219,20 +222,22 @@ export function waitingIn(
 ): RunWaiting {
   let toGrade = 0;
   let toRelease = 0;
-  const graded = new Set(grades.map((g) => `${g.moduleId}|${g.aliasId}|${g.questionId}`));
+  // An AI suggestion isn't a grade until the teacher accepts it.
+  const mine = grades.filter((g) => g.source === 'teacher');
+  const graded = new Set(mine.map((g) => `${g.moduleId}|${g.aliasId}|${g.questionId}`));
   for (const m of gradedModules(lesson)) {
     const qs = questionsOf(m);
-    const mine = subs.filter((s) => s.moduleId === m.id);
+    const handedIn = subs.filter((s) => s.moduleId === m.id);
     let answered = false;
     for (const q of qs) {
       if (q.kind !== 'long') continue;
-      for (const s of mine) {
+      for (const s of handedIn) {
         if (!(s.answers?.[q.id] ?? '').trim()) continue;
         answered = true;
         if (!graded.has(`${m.id}|${s.aliasId}|${q.id}`)) toGrade++;
       }
     }
-    const hasGrades = grades.some((g) => g.moduleId === m.id);
+    const hasGrades = mine.some((g) => g.moduleId === m.id);
     if ((hasGrades || (isHandGraded(qs) && answered)) && !released(m.id)) toRelease++;
   }
   return { toGrade, toRelease };

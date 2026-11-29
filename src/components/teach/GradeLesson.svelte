@@ -4,7 +4,9 @@
        - Automatically marked questions: answers grouped by what was written, with the automatic
          mark; "give credit" overrides a whole group (or one student) with full or partial points.
      Release scores per module, per period or for every period shown. Students see grades and
-     comments only after release. Scores come from the same scoreModule the reports use. -->
+     comments only after release. Scores come from the same scoreModule the reports use.
+     AI suggestions for long answers (only if the site has AI grading on, after the teacher
+     confirms the acceptable use notice): each one waits for the teacher to accept or change it. -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
@@ -35,15 +37,21 @@
   let shown = $state<Set<string>>(new Set());
   let ungradedOnly = $state(false);
   let openGroup = $state<string | null>(null);
+  /** AI suggestions: on for this site? confirmed by this teacher? */
+  let ai = $state({ available: false, acknowledged: false });
+  let notice = $state<{ moduleId: string; q: Question } | null>(null);
+  let noticeChecked = $state(false);
+  let suggesting = $state<string | null>(null);
 
-  onMount(load);
-  async function load() {
-    loading = true;
+  onMount(() => load(true));
+  async function load(first = false) {
+    if (first) loading = true;
     try {
-      const v = await api<{ lesson: { title: string }; runs: Run[] }>(`/api/teach/lessons/${lessonId}/grading`);
+      const v = await api<{ lesson: { title: string }; runs: Run[]; ai?: { available: boolean; acknowledged: boolean } }>(`/api/teach/lessons/${lessonId}/grading`);
       title = v.lesson.title;
       runs = v.runs;
-      shown = new Set(v.runs.map((r) => r.id));
+      ai = v.ai ?? { available: false, acknowledged: false };
+      if (first) shown = new Set(v.runs.map((r) => r.id));
       error = '';
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not load this lesson.';
@@ -127,7 +135,57 @@
     }
   }
 
-  const ungradedIn = (moduleId: string, q: Question) => (q.kind === 'long' ? answersTo(moduleId, q).filter((a) => !a.grade).length : 0);
+  /** Not graded yet: no grade, or only an AI suggestion waiting for the teacher. */
+  const ungraded = (a: { grade?: Grade }) => !a.grade || a.grade.source === 'llm';
+  const ungradedIn = (moduleId: string, q: Question) => (q.kind === 'long' ? answersTo(moduleId, q).filter(ungraded).length : 0);
+
+  /** Accept AI suggestions as they are (they become the teacher's grades). */
+  function accept(moduleId: string, list: ReturnType<typeof answersTo>) {
+    const s = list.filter((a) => a.grade?.source === 'llm');
+    save(moduleId, s.map((a) => ({ runId: a.runId, aliasId: a.aliasId, questionId: a.q.id, score: a.grade!.score, comment: a.grade!.comment })));
+  }
+
+  async function suggest(moduleId: string, q: Question) {
+    if (!ai.acknowledged) {
+      notice = { moduleId, q };
+      noticeChecked = false;
+      return;
+    }
+    suggesting = q.id;
+    let total = 0;
+    let review = 0;
+    try {
+      for (let round = 0; round < 20; round++) {
+        status = `asking the AI… ${total} suggested so far`;
+        const r = await api<{ suggested: number; review: number; left: number; error?: string }>(`/api/teach/lessons/${lessonId}/grading`, {
+          body: { suggest: { runIds: visible.map((x) => x.id), moduleId, questionId: q.id } }
+        });
+        total += r.suggested;
+        review += r.review;
+        if (r.error) status = r.error;
+        if (!r.left || !r.suggested) break;
+      }
+      await load();
+      status = `${total} AI suggestion${total === 1 ? '' : 's'} to review${review ? `; ${review} couldn't be scored: grade those yourself` : ''}.`;
+    } catch (e) {
+      status = e instanceof ApiError ? e.message : 'Could not reach the AI grader.';
+    } finally {
+      suggesting = null;
+    }
+  }
+
+  async function confirmNotice() {
+    if (!notice || !noticeChecked) return;
+    try {
+      await api(`/api/teach/lessons/${lessonId}/grading`, { body: { acknowledgeAi: true } });
+      ai.acknowledged = true;
+      const n = notice;
+      notice = null;
+      suggest(n.moduleId, n.q);
+    } catch (e) {
+      status = e instanceof ApiError ? e.message : 'Could not save that.';
+    }
+  }
   const time = (ms: number) => new Date(ms).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const plain = (s: string) => s.replace(/\$+/g, '').replace(/\s+/g, ' ').trim();
 </script>
@@ -208,14 +266,33 @@
             </div>
             <p>{plain(q.text)}</p>
             {#if q.kind === 'long'}
-              {@const list = answersTo(m.id, q).filter((a) => !ungradedOnly || !a.grade)}
+              {@const list = answersTo(m.id, q).filter((a) => !ungradedOnly || ungraded(a))}
+              {@const waiting = answersTo(m.id, q).filter((a) => a.grade?.source === 'llm')}
               {#if q.rubric}<p class="text-xs p-2 rounded bg-[var(--bg-primary)]"><span class={label}>rubric:</span> {q.rubric}</p>{/if}
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                {#if ai.available}
+                  <button type="button" class={btn} disabled={suggesting !== null || !ungradedIn(m.id, q)} onclick={() => suggest(m.id, q)}>
+                    {suggesting === q.id ? '[asking…]' : '[suggest grades with AI]'}
+                  </button>
+                  {#if waiting.length}
+                    <button type="button" class={btnMain} onclick={() => accept(m.id, waiting)}>[accept {waiting.length} suggestion{waiting.length === 1 ? '' : 's'} as they are]</button>
+                  {/if}
+                {:else}
+                  <span class="{label} help-text">// AI suggestions are off for this site.</span>
+                {/if}
+              </div>
               {#if !list.length}<p class={label}>// {ungradedOnly ? 'everything here is graded.' : 'no answers.'}</p>{/if}
               {#each list as a (a.runId + a.aliasId)}
-                <div class="grid gap-2 md:grid-cols-[1fr_16rem] p-2 rounded border {a.grade ? 'border-[var(--line)]' : 'border-[var(--warn)]'}">
+                <div class="grid gap-2 md:grid-cols-[1fr_16rem] p-2 rounded border {ungraded(a) ? 'border-[var(--warn)]' : 'border-[var(--line)]'}">
                   <div class="min-w-0">
                     <div class="text-xs {label}">{a.alias} · {a.period}</div>
                     <p class="whitespace-pre-wrap break-words">{a.answer}</p>
+                    {#if a.grade?.source === 'llm'}
+                      <p class="mt-1 text-xs text-[var(--accent)]">
+                        AI suggests {a.grade.score} / {worth}. students won't see it until you accept or change it.
+                        <button type="button" class="underline cursor-pointer" onclick={() => accept(m.id, [a])}>[accept]</button>
+                      </p>
+                    {/if}
                   </div>
                   <div class="space-y-1">
                     <div class="flex items-center gap-1">
@@ -312,3 +389,29 @@
     {/each}
   {/if}
 </div>
+
+{#if notice}
+  <div class="fixed inset-0 z-40 bg-black/30" role="presentation" onclick={() => (notice = null)}></div>
+  <div
+    class="fixed z-50 inset-x-4 top-16 mx-auto max-w-lg p-5 rounded-md border border-[var(--accent)] bg-[var(--bg-surface)] shadow-2xl space-y-3 text-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-label="AI grading suggestions"
+  >
+    <div class={heading}>// AI grading suggestions</div>
+    <ul class="list-disc pl-5 space-y-1">
+      <li><b>What's sent:</b> the question, its rubric and points, and each answer's text, with emails and phone numbers blanked out. Never a student's alias, class or anything else about them.</li>
+      <li><b>Where:</b> the AI service this site is set up with (Google's Gemini API).</li>
+      <li><b>Only suggestions:</b> students never see one until you accept or change it.</li>
+      <li><b>Before you turn it on:</b> check that it fits your school's acceptable use policy for AI tools and student work, and remind students not to put their names in answers.</li>
+    </ul>
+    <label class="flex items-start gap-2">
+      <input type="checkbox" class="mt-1" bind:checked={noticeChecked} />
+      <span>I've checked my school's acceptable use policy, and it allows this.</span>
+    </label>
+    <div class="flex gap-2">
+      <button type="button" class={btnMain} disabled={!noticeChecked} onclick={confirmNotice}>[turn on AI suggestions]</button>
+      <button type="button" class={btn} onclick={() => (notice = null)}>[cancel]</button>
+    </div>
+  </div>
+{/if}

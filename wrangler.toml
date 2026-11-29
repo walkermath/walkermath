@@ -8,6 +8,8 @@
 #
 # Secrets (production: npx wrangler secret put <NAME>; local: .dev.vars):
 #   AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ADMIN_EMAIL, PROFANITY_BLOCKLIST (optional)
+#   AI grading suggestions, OFF unless both are set (see docs/lessons-setup.md, "AI grading"):
+#     LLM_GRADING ("on"), LLM_API_KEY (a Gemini API key), LLM_MODEL (optional; default gemini-3.5-flash)
 
 name = "walkermath"
 main = "src/worker/index.ts"
