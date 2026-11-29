@@ -14,7 +14,7 @@ const walk = (dir) =>
   });
 
 test('every file in functions/ is routed (or is folder middleware)', () => {
-  const files = walk('functions').filter((f) => f.endsWith('.js')).sort();
+  const files = walk('functions').map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.js')).sort();
   const routed = new Set([...ROUTES.map((r) => r.file), ...MIDDLEWARE.map((m) => m.file)]);
   assert.deepEqual(files.filter((f) => !routed.has(f)), []);
   assert.equal(new Set(ROUTES.map((r) => r.path)).size, ROUTES.length, 'no path twice');

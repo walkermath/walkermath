@@ -6,7 +6,7 @@ import { test } from 'node:test';
 const { splitSlides, noteToSlides } = await import('../src/lib/lesson/slides.ts');
 const { cleanModule, newModule, upgradeNotesConfig, LIMITS } = await import('../src/lib/lesson/modules.ts');
 
-const noteBody = (id) => readFileSync(new URL(`../src/content/notes/${id}.mdx`, import.meta.url), 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '');
+const noteBody = (id) => readFileSync(new URL(`../src/content/notes/${id}.mdx`, import.meta.url), 'utf8').replace(/\r\n?/g, '\n').replace(/^---\n[\s\S]*?\n---\n/, '');
 
 test('a line of --- starts a new slide, but never inside code, $$ math or an HTML block', () => {
   assert.deepEqual(splitSlides('a\n---\nb'), ['a', 'b']);
