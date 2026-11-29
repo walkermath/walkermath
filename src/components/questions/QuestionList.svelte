@@ -112,7 +112,7 @@
         <div class="truncate">{clip(plain(q.text), 140) || '(no question text yet)'}</div>
         {#if !keyless}
           {#if q.kind === 'long'}
-            <div class="truncate {label}">{q.rubric ? `rubric: ${clip(plain(q.rubric), 100)}` : 'graded by you after class'}</div>
+            <div class="truncate {label}">{q.rubric ? `rubric: ${clip(plain(q.rubric), 100)}` : 'scored by you after class'}</div>
           {:else}
             <div class="truncate {q.answer ? 'text-[var(--ok)]' : label}">{q.answer ? `key: ${clip(keyText(q), 100)}` : 'no key: not marked'}</div>
           {/if}

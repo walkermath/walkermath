@@ -140,7 +140,7 @@
             {@const pts = lesson.points[current.module.id]}
             <p class="text-sm">
               <span class="font-bold">{pts.total} / {pts.max} points</span>
-              {#if pts.pending}<span class="text-[var(--text-muted)]"> · {pts.pending} answer{pts.pending === 1 ? '' : 's'} not graded yet</span>{/if}
+              {#if pts.pending}<span class="text-[var(--text-muted)]"> · {pts.pending} answer{pts.pending === 1 ? '' : 's'} not scored yet</span>{/if}
             </p>
           {/if}
           {#if lesson.scores[current.module.id]}

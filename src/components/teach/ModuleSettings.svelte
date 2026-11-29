@@ -311,8 +311,8 @@
                 else delete module.config.questions;
               }}
             />
-            I'll grade it after class
-            <span class="{label} help-text">(points and a comment, from the to-grade list; students see them when you release scores)</span>
+            I'll score it after class
+            <span class="{label} help-text">(points and a comment, from the scoring list; students see them when you release scores)</span>
           </label>
           {#if graded}
             <div class="pl-6 space-y-2">

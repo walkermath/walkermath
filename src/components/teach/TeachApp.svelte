@@ -18,9 +18,9 @@
   import ReportBuilder from './ReportBuilder.svelte';
   import LibraryView from './LibraryView.svelte';
   import TeachLive from '../live/TeachLive.svelte';
-  import GradeLesson from './GradeLesson.svelte';
+  import ScoreLesson from './ScoreLesson.svelte';
 
-  type View = 'home' | 'classes' | 'reports' | 'scoring' | 'grade' | 'lessons' | 'courses' | 'lesson' | 'library' | 'live' | 'teachers';
+  type View = 'home' | 'classes' | 'reports' | 'scoring' | 'score' | 'lessons' | 'courses' | 'lesson' | 'library' | 'live' | 'teachers';
   type Hub = 'home' | 'classes' | 'curriculum' | 'admin';
   type Teacher = {
     email: string;
@@ -39,7 +39,7 @@
     classes: 'classes',
     reports: 'classes',
     scoring: 'classes',
-    grade: 'classes',
+    score: 'classes',
     lessons: 'curriculum',
     courses: 'curriculum',
     lesson: 'curriculum',
@@ -52,12 +52,12 @@
     { hub: 'curriculum', href: '/teach/lessons', label: 'Curriculum' },
     { hub: 'admin', href: '/teach/teachers', label: 'Admin', admin: true }
   ];
-  /** Each hub's own buttons. A view not listed (grade, lesson, library) lights up its nearest one. */
+  /** Each hub's own buttons. A view not listed (score, lesson, library) lights up its nearest one. */
   const SUBNAV: Partial<Record<Hub, { views: View[]; href: string; label: string }[]>> = {
     classes: [
       { views: ['classes'], href: '/teach/classes', label: 'classes' },
       { views: ['reports'], href: '/teach/reports', label: 'reports' },
-      { views: ['scoring', 'grade'], href: '/teach/scoring', label: 'scoring' }
+      { views: ['scoring', 'score'], href: '/teach/scoring', label: 'scoring' }
     ],
     curriculum: [
       { views: ['lessons', 'library'], href: '/teach/lessons', label: 'library' },
@@ -168,9 +168,9 @@
       <LessonBuilder />
     {:else if view === 'live'}
       <TeachLive />
-    {:else if view === 'grade'}
+    {:else if view === 'score'}
       {@const lessonId = new URLSearchParams(location.search).get('lesson') ?? ''}
-      {#if lessonId}<GradeLesson {lessonId} />{:else}<ScoringView />{/if}
+      {#if lessonId}<ScoreLesson {lessonId} />{:else}<ScoringView />{/if}
     {:else if view === 'scoring'}
       <ScoringView />
     {:else if view === 'lessons'}

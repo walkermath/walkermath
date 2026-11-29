@@ -1,5 +1,5 @@
-// functions/api/teach/lessons/[lessonId]/grading.js
-//   GET  -> { lesson, runs }   the grading screen: every delivery that has started, with its own copy
+// functions/api/teach/lessons/[lessonId]/scoring.js
+//   GET  -> { lesson, runs }   the scoring screen: every delivery that has started, with its own copy
 //                              of the graded modules (keys included), answers, grades and releases
 //   POST { grades: [{ runId, moduleId, aliasId, questionId, score, comment }] } -> { saved, cleared }
 //        score: points (capped at the question's worth), or null to clear (back to the automatic
@@ -28,7 +28,7 @@ export async function onRequestPost({ request, env, data, params }) {
   const body = await readJson(request, 200_000);
   if (!body) return fail('Invalid request.');
   if (body.acknowledgeAi === true) {
-    if (!aiAvailable(env)) return fail("AI grading isn't turned on for this site.", 403);
+    if (!aiAvailable(env)) return fail("AI scoring isn't turned on for this site.", 403);
     await acknowledgeAi(env.DB, data.teacher.id);
     return json({ ok: true });
   }

@@ -107,7 +107,7 @@
     loadedTo = '';
     runs = [];
     await fetchRange(first, lastDay);
-    toGrade = (await api<{ lessons: ToGrade[] }>('/api/teach/grading').catch(() => ({ lessons: [] as ToGrade[] }))).lessons;
+    toGrade = (await api<{ lessons: ToGrade[] }>('/api/teach/scoring').catch(() => ({ lessons: [] as ToGrade[] }))).lessons;
   }
 
   onMount(async () => {
@@ -115,7 +115,7 @@
       const [c, l, g] = await Promise.all([
         api<{ classes: Cls[] }>('/api/teach/classes'),
         api<{ lessons: Lesson[] }>('/api/teach/lessons'),
-        api<{ lessons: ToGrade[] }>('/api/teach/grading').catch(() => ({ lessons: [] as ToGrade[] }))
+        api<{ lessons: ToGrade[] }>('/api/teach/scoring').catch(() => ({ lessons: [] as ToGrade[] }))
       ]);
       classes = c.classes;
       lessons = l.lessons;
@@ -143,8 +143,8 @@
   const auto = $derived.by(() => {
     const items: { key: string; text: string; href?: string; tone?: 'warn' }[] = [];
     for (const t of toGrade) {
-      const what = [t.toGrade ? `${t.toGrade} to grade` : '', t.toRelease ? `${t.toRelease} to release` : ''].filter(Boolean).join(', ');
-      items.push({ key: `score-${t.lessonId}`, text: `score ${t.lessonTitle} (${what})`, href: `/teach/grade?lesson=${t.lessonId}` });
+      const what = [t.toGrade ? `${t.toGrade} to score` : '', t.toRelease ? `${t.toRelease} to release` : ''].filter(Boolean).join(', ');
+      items.push({ key: `score-${t.lessonId}`, text: `score ${t.lessonTitle} (${what})`, href: `/teach/score?lesson=${t.lessonId}` });
     }
     if (active.length) {
       const nextWeek = schoolDays(addDays(thisMonday, 7));

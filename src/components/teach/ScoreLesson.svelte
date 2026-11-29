@@ -1,11 +1,11 @@
-<!-- src/components/teach/GradeLesson.svelte -->
-<!-- Grading after class, for one lesson across its deliveries (periods). One question at a time:
+<!-- src/components/teach/ScoreLesson.svelte -->
+<!-- Scoring after class, for one lesson across its deliveries (periods). One question at a time:
        - Long answers: each student's answer with points and a comment.
        - Automatically marked questions: answers grouped by what was written, with the automatic
          mark; "give credit" overrides a whole group (or one student) with full or partial points.
-     Release scores per module, per period or for every period shown. Students see grades and
+     Release scores per module, per period or for every period shown. Students see scores and
      comments only after release. Scores come from the same scoreModule the reports use.
-     AI suggestions for long answers (only if the site has AI grading on, after the teacher
+     AI suggestions for long answers (only if the site has AI scoring on, after the teacher
      confirms the acceptable use notice): each one waits for the teacher to accept or change it. -->
 <script lang="ts">
   import { onMount } from 'svelte';
@@ -47,7 +47,7 @@
   async function load(first = false) {
     if (first) loading = true;
     try {
-      const v = await api<{ lesson: { title: string }; runs: Run[]; ai?: { available: boolean; acknowledged: boolean } }>(`/api/teach/lessons/${lessonId}/grading`);
+      const v = await api<{ lesson: { title: string }; runs: Run[]; ai?: { available: boolean; acknowledged: boolean } }>(`/api/teach/lessons/${lessonId}/scoring`);
       title = v.lesson.title;
       runs = v.runs;
       ai = v.ai ?? { available: false, acknowledged: false };
@@ -98,7 +98,7 @@
     if (!items.length) return;
     status = 'saving…';
     try {
-      const r = await api<{ saved: Grade[] }>(`/api/teach/lessons/${lessonId}/grading`, { body: { grades: items.map((i) => ({ ...i, moduleId })) } });
+      const r = await api<{ saved: Grade[] }>(`/api/teach/lessons/${lessonId}/scoring`, { body: { grades: items.map((i) => ({ ...i, moduleId })) } });
       for (const it of items) {
         const run = runs.find((x) => x.id === it.runId);
         if (!run) continue;
@@ -126,10 +126,10 @@
   async function release(moduleId: string, runIds: string[], released: boolean) {
     status = released ? 'releasing…' : 'taking back…';
     try {
-      await api(`/api/teach/lessons/${lessonId}/grading`, { body: { release: { runIds, moduleId, released } } });
+      await api(`/api/teach/lessons/${lessonId}/scoring`, { body: { release: { runIds, moduleId, released } } });
       const now = Date.now();
       for (const r of runs) if (runIds.includes(r.id)) for (const m of r.modules) if (m.id === moduleId) m.releasedAt = released ? now : null;
-      status = released ? 'released: students can see these grades now.' : 'taken back: students no longer see these grades.';
+      status = released ? 'released: students can see these scores now.' : 'taken back: students no longer see these scores.';
     } catch (e) {
       status = e instanceof ApiError ? e.message : 'Could not change the release.';
     }
@@ -157,7 +157,7 @@
     try {
       for (let round = 0; round < 20; round++) {
         status = `asking the AI… ${total} suggested so far`;
-        const r = await api<{ suggested: number; review: number; left: number; error?: string }>(`/api/teach/lessons/${lessonId}/grading`, {
+        const r = await api<{ suggested: number; review: number; left: number; error?: string }>(`/api/teach/lessons/${lessonId}/scoring`, {
           body: { suggest: { runIds: visible.map((x) => x.id), moduleId, questionId: q.id } }
         });
         total += r.suggested;
@@ -166,9 +166,9 @@
         if (!r.left || !r.suggested) break;
       }
       await load();
-      status = `${total} AI suggestion${total === 1 ? '' : 's'} to review${review ? `; ${review} couldn't be scored: grade those yourself` : ''}.`;
+      status = `${total} AI suggestion${total === 1 ? '' : 's'} to review${review ? `; ${review} couldn't be scored: score those yourself` : ''}.`;
     } catch (e) {
-      status = e instanceof ApiError ? e.message : 'Could not reach the AI grader.';
+      status = e instanceof ApiError ? e.message : 'Could not reach the AI scorer.';
     } finally {
       suggesting = null;
     }
@@ -177,7 +177,7 @@
   async function confirmNotice() {
     if (!notice || !noticeChecked) return;
     try {
-      await api(`/api/teach/lessons/${lessonId}/grading`, { body: { acknowledgeAi: true } });
+      await api(`/api/teach/lessons/${lessonId}/scoring`, { body: { acknowledgeAi: true } });
       ai.acknowledged = true;
       const n = notice;
       notice = null;
@@ -193,7 +193,7 @@
 <div class="space-y-5 text-sm">
   <div class="flex flex-wrap items-baseline gap-3">
     <a href="/teach/scoring" class="hover:text-[var(--accent)]">[&lt; scoring]</a>
-    <h1 class="text-xl font-bold">grading · {title}</h1>
+    <h1 class="text-xl font-bold">scoring · {title}</h1>
   </div>
 
   {#if loading}
@@ -201,9 +201,9 @@
   {:else if error}
     <p class="text-[var(--bad)]">// {error}</p>
   {:else if !runs.length}
-    <p class={label}>// nothing to grade yet: this lesson hasn't been taught.</p>
+    <p class={label}>// nothing to score yet: this lesson hasn't been taught.</p>
   {:else if !modules.length}
-    <p class={label}>// this lesson has no questions to grade.</p>
+    <p class={label}>// this lesson has no questions to score.</p>
   {:else}
     <div class="flex flex-wrap items-center gap-2">
       <span class={label}>periods:</span>
@@ -222,7 +222,7 @@
           {r.period} {r.className} <span class={label}>· {niceDate(r.date)}{r.status === 'live' ? ' · live now' : ''}</span>
         </label>
       {/each}
-      <label class="flex items-center gap-1 ml-auto"><input type="checkbox" bind:checked={ungradedOnly} /> long answers: ungraded only</label>
+      <label class="flex items-center gap-1 ml-auto"><input type="checkbox" bind:checked={ungradedOnly} /> long answers: unscored only</label>
     </div>
     {#if status}<p class={label} aria-live="polite">// {status}</p>{/if}
 
@@ -254,7 +254,7 @@
             {/if}
           {/each}
         </div>
-        <p class="text-xs {label} help-text">// students see your grades and comments for a module once you release it. automatic ✓/✗ marks show as soon as the module closes, as always.</p>
+        <p class="text-xs {label} help-text">// students see your scores and comments for a module once you release it. automatic ✓/✗ marks show as soon as the module closes, as always.</p>
 
         {#each m.questions as q, qi (q.id)}
           {@const worth = pointsOf(q)}
@@ -262,7 +262,7 @@
             <div class="flex flex-wrap items-baseline gap-2">
               <span class="font-bold">Q{qi + 1}</span>
               <span class={label}>{QUESTION_KINDS[q.kind]?.label ?? q.kind} · {worth} point{worth === 1 ? '' : 's'}</span>
-              {#if q.kind === 'long' && ungradedIn(m.id, q)}<span class="text-[var(--warn)] text-xs">{ungradedIn(m.id, q)} to grade</span>{/if}
+              {#if q.kind === 'long' && ungradedIn(m.id, q)}<span class="text-[var(--warn)] text-xs">{ungradedIn(m.id, q)} to score</span>{/if}
             </div>
             <p>{plain(q.text)}</p>
             {#if q.kind === 'long'}
@@ -272,7 +272,7 @@
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 {#if ai.available}
                   <button type="button" class={btn} disabled={suggesting !== null || !ungradedIn(m.id, q)} onclick={() => suggest(m.id, q)}>
-                    {suggesting === q.id ? '[asking…]' : '[suggest grades with AI]'}
+                    {suggesting === q.id ? '[asking…]' : '[suggest scores with AI]'}
                   </button>
                   {#if waiting.length}
                     <button type="button" class={btnMain} onclick={() => accept(m.id, waiting)}>[accept {waiting.length} suggestion{waiting.length === 1 ? '' : 's'} as they are]</button>
@@ -281,7 +281,7 @@
                   <span class="{label} help-text">// AI suggestions are off for this site.</span>
                 {/if}
               </div>
-              {#if !list.length}<p class={label}>// {ungradedOnly ? 'everything here is graded.' : 'no answers.'}</p>{/if}
+              {#if !list.length}<p class={label}>// {ungradedOnly ? 'everything here is scored.' : 'no answers.'}</p>{/if}
               {#each list as a (a.runId + a.aliasId)}
                 <div class="grid gap-2 md:grid-cols-[1fr_16rem] p-2 rounded border {ungraded(a) ? 'border-[var(--warn)]' : 'border-[var(--line)]'}">
                   <div class="min-w-0">
@@ -396,9 +396,9 @@
     class="fixed z-50 inset-x-4 top-16 mx-auto max-w-lg p-5 rounded-md border border-[var(--accent)] bg-[var(--bg-surface)] shadow-2xl space-y-3 text-sm"
     role="dialog"
     aria-modal="true"
-    aria-label="AI grading suggestions"
+    aria-label="AI scoring suggestions"
   >
-    <div class={heading}>// AI grading suggestions</div>
+    <div class={heading}>// AI scoring suggestions</div>
     <ul class="list-disc pl-5 space-y-1">
       <li><b>What's sent:</b> the question, its rubric and points, and each answer's text, with emails and phone numbers blanked out. Never a student's alias, class or anything else about them.</li>
       <li><b>Where:</b> the AI service this site is set up with (Google's Gemini API).</li>

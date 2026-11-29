@@ -1,13 +1,14 @@
 ---
 // src/pages/teach/grade.astro
-// Grading after class for one lesson: /teach/grade?lesson=ID. Static shell; data loads after sign-in.
-import Layout from '../../layouts/Layout.astro';
-import TeachApp from '../../components/teach/TeachApp.svelte';
-import '../../styles/global.css';
+// The old address of the scoring screen: sends bookmarks to /teach/score, keeping ?lesson=.
 ---
 
-<Layout title="walkerMath\\teach\\grade" wide>
-  <main class="py-12">
-    <TeachApp client:only="svelte" view="grade" />
-  </main>
-</Layout>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>walkerMath</title>
+    <script is:inline>location.replace('/teach/score' + location.search);</script>
+  </head>
+  <body><a href="/teach/score">Scoring has moved here.</a></body>
+</html>

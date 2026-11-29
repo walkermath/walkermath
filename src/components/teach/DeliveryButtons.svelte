@@ -5,7 +5,7 @@
        today, not started    [start] · [presenter]     (auto-start at the bell is unchanged)
        about to start        [open control panel] with the countdown
        live                  [LIVE: control panel] · [presenter]
-       ended                 [answers] · [grade] when something waits to be scored
+       ended                 [answers] · [score] when something waits to be scored
      Every button opens the control panel or the lesson; none starts a lesson by itself. -->
 <script lang="ts">
   import { onMount } from 'svelte';
@@ -35,7 +35,7 @@
     <a class={quiet} href="/teach/present?run={run.id}" target="_blank" rel="noopener">[presenter ↗]</a>
   {:else if run.status === 'ended'}
     <a class={quiet} href="/teach/live?run={run.id}" title="What students handed in">[answers]</a>
-    {#if toScore}<a class={main} href="/teach/grade?lesson={run.lessonId}">[grade]</a>{/if}
+    {#if toScore}<a class={main} href="/teach/score?lesson={run.lessonId}">[score]</a>{/if}
   {:else if soon}
     <a class={main} href="/teach/live?run={run.id}">[{compact ? 'open' : 'open control panel'}: {minsLeft} min]</a>
   {:else if run.date === today}

@@ -113,7 +113,7 @@ const notesR = await load('functions/api/class/notes.js');
 const libraryR = await load('functions/api/teach/library/index.js');
 const libraryOneR = await load('functions/api/teach/library/[entryId]/index.js');
 const libraryCopyR = await load('functions/api/teach/library/[entryId]/copy.js');
-const toGradeR = await load('functions/api/teach/grading.js');
+const toGradeR = await load('functions/api/teach/scoring.js');
 const coursesR = await load('functions/api/teach/courses/index.js');
 const courseOneR = await load('functions/api/teach/courses/[courseId]/index.js');
 const courseUnitsR = await load('functions/api/teach/courses/[courseId]/units.js');
@@ -123,7 +123,7 @@ const docOneR = await load('functions/api/teach/documents/[docId].js');
 const todosR = await load('functions/api/teach/todos/index.js');
 const todoOneR = await load('functions/api/teach/todos/[todoId].js');
 const classNextR = await load('functions/api/teach/classes/[classId]/next.js');
-const gradingR = await load('functions/api/teach/lessons/[lessonId]/grading.js');
+const gradingR = await load('functions/api/teach/lessons/[lessonId]/scoring.js');
 const { lessonToMarkdown, lessonFromMarkdown } = await load('src/lib/lesson/exportMd.ts');
 
 /* ---------- a stand-in for the LessonRoom Durable Object (same state machine, no sockets) ---------- */
@@ -1183,7 +1183,7 @@ console.log('grading after class');
   const live = await body(await call(liveR, 'GET', req(`/api/live/${run.id}`, { cookie: sa }), { runId: run.id }));
   assert.ok(!JSON.stringify(live).includes('discriminant being'), 'students never get the rubric');
 
-  const list = async () => (await body(await call(toGradeR, 'GET', T('/api/teach/grading'), {}, teachMw))).lessons;
+  const list = async () => (await body(await call(toGradeR, 'GET', T('/api/teach/scoring'), {}, teachMw))).lessons;
   assert.deepEqual(await list(), [], 'nothing waits while the lesson is still going');
   await call(endR, 'POST', T(`/api/teach/runs/${run.id}/end`, { method: 'POST', body: {} }), { runId: run.id }, teachMw);
   let waiting = (await list()).find((x) => x.lessonId === l.id);
@@ -1196,13 +1196,13 @@ console.log('grading after class');
   assert.equal(pa.marks[bw.id][qn], false);
   assert.ok(!JSON.stringify(pa).includes('discriminant being'));
 
-  const view = await body(await call(gradingR, 'GET', T(`/api/teach/lessons/${l.id}/grading`), { lessonId: l.id }, teachMw));
+  const view = await body(await call(gradingR, 'GET', T(`/api/teach/lessons/${l.id}/scoring`), { lessonId: l.id }, teachMw));
   assert.equal(view.runs.length, 1);
   assert.equal(view.runs[0].modules[0].questions[1].rubric, 'Uses the discriminant being negative', 'the teacher sees the rubric');
   assert.equal(view.runs[0].submissions.length, 2);
   ok('the student sees automatic points and "pending" before release; the grading screen has everything');
 
-  const G = (grades, cookie = jar.teacher) => call(gradingR, 'POST', req(`/api/teach/lessons/${l.id}/grading`, { method: 'POST', cookie, body: { grades } }), { lessonId: l.id }, teachMw);
+  const G = (grades, cookie = jar.teacher) => call(gradingR, 'POST', req(`/api/teach/lessons/${l.id}/scoring`, { method: 'POST', cookie, body: { grades } }), { lessonId: l.id }, teachMw);
   const one = (x) => ({ runId: run.id, moduleId: bw.id, aliasId: idOf(a), ...x });
   const saved = await body(await G([one({ questionId: ql, score: 9, comment: 'Yes: the discriminant is negative.' }), one({ questionId: qn, score: 2, comment: '"none" counts.' })]));
   assert.deepEqual(saved.saved.map((g) => [g.score, g.max]), [[4, 4], [2, 2]], 'points are capped at the question’s worth');
@@ -1221,7 +1221,7 @@ console.log('grading after class');
   assert.ok(!JSON.stringify(pa).includes('counts.'), 'nor the comments');
   ok('the teacher grades the long answer and gives credit for an unexpected right answer; everything is checked');
 
-  const R = (released) => call(gradingR, 'POST', T(`/api/teach/lessons/${l.id}/grading`, { method: 'POST', body: { release: { runIds: [run.id], moduleId: bw.id, released } } }), { lessonId: l.id }, teachMw);
+  const R = (released) => call(gradingR, 'POST', T(`/api/teach/lessons/${l.id}/scoring`, { method: 'POST', body: { release: { runIds: [run.id], moduleId: bw.id, released } } }), { lessonId: l.id }, teachMw);
   assert.equal((await body(await R(true))).changed, 1);
   assert.equal((await list()).find((x) => x.lessonId === l.id), undefined, 'off the to-grade list once released');
   pa = await back(sa);
@@ -1278,15 +1278,15 @@ console.log('AI grading suggestions (built off)');
     sent.push(system + '\n' + user);
     return user.includes('discriminant is -4') ? '{"score": 3.5, "feedback": "Right idea: say why a negative discriminant means no real roots."}' : 'I cannot grade this.';
   };
-  const P = (b2) => call(gradingR, 'POST', T(`/api/teach/lessons/${l.id}/grading`, { method: 'POST', body: b2 }), { lessonId: l.id }, teachMw);
+  const P = (b2) => call(gradingR, 'POST', T(`/api/teach/lessons/${l.id}/scoring`, { method: 'POST', body: b2 }), { lessonId: l.id }, teachMw);
   const ask = () => P({ suggest: { runIds: [run.id], moduleId: bw.id, questionId: ql } });
-  const view = async () => body(await call(gradingR, 'GET', T(`/api/teach/lessons/${l.id}/grading`), { lessonId: l.id }, teachMw));
+  const view = async () => body(await call(gradingR, 'GET', T(`/api/teach/lessons/${l.id}/scoring`), { lessonId: l.id }, teachMw));
 
   // 1. Off by default: nothing is read or sent.
   env.LLM_GRADER_FAKE = fake;
   assert.deepEqual((await view()).ai, { available: false, acknowledged: false });
-  assert.equal((await ask()).status, 403, 'no LLM_GRADING setting: off');
-  env.LLM_GRADING = 'on';
+  assert.equal((await ask()).status, 403, 'no LLM_SCORING setting: off');
+  env.LLM_SCORING = 'on';
   env.LLM_GRADER_FAKE = undefined;
   assert.equal((await ask()).status, 403, 'no key: off');
   assert.equal(sent.length, 0, 'nothing was sent');
@@ -1319,14 +1319,14 @@ console.log('AI grading suggestions (built off)');
   let pa = await back(sa);
   assert.deepEqual([pa.points[bw.id].total, pa.points[bw.id].pending], [0, 1], 'even after release, a suggestion stays hidden');
   assert.ok(!JSON.stringify(pa).includes('Right idea'));
-  const waiting = (await body(await call(toGradeR, 'GET', T('/api/teach/grading'), {}, teachMw))).lessons.find((x) => x.lessonId === l.id);
+  const waiting = (await body(await call(toGradeR, 'GET', T('/api/teach/scoring'), {}, teachMw))).lessons.find((x) => x.lessonId === l.id);
   assert.equal(waiting.toGrade, 2, 'both answers still need the teacher');
   assert.equal((await body(await ask())).suggested, 0, 'asking again does not re-send an answer that already has a suggestion');
   assert.equal(sent.length, 3, 'only the one it could not use is retried');
   ok('a suggestion is never shown to students or counted as graded');
 
   // 5. The teacher accepts (or changes) it: now it's a grade.
-  await call(gradingR, 'POST', T(`/api/teach/lessons/${l.id}/grading`, { method: 'POST', body: { grades: [{ runId: run.id, moduleId: bw.id, aliasId: gs[0].aliasId, questionId: ql, score: 3.5, comment: gs[0].comment }] } }), { lessonId: l.id }, teachMw);
+  await call(gradingR, 'POST', T(`/api/teach/lessons/${l.id}/scoring`, { method: 'POST', body: { grades: [{ runId: run.id, moduleId: bw.id, aliasId: gs[0].aliasId, questionId: ql, score: 3.5, comment: gs[0].comment }] } }), { lessonId: l.id }, teachMw);
   pa = await back(sa);
   assert.deepEqual([pa.points[bw.id].total, pa.points[bw.id].questions[ql].comment], [3.5, 'Right idea: say why a negative discriminant means no real roots.']);
   const before = sent.length;
@@ -1334,7 +1334,7 @@ console.log('AI grading suggestions (built off)');
   assert.equal(sent.length, before + 1, 'a teacher-graded answer is never sent again');
   ok('accepted, the suggestion becomes the teacher’s grade and reaches the student');
 
-  delete env.LLM_GRADING;
+  delete env.LLM_SCORING;
   delete env.LLM_GRADER_FAKE;
 }
 

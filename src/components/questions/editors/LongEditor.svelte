@@ -22,5 +22,5 @@
       placeholder="What a full-credit answer has, e.g. uses the discriminant and says it's negative"
     ></textarea>
   </label>
-  <p class="text-xs {label} help-text">// you grade these after class from the to-grade list, with points and a comment. students see them when you release scores.</p>
+  <p class="text-xs {label} help-text">// you score these after class from the scoring list, with points and a comment. students see them when you release scores.</p>
 {/if}

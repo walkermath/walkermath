@@ -1,5 +1,5 @@
-// functions/api/teach/grading.js
-//   GET -> { lessons }   the to-grade list: ended deliveries with long answers to grade or grades
+// functions/api/teach/scoring.js
+//   GET -> { lessons }   the scoring list: ended deliveries with long answers to score or scores
 //                        to release, grouped by lesson (see toGradeList in src/lib/server/grades.ts)
 
 import { json } from '../../../src/lib/server/http.ts';

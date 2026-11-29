@@ -3,7 +3,7 @@
      the lesson still visible beside it.
        1. A new question starts with the kind picker (tiles from the registry).
        2. Then the kind's editor, next to the student's view of it and a "try an answer" check that
-          runs the real grader on the teacher's own key, in this browser only.
+          runs the real checker on the teacher's own key, in this browser only.
      Save checks it the way the server will (cleanQuestion), so a broken question never goes in.
      Closing with unsaved changes asks first; switching kind warns before it drops a key. -->
 <script lang="ts">
@@ -259,7 +259,7 @@
                 {/if}
               </p>
               {#if questionTags(draft).length}<p class={label}>// {questionTags(draft).join(' · ')}</p>{/if}
-              {#if draft.kind === 'long'}<p class={label}>// long answers aren't marked automatically: you grade them after class.</p>{/if}
+              {#if draft.kind === 'long'}<p class={label}>// long answers aren't marked automatically: you score them after class.</p>{/if}
             {/if}
           </div>
         </div>
