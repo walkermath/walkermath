@@ -114,6 +114,15 @@ const libraryR = await load('functions/api/teach/library/index.js');
 const libraryOneR = await load('functions/api/teach/library/[entryId]/index.js');
 const libraryCopyR = await load('functions/api/teach/library/[entryId]/copy.js');
 const toGradeR = await load('functions/api/teach/grading.js');
+const coursesR = await load('functions/api/teach/courses/index.js');
+const courseOneR = await load('functions/api/teach/courses/[courseId]/index.js');
+const courseUnitsR = await load('functions/api/teach/courses/[courseId]/units.js');
+const courseDocsR = await load('functions/api/teach/courses/[courseId]/documents.js');
+const unitOneR = await load('functions/api/teach/units/[unitId].js');
+const docOneR = await load('functions/api/teach/documents/[docId].js');
+const todosR = await load('functions/api/teach/todos/index.js');
+const todoOneR = await load('functions/api/teach/todos/[todoId].js');
+const classNextR = await load('functions/api/teach/classes/[classId]/next.js');
 const gradingR = await load('functions/api/teach/lessons/[lessonId]/grading.js');
 const { lessonToMarkdown, lessonFromMarkdown } = await load('src/lib/lesson/exportMd.ts');
 
@@ -875,7 +884,7 @@ console.log('live lessons');
   const later = new Date(Date.now() + 3 * 86400_000).toISOString().slice(0, 10);
   const next = (await body(await call(runsIdx, 'POST', T(`/api/teach/lessons/${l.id}/runs`, { method: 'POST', body: { classId: cls.id, date: later, startTime: '13:00', endTime: '13:50' } }), { lessonId: l.id }, teachMw))).runs.find((r) => r.date === later);
   const list = await body(await call(classLessonsR, 'GET', S('/api/class/lessons'), {}, classMw));
-  assert.deepEqual(list.past.find((p) => p.runId === run.id), { runId: run.id, title: 'Live test', date: day, startTime: '13:00' });
+  assert.deepEqual(list.past.find((p) => p.runId === run.id), { runId: run.id, title: 'Live test', date: day, startTime: '13:00', lessonId: l.id });
   assert.ok(list.upcoming.some((u) => u.runId === next.id && u.title === 'Live test'), 'what is coming up: a title and a time');
   assert.ok(!list.upcoming.some((u) => u.runId === run.id) && !list.past.some((p) => p.runId === next.id));
   ok("a student's lessons: finished ones to look back at, scheduled ones as a title and time");
@@ -1327,6 +1336,112 @@ console.log('AI grading suggestions (built off)');
 
   delete env.LLM_GRADING;
   delete env.LLM_GRADER_FAKE;
+}
+
+console.log('courses, units, documents, the calendar and to-dos');
+{
+  const GET = async (h, url, params = {}) => body(await call(h, 'GET', T(url), params, teachMw));
+  const SEND = (h, method, url, b, params = {}) => call(h, method, T(url, { method, body: b }), params, teachMw);
+  const newLesson = async (title) => (await body(await call(lessonsIdx, 'POST', T('/api/teach/lessons', { method: 'POST', body: { title } }), {}, teachMw))).lesson;
+
+  // A course with two units.
+  assert.equal((await SEND(coursesR, 'POST', '/api/teach/courses', { title: '  ' })).status, 400);
+  const course = (await body(await SEND(coursesR, 'POST', '/api/teach/courses', { title: 'Algebra 2' }))).course;
+  const other = (await body(await SEND(coursesR, 'POST', '/api/teach/courses', { title: 'OnRamps Stats' }))).course;
+  const u1 = (await body(await SEND(courseUnitsR, 'POST', `/api/teach/courses/${course.id}/units`, { title: 'Unit 1: Quadratics' }, { courseId: course.id }))).unit;
+  const u2 = (await body(await SEND(courseUnitsR, 'POST', `/api/teach/courses/${course.id}/units`, { title: 'Unit 2: Polynomials' }, { courseId: course.id }))).unit;
+  let list = (await GET(coursesR, '/api/teach/courses')).courses;
+  assert.deepEqual(list.map((c) => c.title), ['Algebra 2', 'OnRamps Stats']);
+  list = (await body(await SEND(coursesR, 'POST', '/api/teach/courses', { order: [other.id, course.id] }))).courses;
+  assert.deepEqual(list.map((c) => c.title), ['OnRamps Stats', 'Algebra 2'], 'courses can be reordered');
+  let view = await body(await SEND(courseOneR, 'PATCH', `/api/teach/courses/${course.id}`, { unitOrder: [u2.id, u1.id] }, { courseId: course.id }));
+  assert.deepEqual(view.units.map((u) => u.title), ['Unit 2: Polynomials', 'Unit 1: Quadratics']);
+  await SEND(courseOneR, 'PATCH', `/api/teach/courses/${course.id}`, { unitOrder: [u1.id, u2.id] }, { courseId: course.id });
+  ok('courses and units: create, reorder');
+
+  // Unit 1: a chain of three library lessons and one floating reteach lesson. A lesson can be in two units.
+  const [a, b, c, re] = [await newLesson('1.1 Vertex form'), await newLesson('1.2 Factoring'), await newLesson('1.3 Quadratic formula'), await newLesson('1.2b Factoring reteach')];
+  const U = (b2) => SEND(unitOneR, 'PATCH', `/api/teach/units/${u1.id}`, b2, { unitId: u1.id });
+  let unit = await body(await U({ lessons: [{ lessonId: a.id }, { lessonId: b.id }, { lessonId: c.id }, { lessonId: re.id, floating: true }, { lessonId: a.id }] }));
+  assert.deepEqual(unit.chain.map((l) => l.title), ['1.1 Vertex form', '1.2 Factoring', '1.3 Quadratic formula'], 'each lesson once');
+  assert.deepEqual(unit.floating.map((l) => l.title), ['1.2b Factoring reteach']);
+  await SEND(unitOneR, 'PATCH', `/api/teach/units/${u2.id}`, { lessons: [{ lessonId: c.id }] }, { unitId: u2.id });
+  const lib = (await GET(lessonsIdx, '/api/teach/lessons')).lessons;
+  assert.deepEqual(lib.find((l) => l.id === c.id).units.map((u) => u.unitTitle), ['Unit 1: Quadratics', 'Unit 2: Polynomials'], 'the library knows every unit a lesson is in');
+  const theirs = await signInTeacher('brett@example.com', 'g-2');
+  const theirLesson = (await body(await call(lessonsIdx, 'POST', req('/api/teach/lessons', { method: 'POST', cookie: theirs.session, body: { title: 'Not yours' } }), {}, teachMw))).lesson;
+  assert.equal((await U({ lessons: [{ lessonId: theirLesson.id }] })).status, 400, "another teacher's lesson can't go in a unit");
+  assert.equal((await call(unitOneR, 'GET', req(`/api/teach/units/${u1.id}`, { cookie: theirs.session }), { unitId: u1.id }, teachMw)).status, 404, 'nor can they see the unit');
+  ok('units point to library lessons: a chain, floating lessons, and a lesson can be in two units');
+
+  // Documents: a working syllabus (hidden) and the one students see.
+  const D = (b2) => SEND(courseDocsR, 'POST', `/api/teach/courses/${course.id}/documents`, b2, { courseId: course.id });
+  const draft = (await body(await D({ title: 'Syllabus (draft)', body: '# Algebra 2\nWork in progress' }))).document;
+  const shown = (await body(await D({ title: 'Syllabus', body: '# Algebra 2\nGrading: ...', visible: true }))).document;
+  const unitDoc = (await body(await D({ unitId: u1.id, title: 'Unit 1 objectives', body: 'Solve quadratics 3 ways', visible: true }))).document;
+  assert.equal(draft.visible, false, 'hidden unless turned on');
+  assert.equal((await D({ unitId: 'nope', title: 'x' })).status, 404);
+  const edited = (await body(await SEND(docOneR, 'PATCH', `/api/teach/documents/${draft.id}`, { body: 'v2' }, { docId: draft.id }))).document;
+  assert.equal(edited.body, 'v2');
+  view = await GET(courseOneR, `/api/teach/courses/${course.id}`, { courseId: course.id });
+  assert.deepEqual(view.documents.map((d) => d.title), ['Syllabus (draft)', 'Syllabus'], 'course documents (the unit document is on the unit)');
+  unit = await GET(unitOneR, `/api/teach/units/${u1.id}`, { unitId: u1.id });
+  assert.deepEqual(unit.documents.map((d) => d.id), [unitDoc.id]);
+  ok('documents on courses and units, each hidden or visible');
+
+  // The class follows the course; next-lesson suggestions are per class.
+  assert.equal((await SEND(classOne, 'PATCH', `/api/teach/classes/${cls.id}`, { courseId: 'nope' }, { classId: cls.id })).status, 404);
+  const patched = (await body(await SEND(classOne, 'PATCH', `/api/teach/classes/${cls.id}`, { courseId: course.id }, { classId: cls.id }))).class;
+  assert.equal(patched.courseId, course.id);
+  assert.equal((await GET(classesIdx, '/api/teach/classes')).classes.find((x) => x.id === cls.id).courseId, course.id);
+  let next = (await GET(classNextR, `/api/teach/classes/${cls.id}/next`, { classId: cls.id })).suggestions;
+  assert.deepEqual(next.map((s) => [s.title, s.kind]), [['1.1 Vertex form', 'next'], ['1.2 Factoring', 'after'], ['1.3 Quadratic formula', 'after'], ['1.2b Factoring reteach', 'floating']]);
+  const day = new Date(Date.now() + 9 * 86400_000).toISOString().slice(0, 10);
+  await call(runsIdx, 'POST', T(`/api/teach/lessons/${a.id}/runs`, { method: 'POST', body: { classId: cls.id, date: day, startTime: '09:00', endTime: '09:50' } }), { lessonId: a.id }, teachMw);
+  next = (await GET(classNextR, `/api/teach/classes/${cls.id}/next`, { classId: cls.id })).suggestions;
+  assert.equal(next[0].title, '1.2 Factoring', 'once 1.1 is scheduled, 1.2 is next');
+  unit = await GET(unitOneR, `/api/teach/units/${u1.id}`, { unitId: u1.id });
+  assert.deepEqual(unit.deliveries[a.id].map((d) => [d.period, d.date, d.status]), [[cls.period, day, 'scheduled']], 'the unit shows which classes have each lesson');
+  ok('a class follows one course; the next lesson is suggested per class');
+
+  // The calendar: every delivery on a range of days.
+  const cal = (await GET(upcoming, `/api/teach/runs?from=${day}&to=${day}`)).runs;
+  assert.deepEqual(cal.map((r) => [r.lessonTitle, r.date, r.status]), [['1.1 Vertex form', day, 'scheduled']]);
+  assert.ok(Number.isFinite(cal[0].plannedSec) && cal[0].durationSec > 0, 'with the lesson length (to spot one longer than its period)');
+  assert.equal((await call(upcoming, 'GET', T('/api/teach/runs?from=2026-01-01&to=2026-12-31'), {}, teachMw)).status, 400, 'at most 120 days');
+  ok('the calendar reads every delivery on a range of days');
+
+  // To-dos.
+  assert.equal((await SEND(todosR, 'POST', '/api/teach/todos', { text: ' ' })).status, 400);
+  let todos = (await body(await SEND(todosR, 'POST', '/api/teach/todos', { text: 'Fix timing for Friday lesson', day, lessonId: a.id }))).todos;
+  assert.deepEqual(todos.map((t) => [t.text, t.day, t.lessonTitle, t.doneAt]), [['Fix timing for Friday lesson', day, '1.1 Vertex form', null]]);
+  todos = (await body(await SEND(todoOneR, 'PATCH', `/api/teach/todos/${todos[0].id}`, { done: true }, { todoId: todos[0].id }))).todos;
+  assert.ok(todos[0].doneAt, 'ticked off (kept for 14 days)');
+  assert.equal((await call(todoOneR, 'DELETE', req(`/api/teach/todos/${todos[0].id}`, { method: 'DELETE', cookie: theirs.session }), { todoId: todos[0].id }, teachMw)).status, 404, 'only the owner');
+  assert.deepEqual((await body(await SEND(todoOneR, 'DELETE', `/api/teach/todos/${todos[0].id}`, undefined, { todoId: todos[0].id }))).todos, []);
+  ok('to-dos: add, tick off, delete; only the owner');
+
+  // Students see the course structure only where it's turned on.
+  const sc = cookieOf(await call(signin, 'POST', req('/api/class/signin', { method: 'POST', body: { passcode: cls.passcode, alias: aliases[16].alias, pin: aliases[16].pin } }), {}, classMw), '__Host-wm_student');
+  const mine = async () => body(await call(classLessonsR, 'GET', req('/api/class/lessons', { cookie: sc }), {}, classMw));
+  assert.equal((await mine()).course, null, 'hidden by default');
+  await SEND(courseOneR, 'PATCH', `/api/teach/courses/${course.id}`, { visible: true }, { courseId: course.id });
+  let seen = (await mine()).course;
+  assert.deepEqual([seen.title, seen.units.length, seen.documents.map((d) => d.title)], ['Algebra 2', 0, ['Syllabus']], 'visible course: only visible units and documents');
+  await U({ visible: true });
+  seen = (await mine()).course;
+  assert.deepEqual(seen.units.map((u) => [u.title, u.documents.map((d) => d.title)]), [['Unit 1: Quadratics', ['Unit 1 objectives']]]);
+  assert.ok(seen.units[0].lessonIds.includes(a.id), 'to group their lessons by unit');
+  assert.ok(!JSON.stringify(seen).includes('Work in progress') && !JSON.stringify(seen).includes('v2'), 'never a hidden document');
+  ok('students see the course, units and documents only once each is turned on');
+
+  // Deleting a unit or course never deletes a lesson.
+  assert.equal((await SEND(unitOneR, 'DELETE', `/api/teach/units/${u1.id}`, undefined, { unitId: u1.id })).status, 200);
+  assert.equal((await SEND(courseOneR, 'DELETE', `/api/teach/courses/${course.id}`, undefined, { courseId: course.id })).status, 200);
+  assert.ok((await GET(lessonsIdx, '/api/teach/lessons')).lessons.some((l) => l.id === a.id), 'the lessons stay in the library');
+  assert.equal((await GET(classesIdx, '/api/teach/classes')).classes.find((x) => x.id === cls.id).courseId, null, 'the class follows no course now');
+  await SEND(courseOneR, 'DELETE', `/api/teach/courses/${other.id}`, undefined, { courseId: other.id });
+  ok('deleting a unit or course leaves its lessons in the library');
 }
 
 console.log('fixing notes after teaching');

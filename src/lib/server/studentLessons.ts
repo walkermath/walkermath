@@ -34,6 +34,8 @@ export interface LessonListItem {
   /** 'YYYY-MM-DD' and 'HH:MM', as scheduled */
   date: string;
   startTime: string;
+  /** For grouping past lessons by unit (the course's units point to lessons). */
+  lessonId: string;
 }
 
 /** The student's class: finished deliveries (newest first) and the next few scheduled ones. */
@@ -41,7 +43,7 @@ export async function classLessons(db: any, s: Student, now = Date.now()): Promi
   const [past, upcoming] = await Promise.all([
     db
       .prepare(
-        `SELECT r.id, COALESCE(json_extract(r.snapshot_json, '$.title'), l.title) AS title, r.run_date, r.start_time
+        `SELECT r.id, r.lesson_id, COALESCE(json_extract(r.snapshot_json, '$.title'), l.title) AS title, r.run_date, r.start_time
            FROM lesson_runs r JOIN lessons l ON l.id = r.lesson_id
           WHERE r.class_id = ?1 AND r.status = 'ended' AND r.snapshot_json IS NOT NULL
           ORDER BY r.scheduled_start DESC LIMIT ${STUDENT_LESSON_LIMITS.past}`
@@ -50,7 +52,7 @@ export async function classLessons(db: any, s: Student, now = Date.now()): Promi
       .all(),
     db
       .prepare(
-        `SELECT r.id, l.title, r.run_date, r.start_time
+        `SELECT r.id, r.lesson_id, l.title, r.run_date, r.start_time
            FROM lesson_runs r JOIN lessons l ON l.id = r.lesson_id
           WHERE r.class_id = ?1 AND r.status = 'scheduled' AND r.scheduled_end > ?2
           ORDER BY r.scheduled_start LIMIT ${STUDENT_LESSON_LIMITS.upcoming}`
@@ -58,7 +60,7 @@ export async function classLessons(db: any, s: Student, now = Date.now()): Promi
       .bind(s.classId, now)
       .all()
   ]);
-  const item = (r: any): LessonListItem => ({ runId: r.id, title: r.title, date: r.run_date, startTime: r.start_time });
+  const item = (r: any): LessonListItem => ({ runId: r.id, title: r.title, date: r.run_date, startTime: r.start_time, lessonId: r.lesson_id });
   return { past: past.results.map(item), upcoming: upcoming.results.map(item) };
 }
 

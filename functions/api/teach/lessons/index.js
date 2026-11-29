@@ -1,5 +1,5 @@
 // functions/api/teach/lessons/index.js
-//   GET                          -> { lessons: [...] }   (summaries, newest first, archived last)
+//   GET                          -> { lessons: [...] }   (summaries, newest first, archived last; each with the units it's in)
 //   POST { title?, copyFrom? }   -> { lesson }           new lesson (bellwork + exit ticket), or a copy of one of yours
 //   POST { import: lesson }      -> { lesson }           a lesson from an exported .md file (checked, with new ids)
 
@@ -7,11 +7,13 @@ import { fail, json, readJson } from '../../../../src/lib/server/http.ts';
 import { DEFAULT_LESSON_SEC, cleanLine, LIMITS, starterModules } from '../../../../src/lib/lesson/modules.ts';
 import { MAX_LESSONS, createLesson, getLesson, listLessons } from '../../../../src/lib/server/lessons.ts';
 import { importLesson } from '../../../../src/lib/server/library.ts';
+import { lessonUnits } from '../../../../src/lib/server/courses.ts';
 
 const MAX_BODY = 1_000_000; // an imported lesson with long notes
 
 export async function onRequestGet({ env, data }) {
-  return json({ lessons: await listLessons(env.DB, data.teacher.id) });
+  const [lessons, units] = await Promise.all([listLessons(env.DB, data.teacher.id), lessonUnits(env.DB, data.teacher.id)]);
+  return json({ lessons: lessons.map((l) => ({ ...l, units: units[l.id] ?? [] })) });
 }
 
 export async function onRequestPost({ request, env, data }) {

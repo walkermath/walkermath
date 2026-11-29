@@ -1,16 +1,18 @@
 // functions/api/teach/classes/index.js
-//   GET  -> { classes: [...] }
+//   GET  -> { classes: [...] }   (each with courseId: the course it follows, or null)
 //   POST { name, period, bellStart?, bellEnd? } -> { class }
 
 import { cleanClassName, isBellTime, isPeriod } from '../../../../src/lib/classroom.ts';
 import { newId } from '../../../../src/lib/server/crypto.ts';
 import { fail, json, readJson } from '../../../../src/lib/server/http.ts';
 import { listClasses, ownedClass, withFreshPasscode } from '../../../../src/lib/server/classes.ts';
+import { classCourses } from '../../../../src/lib/server/courses.ts';
 
 const MAX_CLASSES = 40;
 
 export async function onRequestGet({ env, data }) {
-  return json({ classes: await listClasses(env.DB, data.teacher.id) });
+  const [classes, courses] = await Promise.all([listClasses(env.DB, data.teacher.id), classCourses(env.DB, data.teacher.id)]);
+  return json({ classes: classes.map((c) => ({ ...c, courseId: courses[c.id] ?? null })) });
 }
 
 export async function onRequestPost({ request, env, data }) {
