@@ -314,7 +314,7 @@
 
 {#if loadError}
   <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)] text-xs">
-    {loadError} <a class="underline" href="/teach">back to lessons</a>
+    {loadError} <a class="underline" href="/teach/lessons">back to the library</a>
   </p>
 {:else if !lesson}
   <p class="text-xs {label}">loading...</p>
@@ -322,7 +322,7 @@
   <div class="space-y-6 text-xs">
     <!-- action bar -->
     <div class="flex flex-wrap items-center gap-2 sticky top-0 z-10 py-2 pl-14 xl:pl-0 bg-[var(--bg-primary)]">
-      <a href="/teach" class="hover:text-[var(--accent)]">&lt;- [lessons]</a>
+      <a href="/teach/lessons" class="hover:text-[var(--accent)]">&lt;- [library]</a>
       <span class="flex-1"></span>
       {#if dirty}
         <span class="text-[var(--warn)]">unsaved changes</span>

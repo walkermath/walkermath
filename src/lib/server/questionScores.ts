@@ -1,4 +1,4 @@
-// src/lib/server/grades.ts
+// src/lib/server/questionScores.ts
 // Grading after class (migration 0016): the teacher's points and comments on long answers, and
 // overrides of automatic marks ("give credit"), plus "release scores" per delivery and module.
 // Scoring itself is src/lib/questions/score.ts; this file is storage and the two teacher views
@@ -52,14 +52,14 @@ const toRow = (r: any): GradeRow => ({
 
 export async function gradesForRuns(db: any, runIds: string[]): Promise<GradeRow[]> {
   if (!runIds.length) return [];
-  const { results } = await db.prepare(`SELECT * FROM grades WHERE run_id ${IN(1)}`).bind(JSON.stringify(runIds)).all();
+  const { results } = await db.prepare(`SELECT * FROM question_scores WHERE run_id ${IN(1)}`).bind(JSON.stringify(runIds)).all();
   return (results as any[]).map(toRow);
 }
 
 /** Released modules: "runId|moduleId" -> when. */
 export async function releasesForRuns(db: any, runIds: string[]): Promise<Map<string, number>> {
   if (!runIds.length) return new Map();
-  const { results } = await db.prepare(`SELECT * FROM grade_releases WHERE run_id ${IN(1)}`).bind(JSON.stringify(runIds)).all();
+  const { results } = await db.prepare(`SELECT * FROM score_releases WHERE run_id ${IN(1)}`).bind(JSON.stringify(runIds)).all();
   return new Map((results as any[]).map((r) => [`${r.run_id}|${r.module_id}`, Number(r.released_at)]));
 }
 
@@ -70,7 +70,7 @@ export async function releasesForRuns(db: any, runIds: string[]): Promise<Map<st
 export async function studentGrades(db: any, runId: string, aliasId: string): Promise<Record<string, Record<string, StoredGrade>>> {
   const { results } = await db
     .prepare(
-      `SELECT g.* FROM grades g JOIN grade_releases r ON r.run_id = g.run_id AND r.module_id = g.module_id
+      `SELECT g.* FROM question_scores g JOIN score_releases r ON r.run_id = g.run_id AND r.module_id = g.module_id
        WHERE g.run_id = ?1 AND g.alias_id = ?2 AND g.source = 'teacher'`
     )
     .bind(runId, aliasId)
@@ -158,7 +158,7 @@ export async function saveGrades(db: any, teacherId: string, lessonId: string, i
     if (aliasClass.get(g.aliasId) !== run.classId) return { ok: false, status: 404, error: 'No such student.' };
     const key = [g.runId, g.moduleId, g.aliasId, g.questionId];
     if (g.score === null) {
-      stmts.push(db.prepare('DELETE FROM grades WHERE run_id = ?1 AND module_id = ?2 AND alias_id = ?3 AND question_id = ?4').bind(...key));
+      stmts.push(db.prepare('DELETE FROM question_scores WHERE run_id = ?1 AND module_id = ?2 AND alias_id = ?3 AND question_id = ?4').bind(...key));
       cleared++;
       continue;
     }
@@ -168,7 +168,7 @@ export async function saveGrades(db: any, teacherId: string, lessonId: string, i
     stmts.push(
       db
         .prepare(
-          `INSERT INTO grades (run_id, module_id, alias_id, question_id, score, max, comment, source, answer, updated_at)
+          `INSERT INTO question_scores (run_id, module_id, alias_id, question_id, score, max, comment, source, answer, updated_at)
            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'teacher', ?8, ?9)
            ON CONFLICT (run_id, module_id, alias_id, question_id) DO UPDATE SET
              score = excluded.score, max = excluded.max, comment = excluded.comment, source = 'teacher',
@@ -197,8 +197,8 @@ export async function setReleased(db: any, teacherId: string, lessonId: string, 
   await db.batch(
     ok.map((id) =>
       released
-        ? db.prepare('INSERT INTO grade_releases (run_id, module_id, released_at) VALUES (?1, ?2, ?3) ON CONFLICT (run_id, module_id) DO NOTHING').bind(id, moduleId, now)
-        : db.prepare('DELETE FROM grade_releases WHERE run_id = ?1 AND module_id = ?2').bind(id, moduleId)
+        ? db.prepare('INSERT INTO score_releases (run_id, module_id, released_at) VALUES (?1, ?2, ?3) ON CONFLICT (run_id, module_id) DO NOTHING').bind(id, moduleId, now)
+        : db.prepare('DELETE FROM score_releases WHERE run_id = ?1 AND module_id = ?2').bind(id, moduleId)
     )
   );
   return ok.length;

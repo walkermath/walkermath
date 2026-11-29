@@ -310,6 +310,23 @@ export async function upcomingRuns(db: any, teacherId: string, since: number): P
   return results.map(toRun);
 }
 
+/** The calendar's days: every delivery (any status) to the teacher's classes from `from` to `to` ('YYYY-MM-DD', inclusive). */
+export async function runsBetween(db: any, teacherId: string, from: string, to: string): Promise<(Run & { plannedSec: number; durationSec: number })[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT r.*, c.name AS class_name, c.period, l.title AS lesson_title, l.duration_sec,
+              (SELECT COALESCE(SUM(m.planned_sec), 0) FROM lesson_modules m WHERE m.lesson_id = l.id) AS planned_sec
+         FROM lesson_runs r
+         JOIN lessons l ON l.id = r.lesson_id
+         JOIN classes c ON c.id = r.class_id
+        WHERE l.teacher_id = ?1 AND r.run_date >= ?2 AND r.run_date <= ?3
+        ORDER BY r.run_date, r.start_time, c.period LIMIT 1000`
+    )
+    .bind(teacherId, from, to)
+    .all();
+  return results.map((r: any) => ({ ...toRun(r), plannedSec: Number(r.planned_sec ?? 0), durationSec: Number(r.duration_sec ?? 0) }));
+}
+
 export async function ownedRun(db: any, lessonId: string, runId: unknown): Promise<Run | null> {
   if (typeof runId !== 'string' || runId.length > 64) return null;
   const row = await db.prepare(`${RUN_SELECT} WHERE r.id = ?1 AND r.lesson_id = ?2`).bind(runId, lessonId).first();

@@ -1,10 +1,13 @@
 <!-- src/components/class/ClassJoin.svelte -->
-<!-- /class: students join with the class code, then their alias + PIN card (once per device). -->
+<!-- /class: students join with the class code, then their alias + PIN card (once per device).
+     Signed in: the live lesson, what's coming up, past lessons (grouped by unit when the teacher
+     made the course visible), and the course's visible documents. -->
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { PIN_LENGTH } from '../../lib/classroom.ts';
   import { niceDate } from '../teach/ui.ts';
+  import { renderMarkdown } from '../../lib/lesson/markdown.ts';
 
   type Student = { alias: string; className: string; period: string; teacher: string; test: boolean };
   type ClassInfo = { name: string; period: string; test: boolean };
@@ -36,15 +39,35 @@
   }
 
   /* The class's lessons: finished ones to look back at, and what's coming up. */
-  type LessonItem = { runId: string; title: string; date: string; startTime: string };
-  let lessons = $state<{ past: LessonItem[]; upcoming: LessonItem[] } | null>(null);
+  type LessonItem = { runId: string; title: string; date: string; startTime: string; lessonId?: string };
+  type Doc = { id: string; title: string; body: string };
+  /** The class's course, only what the teacher made visible (or null). */
+  type Course = { title: string; documents: Doc[]; units: { id: string; title: string; documents: Doc[]; lessonIds: string[] }[] };
+  let lessons = $state<{ past: LessonItem[]; upcoming: LessonItem[]; course?: Course | null } | null>(null);
   async function loadLessons() {
     try {
-      lessons = await api<{ past: LessonItem[]; upcoming: LessonItem[] }>('/api/class/lessons');
+      lessons = await api<{ past: LessonItem[]; upcoming: LessonItem[]; course?: Course | null }>('/api/class/lessons');
     } catch {
       // the list is a convenience; the live button above still works
     }
   }
+  /** Past lessons by unit (newest unit first), then any not in a visible unit. */
+  const pastGroups = $derived.by(() => {
+    const past = lessons?.past ?? [];
+    const units = lessons?.course?.units ?? [];
+    if (!units.length) return [{ id: '', title: '', items: past }];
+    const used = new Set<string>();
+    const groups = units
+      .map((u) => {
+        const items = past.filter((l) => l.lessonId && u.lessonIds.includes(l.lessonId) && !used.has(l.runId));
+        items.forEach((l) => used.add(l.runId));
+        return { id: u.id, title: u.title, items };
+      })
+      .filter((g) => g.items.length)
+      .reverse();
+    const rest = past.filter((l) => !used.has(l.runId));
+    return rest.length ? [...groups, { id: '', title: 'other lessons', items: rest }] : groups;
+  });
   const startClock = (ms: number) => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   const time = (hhmm: string) => {
     const [h, m] = hhmm.split(':').map(Number);
@@ -172,16 +195,46 @@
         {#if lessons.past.length}
           <div class="space-y-2">
             <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">// past lessons</div>
-            <ul class="space-y-1 text-sm">
-              {#each lessons.past as l (l.runId)}
-                <li>
-                  <a class="underline hover:text-[var(--accent)]" href="/class/lesson?run={encodeURIComponent(l.runId)}">{l.title}</a>
-                  <span class="text-[var(--text-muted)]">· {niceDate(l.date)}</span>
-                </li>
-              {/each}
-            </ul>
+            {#each pastGroups as g (g.id || 'rest')}
+              {#if g.title}<div class="text-sm font-bold pt-1">{g.title}</div>{/if}
+              <ul class="space-y-1 text-sm {g.title ? 'pl-3' : ''}">
+                {#each g.items as l (l.runId)}
+                  <li>
+                    <a class="underline hover:text-[var(--accent)]" href="/class/lesson?run={encodeURIComponent(l.runId)}">{l.title}</a>
+                    <span class="text-[var(--text-muted)]">· {niceDate(l.date)}</span>
+                  </li>
+                {/each}
+              </ul>
+            {/each}
             <p class="text-xs text-[var(--text-muted)] help-text">// the notes and boards from class, and your own answers.</p>
           </div>
+        {/if}
+      </section>
+    {/if}
+    {#if lessons?.course}
+      {@const c = lessons.course}
+      <section class="p-6 border border-[var(--border-color)] bg-[var(--bg-surface)] rounded-md space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">// {c.title}</div>
+        {#each c.documents as d (d.id)}
+          <details class="rounded border border-[var(--line)]">
+            <summary class="cursor-pointer p-2 font-bold text-sm">{d.title}</summary>
+            <div class="slide-text p-3 pt-0 text-sm">{@html renderMarkdown(d.body)}</div>
+          </details>
+        {/each}
+        {#if c.units.length}
+          <ol class="space-y-2 text-sm">
+            {#each c.units as u, ui (u.id)}
+              <li>
+                <span class="font-bold">{ui + 1}. {u.title}</span>
+                {#each u.documents as d (d.id)}
+                  <details class="ml-4 mt-1 rounded border border-[var(--line)]">
+                    <summary class="cursor-pointer p-1.5">{d.title}</summary>
+                    <div class="slide-text p-3 pt-0">{@html renderMarkdown(d.body)}</div>
+                  </details>
+                {/each}
+              </li>
+            {/each}
+          </ol>
         {/if}
       </section>
     {/if}

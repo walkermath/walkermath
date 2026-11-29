@@ -1,18 +1,18 @@
-// scripts/test-ai-grader.mjs
-// The AI grader's pure parts (src/lib/server/aiGrader.ts): the off switches, what goes into the
+// scripts/test-ai-scorer.mjs
+// The AI scorer's pure parts (src/lib/server/aiScorer.ts): the off switches, what goes into the
 // prompt, and reading the reply. The full flow is in test-lessons-api.mjs, with a stand-in grader.
-//   npm run test:ai-grader
+//   npm run test:ai-scorer
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { aiAvailable, buildPrompt, parseSuggestion, redact } from '../src/lib/server/aiGrader.ts';
+import { aiAvailable, buildPrompt, parseSuggestion, redact } from '../src/lib/server/aiScorer.ts';
 
 test('off unless the setting is "on" AND there is a key', () => {
   assert.equal(aiAvailable({}), false);
   assert.equal(aiAvailable({ LLM_API_KEY: 'k' }), false, 'a key alone does nothing');
-  assert.equal(aiAvailable({ LLM_GRADING: 'on' }), false, 'the setting alone does nothing');
-  assert.equal(aiAvailable({ LLM_GRADING: 'yes', LLM_API_KEY: 'k' }), false, 'only "on" turns it on');
-  assert.equal(aiAvailable({ LLM_GRADING: ' On ', LLM_API_KEY: 'k' }), true);
+  assert.equal(aiAvailable({ LLM_SCORING: 'on' }), false, 'the setting alone does nothing');
+  assert.equal(aiAvailable({ LLM_SCORING: 'yes', LLM_API_KEY: 'k' }), false, 'only "on" turns it on');
+  assert.equal(aiAvailable({ LLM_SCORING: ' On ', LLM_API_KEY: 'k' }), true);
 });
 
 test('redaction blanks emails and phone numbers, and leaves the math alone', () => {

@@ -201,7 +201,7 @@
           {#if points?.questions[q.id]}
             {@const p = points.questions[q.id]}
             {#if p.status === 'pending'}
-              <span class="ml-2 text-sm font-normal {label}">not graded yet · {p.of} point{p.of === 1 ? '' : 's'}</span>
+              <span class="ml-2 text-sm font-normal {label}">not scored yet · {p.of} point{p.of === 1 ? '' : 's'}</span>
             {:else}
               <span class="ml-2 text-sm font-normal {label}">{p.points} / {p.of} point{p.of === 1 ? '' : 's'}</span>
             {/if}
@@ -458,7 +458,7 @@
         {#if points?.questions.short}
           {@const p = points.questions.short}
           <p class="text-sm">
-            {#if p.status === 'pending'}<span class={label}>not graded yet · {p.of} point{p.of === 1 ? '' : 's'}</span>{:else}<span class="font-bold">{p.points} / {p.of} point{p.of === 1 ? '' : 's'}</span>{/if}
+            {#if p.status === 'pending'}<span class={label}>not scored yet · {p.of} point{p.of === 1 ? '' : 's'}</span>{:else}<span class="font-bold">{p.points} / {p.of} point{p.of === 1 ? '' : 's'}</span>{/if}
           </p>
           {#if p.comment}
             <p class="text-sm p-2 rounded border-l-4 border-[var(--accent)] bg-[var(--accent)]/5">

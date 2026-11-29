@@ -1,5 +1,5 @@
-// functions/api/teach/lessons/[lessonId]/grading.js
-//   GET  -> { lesson, runs }   the grading screen: every delivery that has started, with its own copy
+// functions/api/teach/lessons/[lessonId]/scoring.js
+//   GET  -> { lesson, runs }   the scoring screen: every delivery that has started, with its own copy
 //                              of the graded modules (keys included), answers, grades and releases
 //   POST { grades: [{ runId, moduleId, aliasId, questionId, score, comment }] } -> { saved, cleared }
 //        score: points (capped at the question's worth), or null to clear (back to the automatic
@@ -9,11 +9,11 @@
 //   POST { acknowledgeAi: true } -> { ok }   the teacher confirms the acceptable use notice
 //   POST { suggest: { runIds, moduleId, questionId } } -> { suggested, review, left }
 //        AI suggestions for a long answer (off unless LLM_GRADING is "on" and a key is set; see
-//        src/lib/server/aiGrader.ts). The GET's `ai` says whether it's on and confirmed.
+//        src/lib/server/aiScorer.ts). The GET's `ai` says whether it's on and confirmed.
 
 import { fail, json, readJson } from '../../../../../src/lib/server/http.ts';
-import { cleanGradeInputs, gradingView, saveGrades, setReleased } from '../../../../../src/lib/server/grades.ts';
-import { acknowledgeAi, aiAcknowledged, aiAvailable, suggestGrades } from '../../../../../src/lib/server/aiGrader.ts';
+import { cleanGradeInputs, gradingView, saveGrades, setReleased } from '../../../../../src/lib/server/questionScores.ts';
+import { acknowledgeAi, aiAcknowledged, aiAvailable, suggestGrades } from '../../../../../src/lib/server/aiScorer.ts';
 
 const isId = (v) => typeof v === 'string' && v.length > 0 && v.length <= 64;
 
@@ -28,7 +28,7 @@ export async function onRequestPost({ request, env, data, params }) {
   const body = await readJson(request, 200_000);
   if (!body) return fail('Invalid request.');
   if (body.acknowledgeAi === true) {
-    if (!aiAvailable(env)) return fail("AI grading isn't turned on for this site.", 403);
+    if (!aiAvailable(env)) return fail("AI scoring isn't turned on for this site.", 403);
     await acknowledgeAi(env.DB, data.teacher.id);
     return json({ ok: true });
   }

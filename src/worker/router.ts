@@ -47,8 +47,17 @@ import * as teachMe from '../../functions/api/teach/me.js';
 import * as teachReports from '../../functions/api/teach/reports/index.js';
 import * as teachReportOptions from '../../functions/api/teach/reports/options.js';
 import * as teachRuns from '../../functions/api/teach/runs.js';
-import * as teachGrading from '../../functions/api/teach/grading.js';
-import * as teachLessonGrading from '../../functions/api/teach/lessons/[lessonId]/grading.js';
+import * as teachCourses from '../../functions/api/teach/courses/index.js';
+import * as teachCourseOne from '../../functions/api/teach/courses/[courseId]/index.js';
+import * as teachCourseUnits from '../../functions/api/teach/courses/[courseId]/units.js';
+import * as teachCourseDocs from '../../functions/api/teach/courses/[courseId]/documents.js';
+import * as teachUnitOne from '../../functions/api/teach/units/[unitId].js';
+import * as teachDocOne from '../../functions/api/teach/documents/[docId].js';
+import * as teachTodos from '../../functions/api/teach/todos/index.js';
+import * as teachTodoOne from '../../functions/api/teach/todos/[todoId].js';
+import * as teachClassNext from '../../functions/api/teach/classes/[classId]/next.js';
+import * as teachScoring from '../../functions/api/teach/scoring.js';
+import * as teachLessonScoring from '../../functions/api/teach/lessons/[lessonId]/scoring.js';
 import * as teachRunAnswers from '../../functions/api/teach/runs/[runId]/answers.js';
 import * as teachRunEnd from '../../functions/api/teach/runs/[runId]/end.js';
 import * as teachRunFeedback from '../../functions/api/teach/runs/[runId]/feedback.js';
@@ -101,13 +110,19 @@ export const ROUTES: Route[] = [
   r('/api/teach/classes', 'teach/classes/index.js', teachClasses),
   r('/api/teach/classes/:classId', 'teach/classes/[classId]/index.js', teachClassOne),
   r('/api/teach/classes/:classId/passcode', 'teach/classes/[classId]/passcode.js', teachPasscode),
+  r('/api/teach/classes/:classId/next', 'teach/classes/[classId]/next.js', teachClassNext),
+  r('/api/teach/courses', 'teach/courses/index.js', teachCourses),
+  r('/api/teach/courses/:courseId', 'teach/courses/[courseId]/index.js', teachCourseOne),
+  r('/api/teach/courses/:courseId/units', 'teach/courses/[courseId]/units.js', teachCourseUnits),
+  r('/api/teach/courses/:courseId/documents', 'teach/courses/[courseId]/documents.js', teachCourseDocs),
+  r('/api/teach/documents/:docId', 'teach/documents/[docId].js', teachDocOne),
   r('/api/teach/classes/:classId/aliases', 'teach/classes/[classId]/aliases/index.js', teachAliases),
   r('/api/teach/classes/:classId/aliases/:aliasId', 'teach/classes/[classId]/aliases/[aliasId]/index.js', teachAliasOne),
   r('/api/teach/classes/:classId/aliases/:aliasId/pin', 'teach/classes/[classId]/aliases/[aliasId]/pin.js', teachAliasPin),
   r('/api/teach/lessons', 'teach/lessons/index.js', teachLessons),
   r('/api/teach/lessons/:lessonId', 'teach/lessons/[lessonId]/index.js', teachLessonOne),
   r('/api/teach/lessons/:lessonId/runs', 'teach/lessons/[lessonId]/runs/index.js', teachLessonRuns),
-  r('/api/teach/lessons/:lessonId/grading', 'teach/lessons/[lessonId]/grading.js', teachLessonGrading),
+  r('/api/teach/lessons/:lessonId/scoring', 'teach/lessons/[lessonId]/scoring.js', teachLessonScoring),
   r('/api/teach/lessons/:lessonId/runs/:runId', 'teach/lessons/[lessonId]/runs/[runId].js', teachLessonRunOne),
   r('/api/teach/library', 'teach/library/index.js', teachLibrary),
   r('/api/teach/library/:entryId', 'teach/library/[entryId]/index.js', teachLibraryOne),
@@ -116,13 +131,16 @@ export const ROUTES: Route[] = [
   r('/api/teach/reports', 'teach/reports/index.js', teachReports),
   r('/api/teach/reports/options', 'teach/reports/options.js', teachReportOptions),
   r('/api/teach/runs', 'teach/runs.js', teachRuns),
-  r('/api/teach/grading', 'teach/grading.js', teachGrading),
+  r('/api/teach/scoring', 'teach/scoring.js', teachScoring),
   r('/api/teach/runs/:runId', 'teach/runs/[runId]/index.js', teachRunOne),
   r('/api/teach/runs/:runId/answers', 'teach/runs/[runId]/answers.js', teachRunAnswers),
   r('/api/teach/runs/:runId/end', 'teach/runs/[runId]/end.js', teachRunEnd),
   r('/api/teach/runs/:runId/feedback', 'teach/runs/[runId]/feedback.js', teachRunFeedback),
   r('/api/teach/runs/:runId/start', 'teach/runs/[runId]/start.js', teachRunStart),
-  r('/api/teach/runs/:runId/text', 'teach/runs/[runId]/text.js', teachRunText)
+  r('/api/teach/runs/:runId/text', 'teach/runs/[runId]/text.js', teachRunText),
+  r('/api/teach/todos', 'teach/todos/index.js', teachTodos),
+  r('/api/teach/todos/:todoId', 'teach/todos/[todoId].js', teachTodoOne),
+  r('/api/teach/units/:unitId', 'teach/units/[unitId].js', teachUnitOne)
 ];
 
 /* ---------------- matching ---------------- */

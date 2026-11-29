@@ -247,7 +247,7 @@
   {:else if rs.status === 'ended'}
     <div class="m-auto max-w-md p-6 space-y-3 text-sm text-center">
       <p>// the lesson has ended.</p>
-      <a class="underline hover:text-[var(--accent)]" href="/teach">[lessons]</a>
+      <a class="underline hover:text-[var(--accent)]" href="/teach">[home]</a>
     </div>
   {:else if rs.status === 'waiting'}
     <!-- Before the lesson: a big countdown for the room, and what's first. -->

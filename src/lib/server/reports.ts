@@ -144,7 +144,7 @@ export async function reportData(db: any, teacherId: string, runIds: string[]): 
 async function readGrades(db: any, ids: string): Promise<NonNullable<ReportData['grades']>> {
   try {
     const { results } = await db
-      .prepare(`SELECT run_id, module_id, alias_id, question_id, score, max, source, updated_at FROM grades WHERE run_id IN (SELECT value FROM json_each(?1)) AND source = 'teacher'`)
+      .prepare(`SELECT run_id, module_id, alias_id, question_id, score, max, source, updated_at FROM question_scores WHERE run_id IN (SELECT value FROM json_each(?1)) AND source = 'teacher'`)
       .bind(ids)
       .all();
     return results.map((g: any) => ({

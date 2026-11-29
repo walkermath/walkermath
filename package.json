@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "start": "astro build && npx wrangler dev",
+    "start": "astro build && npx wrangler dev --port 8787 --local-upstream localhost:8787",
     "deploy": "astro build && npx wrangler deploy",
     "preview": "astro preview",
     "astro": "astro",
@@ -33,7 +33,8 @@
     "test:checklist": "node --experimental-strip-types --no-warnings --test scripts/test-checklist.mjs",
     "test:terms": "node --experimental-strip-types --no-warnings --test scripts/test-terms.mjs",
     "test:questions": "node --experimental-strip-types --no-warnings --test scripts/test-questions.mjs",
-    "test:ai-grader": "node --experimental-strip-types --no-warnings --test scripts/test-ai-grader.mjs",
+    "test:ai-scorer": "node --experimental-strip-types --no-warnings --test scripts/test-ai-scorer.mjs",
+    "test:days": "node --experimental-strip-types --no-warnings --test scripts/test-days.mjs",
     "test:glossary-render": "node --experimental-strip-types --no-warnings --test scripts/test-glossary-render.mjs"
   },
   "dependencies": {
