@@ -105,6 +105,8 @@ npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0012_f
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0013_early_join.sql
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0014_checklist.sql
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0015_lesson_terms.sql
+npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0016_grades.sql
+npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0017_ai_grading.sql
 
 # production (once each, when you're ready to deploy): the same commands with --remote
 ```
@@ -127,6 +129,8 @@ npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0015_l
 | `0013_early_join.sql` | per class: how many minutes before the start time students may join (default 3). **Run before deploying the code that uses it**: the live lesson lookups read this column. Not safe to run twice (adds a column). |
 | `0014_checklist.sql` | per lesson: the readiness checklist students tick when they join it (set in the lesson builder). **Run before deploying**: saving a lesson writes this column. Not safe to run twice. |
 | `0015_lesson_terms.sql` | per lesson: its own tooltips (a word and a definition, shown as a dotted underline). **Run before deploying**: saving a lesson writes this column. Not safe to run twice. |
+| `0016_grades.sql` | grades given after class (long answers, overrides of automatic marks) and "release scores". Until it's run, saving a grade fails and the to-grade list stays empty; nothing else changes. Safe to run twice. |
+| `0017_ai_grading.sql` | which teachers confirmed the AI grading notice. Only matters once AI grading is turned on. Safe to run twice. |
 
 ## 4. Try it locally
 
@@ -428,3 +432,24 @@ add it back to the Pages project; nothing in the database changed.
 No student names, emails or school IDs. Aliases, keyed PIN hashes, class settings, lessons, and
 hashed session tokens. Answer keys are stored apart from questions and never sent to students. Rate-limit counters use a keyed hash of the IP and expire within a day. Your
 alias-to-student key stays in your own log or protected sheet.
+
+## AI grading (off)
+
+Long answers can get AI grading suggestions on the grading screen. It's **built and off**. Three
+things must all be true before anything is sent, and the server checks them in this order:
+
+1. The Worker setting `LLM_GRADING` is `on`: `npx wrangler secret put LLM_GRADING` (type `on`).
+   A secret, not a `[vars]` entry, so a deploy never turns it on or off by accident.
+2. An API key is set: `npx wrangler secret put LLM_API_KEY` (a Gemini API key). Optionally
+   `LLM_MODEL` to pick the model (default `gemini-3.5-flash`).
+3. The teacher has confirmed the acceptable use notice, which appears the first time they press
+   [suggest grades with AI].
+
+What's sent: the question's text, its rubric and points, and the answer's text, with emails and
+phone numbers blanked out. Never the alias, the class, the teacher or anything else about a
+student. Suggestions are saved as suggestions: students, reports and the to-grade list ignore them
+until the teacher accepts or changes each one. A reply that isn't a usable score is left for the
+teacher.
+
+To turn it off again: `npx wrangler secret delete LLM_GRADING` (or `LLM_API_KEY`).
+

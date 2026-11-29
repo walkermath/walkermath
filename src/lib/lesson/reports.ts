@@ -16,11 +16,13 @@
 //
 // Rows are student aliases, never names. A blank cell means nothing was handed in.
 
-import { answerSpec, isAnswered, isCorrect, toNumber, type Answers } from './answers.ts';
+import { answerSpec, isAnswered, type Answers } from './answers.ts';
+import { answerText as questionAnswerText, isCorrect, questionsOf, toNumber, type Question } from '../questions/index.ts';
+import { scoreModule, type StoredGrade } from '../questions/score.ts';
 import { MARK_POINTS, MARK_REPORT, type Mark } from './feedback.ts';
-import { gridText, type Grid } from './grid.ts';
+import type { Grid } from './grid.ts';
 import { isFeedbackActivity } from './modules.ts';
-import { sortText, type SortSpec } from './sort.ts';
+import type { SortSpec } from './sort.ts';
 
 export type ItemKind = 'joined' | 'responses' | 'results' | 'feedback' | 'coliseum';
 
@@ -59,6 +61,14 @@ export interface ReportQuestion {
   sort?: SortSpec;
   /** Grid questions: the table (how it is marked: groups, area model). */
   grid?: Grid;
+  /** Grid and card sort questions: partial credit is on. */
+  partial?: boolean;
+  format?: 'number' | 'percent';
+  decimals?: number;
+  multi?: boolean;
+  alts?: string[];
+  /** What it's worth (default 1). */
+  points?: number;
 }
 
 const KIND_LABEL: Record<ItemKind, string> = {
@@ -75,18 +85,21 @@ const isColiseum = (m: ReportModule) => m.type === 'activity' && m.config?.categ
 
 /** A module's questions with their keys ([] when it takes no questions). */
 export function moduleQuestions(m: ReportModule): ReportQuestion[] {
-  const spec = answerSpec(m);
-  if (spec?.kind !== 'questions') return [];
-  const keys = new Map<string, any>((m.config?.questions ?? []).map((q: any) => [q.id, q]));
-  return spec.questions.map((q) => ({
+  return questionsOf(m).map((q: any) => ({
     id: q.id,
     kind: q.kind,
     text: q.text ?? '',
     choices: q.choices ?? [],
-    answer: String(keys.get(q.id)?.answer ?? ''),
-    match: keys.get(q.id)?.match === 'any' ? 'any' : 'form',
-    ...((q as any).sort ? { sort: (q as any).sort } : {}),
-    ...((q as any).grid ? { grid: (q as any).grid } : {})
+    answer: String(q.answer ?? ''),
+    match: q.match === 'any' ? 'any' : 'form',
+    ...(q.sort ? { sort: q.sort } : {}),
+    ...(q.grid ? { grid: q.grid } : {}),
+    ...(q.partial ? { partial: true } : {}),
+    ...(q.format ? { format: q.format } : {}),
+    ...(q.decimals !== undefined ? { decimals: q.decimals } : {}),
+    ...(q.multi ? { multi: true } : {}),
+    ...(q.alts?.length ? { alts: q.alts } : {}),
+    ...(q.points !== undefined ? { points: q.points } : {})
   }));
 }
 
@@ -111,7 +124,7 @@ export function reportItems(modules: ReportModule[]): ReportItem[] {
     });
     if (answerSpec(m)) {
       items.push(item('responses'));
-      if (moduleQuestions(m).some((q) => q.answer !== '')) items.push(item('results'));
+      if (moduleQuestions(m).some((q) => q.answer !== '' || q.kind === 'long')) items.push(item('results'));
       if (isFeedbackActivity(m)) items.push(item('feedback'));
     } else if (isColiseum(m)) {
       items.push(item('coliseum'));
@@ -148,6 +161,8 @@ export interface ReportData {
   joins: { runId: string; aliasId: string; joinedAt: number }[];
   /** The teacher's marks in Active Feedback activities (their messages stay private: never reported). */
   feedback?: { runId: string; moduleId: string; aliasId: string; questionId: string; mark: Mark }[];
+  /** Grades given after class: long answers and overrides of automatic marks (points only; comments are never reported). */
+  grades?: { runId: string; moduleId: string; aliasId: string; questionId: string; score: number; max: number; source: 'teacher' | 'llm'; at: number }[];
 }
 
 export type Breakdown = 'aggregate' | 'period' | 'lesson';
@@ -195,14 +210,7 @@ const runOrder = (a: ReportRun, b: ReportRun) => (a.date + a.startTime).localeCo
 
 /** A choice answer ('1') as its text ('B. x = 3'); other answers as typed. */
 export function answerText(q: ReportQuestion, a: string | undefined): string | null {
-  if (a === undefined || a.trim() === '') return null;
-  if (q.kind === 'grid') return gridText(a);
-  if (q.kind === 'sort') return sortText(q.sort, a);
-  if (q.kind === 'choice') {
-    const i = Number(a);
-    return Number.isInteger(i) && q.choices[i] !== undefined ? `${String.fromCharCode(65 + i)}. ${q.choices[i]}` : a;
-  }
-  return a.trim();
+  return questionAnswerText(q as Question, a);
 }
 
 function timeOf(ms: number, timeZone: string): string {
@@ -246,6 +254,11 @@ export function buildReport(data: ReportData, req: ReportRequest): Sheet[] {
     const c = markCounts.get(ck) ?? { right: 0, partial: 0, wrong: 0 };
     c[f.mark]++;
     markCounts.set(ck, c);
+  }
+  const gradesBy = new Map<string, NonNullable<ReportData['grades']>>(); // `${runId}|${moduleId}|${aliasId}`
+  for (const g of data.grades ?? []) {
+    const k = `${g.runId}|${g.moduleId}|${g.aliasId}`;
+    gradesBy.set(k, [...(gradesBy.get(k) ?? []), g]);
   }
   const touched = new Set<string>(); // aliases with anything in these runs (keeps retired ones that took part)
   for (const k of [...subs.keys(), ...best.keys()]) touched.add(k.split('|')[2]);
@@ -292,16 +305,36 @@ export function buildReport(data: ReportData, req: ReportRequest): Sheet[] {
         inst.columns.push({ header: head('Best score'), value: (run, s) => best.get(`${run.id}|${item.moduleId}|${s.id}`) ?? null });
       } else if (item.kind === 'results') {
         const total = moduleQuestions(mod!).filter((q) => q.answer !== '').length;
-        inst.columns.push({
+        // (No "Correct" column when nothing has a key: only long answers, graded by the teacher.)
+        if (total) inst.columns.push({
           header: head(`Correct (of ${total})`),
           value: (run, s) => {
             const m = find(run);
             const a = answersOf(run, s);
             const spec = m && answerSpec(m);
             if (!m || !a || !spec || !isAnswered(spec, a)) return null;
-            return moduleQuestions(m).filter((q) => q.answer !== '' && isCorrect(q, a[q.id]) === true).length;
+            return moduleQuestions(m).filter((q) => q.answer !== '' && isCorrect(q as Question, a[q.id]) === true).length;
           }
         });
+        // Points too, wherever a question isn't simply right-or-wrong for 1: partial credit, other
+        // point values, long answers, or grades given after class (overrides included).
+        const qs = moduleQuestions(mod!) as unknown as Question[];
+        const gradedHere = (data.grades ?? []).some((g) => g.moduleId === item.moduleId);
+        if (gradedHere || qs.some((q) => q.partial || (q.points ?? 1) !== 1 || q.kind === 'long')) {
+          const max = scoreModule(qs, {}).max;
+          inst.columns.push({
+            header: head(`Points (of ${max})`),
+            value: (run, s) => {
+              const m = find(run);
+              const a = answersOf(run, s);
+              const spec = m && answerSpec(m);
+              if (!m || !a || !spec || !isAnswered(spec, a)) return null;
+              const mine: Record<string, StoredGrade> = {};
+              for (const g of gradesBy.get(`${run.id}|${m.id}|${s.id}`) ?? []) mine[g.questionId] = { ...g, comment: '', answer: '' };
+              return scoreModule(moduleQuestions(m) as unknown as Question[], a, mine).total;
+            }
+          });
+        }
       } else if (item.kind === 'feedback') {
         // The score first (right 1, partly right a half, not yet 0; blank until something is marked),
         // then each question's mark.
@@ -462,7 +495,7 @@ function questionAnalysis(
           if (raw === undefined || raw.trim() === '') continue;
           g.answered++;
           per.answered++;
-          const ok = isCorrect(q, raw);
+          const ok = isCorrect(q as Question, raw);
           if (ok === true) {
             g.correct++;
             per.correct++;

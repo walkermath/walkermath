@@ -5,18 +5,17 @@
 <!-- Active Feedback activities: click a cell to mark the answer ✓ ◐ ✗ and/or send that student a -->
 <!-- message. Also shown after the lesson ends (no room: `rs` is null), so you can finish marking. -->
 <script lang="ts">
-  import { gridText } from '../../lib/lesson/grid.ts';
-  import { sortText } from '../../lib/lesson/sort.ts';
+  import { answerText, keyText as questionKey, type Question } from '../../lib/questions/index.ts';
   import { onDestroy, onMount, tick } from 'svelte';
   import type { RoomModule, RoomState, Spotlight } from '../../lib/lesson/room.ts';
   import type { RosterRow } from '../../lib/lesson/liveClient.ts';
   import { heading, label, panel } from '../teach/ui.ts';
   import { FEEDBACK_MESSAGE_MAX, MARK_COLOR, MARK_SYMBOL, isRevised, type Feedback, type Mark } from '../../lib/lesson/feedback.ts';
 
-  type Q = { id: string; kind: string; text: string; choices: string[]; answer: string; sort?: any };
+  type Q = { id: string; kind: string; text: string; choices: string[]; answer: string; sort?: any; multi?: boolean };
   type CollectModule = { id: string; title: string; kind: 'questions' | 'short' | 'tap' | 'coliseum'; feedback?: boolean; questions?: Q[] };
   type FbRow = Feedback & { moduleId: string; aliasId: string; questionId: string };
-  type Row = { moduleId: string; aliasId: string; alias: string; answers: Record<string, string>; correct: Record<string, boolean | null>; updatedAt: number };
+  type Row = { moduleId: string; aliasId: string; alias: string; answers: Record<string, string>; correct: Record<string, boolean | null | number>; updatedAt: number };
   type Score = { moduleId: string; aliasId: string; alias: string; best: number; plays: number };
 
   let {
@@ -128,25 +127,19 @@
   const inCount = $derived(people.filter((p) => filled(rowOf(p.aliasId))).length);
 
   const letter = (i: number) => String.fromCharCode(65 + i);
-  function shownAnswer(q: Q, v: string | undefined): string {
-    if (v === undefined || v.trim() === '') return '';
-    if (q.kind === 'choice') return `${letter(Number(v))}. ${q.choices[Number(v)] ?? ''}`;
-    if (q.kind === 'grid') return gridText(v);
-    if (q.kind === 'sort') return sortText(q.sort, v);
-    return v;
-  }
+  const shownAnswer = (q: Q, v: string | undefined): string => answerText(q as unknown as Question, v) ?? '';
   function tally(q: Q) {
     const answered = mRows.filter((r) => (r.answers[q.id] ?? '').trim() !== '');
     const right = answered.filter((r) => r.correct[q.id] === true).length;
     return { answered: answered.length, right, keyed: !!q.answer };
   }
-  const keyText = (q: Q) => (q.kind === 'choice' && q.answer !== '' ? `${letter(Number(q.answer))}` : q.kind === 'grid' ? gridText(q.answer) : q.kind === 'sort' ? sortText(q.sort, q.answer) : q.answer);
+  const keyText = (q: Q) => questionKey(q as unknown as Question, { short: true });
   /** A question's answers as bars: each choice, or the most common answers (alike ones together). */
   function pollOf(q: Q, qi: number): Spotlight {
     const answered = mRows.map((r) => r.answers[q.id] ?? '').filter((v) => v.trim() !== '');
     let bars: { label: string; count: number }[];
     if (q.kind === 'choice') {
-      bars = q.choices.map((c, i) => ({ label: `${letter(i)}. ${c}`, count: answered.filter((v) => v === String(i)).length }));
+      bars = q.choices.map((c, i) => ({ label: `${letter(i)}. ${c}`, count: answered.filter((v) => v.split(',').includes(String(i))).length }));
     } else {
       const groups = new Map<string, { label: string; count: number }>();
       for (const v of answered) {
@@ -165,8 +158,11 @@
   }
   const showAnswer = (title: string, text: string, math: boolean) => onspotlight?.({ kind: 'answer', title, text, math });
 
-  const cellCls = (v: boolean | null | undefined) =>
-    v === true ? 'text-[var(--ok)]' : v === false ? 'text-[var(--bad)]' : '';
+  const cellCls = (v: boolean | null | number | undefined) =>
+    v === true ? 'text-[var(--ok)]' : v === false ? 'text-[var(--bad)]' : typeof v === 'number' ? 'text-[var(--warn)]' : '';
+  /** ✓ / ✗ / ◐ 75% before an answer in the table. */
+  const markPrefix = (v: boolean | null | number | undefined) =>
+    v === true ? '✓ ' : v === false ? '✗ ' : typeof v === 'number' ? `◐ ${Math.round(v * 100)}% ` : '';
 
   /* ---------------- Active Feedback: your marks and messages ---------------- */
 
@@ -498,9 +494,9 @@
                         class="text-left line-clamp-2 break-words hover:underline cursor-pointer"
                         title="Show this answer on the projector (no name)"
                         onclick={() => showAnswer(`Q${qi + 1}`, v, q.kind === 'math')}
-                      >{r?.correct[q.id] === true ? '✓ ' : r?.correct[q.id] === false ? '✗ ' : ''}{v}</button>
+                      >{markPrefix(r?.correct[q.id])}{v}</button>
                     {:else if v}
-                      <span class="line-clamp-2 break-words">{r?.correct[q.id] === true ? '✓ ' : r?.correct[q.id] === false ? '✗ ' : ''}{v}</span>
+                      <span class="line-clamp-2 break-words">{markPrefix(r?.correct[q.id])}{v}</span>
                     {:else}
                       <span class={label}>-</span>
                     {/if}

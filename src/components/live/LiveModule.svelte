@@ -15,6 +15,7 @@
   import { ANSWER_LIMITS, answerSpec, isAnswered, type Answers } from '../../lib/lesson/answers.ts';
   import { MARK_COLOR, MARK_LABEL, MARK_SYMBOL, isRevised, type Feedback } from '../../lib/lesson/feedback.ts';
   import { renderMarkdown } from '../../lib/lesson/markdown.ts';
+  import { numberRule } from '../../lib/questions/index.ts';
   import { glossaryFor, useTerms } from '../../lib/lesson/termsContext.ts';
   import { GRID_BLANK_MAX, blankPositions, joinList, parseList } from '../../lib/lesson/grid.ts';
   import MathInput from './MathInput.svelte';
@@ -22,6 +23,9 @@
   import PageView from './PageView.svelte';
 
   const lessonTerms = useTerms();
+  /** The same hint in every answer box, so it never suggests what to type. */
+  const ANSWER_PROMPT = 'enter your answer here';
+
   let {
     module,
     pages = [],
@@ -37,7 +41,9 @@
     saveState = '',
     marks,
     feedback,
-    onanswer
+    onanswer,
+    quiet = false,
+    points
   }: {
     module: RoomModule;
     /** The module's pages right now: Notes slides and blackboards, or another module's boards (room.ts pagesOf). */
@@ -61,11 +67,15 @@
     editable?: boolean;
     saveState?: SaveState;
     /** Looking back at a finished lesson: right (true), not right (false) or not marked (null), by question id. */
-    marks?: Record<string, boolean | null>;
+    marks?: Record<string, boolean | null | number>;
     /** Active Feedback: the teacher's mark and message on each of this student's answers, by question id. */
     feedback?: Record<string, Feedback>;
     /** A change to the answers; `flush` = save now (a choice picked, a field left) rather than after a pause in typing. */
     onanswer?: (answers: Answers, flush: boolean) => void;
+    /** A teacher's preview (the question editor): no "saved" line, since nothing is sent. */
+    quiet?: boolean;
+    /** Past lessons: points per question (after release, the teacher's grades and comments). */
+    points?: { released: boolean; questions: Record<string, { points: number; of: number; status: string; comment?: string }> };
   } = $props();
 
   const label = 'text-[var(--text-muted)]';
@@ -121,7 +131,7 @@
 </script>
 
 {#snippet status()}
-  {#if student && spec}
+  {#if student && spec && !quiet}
     <p class="text-xs {saveState === 'error' ? 'text-[var(--warn)]' : label}" aria-live="polite">
       {#if editable}
         {saveState === 'saving' || saveState === 'pending'
@@ -185,10 +195,58 @@
             <span class="ml-2 text-sm text-[var(--ok)]">✓ right</span>
           {:else if marks?.[q.id] === false}
             <span class="ml-2 text-sm text-[var(--bad)]">✗ not right</span>
+          {:else if typeof marks?.[q.id] === 'number'}
+            <span class="ml-2 text-sm text-[var(--warn)]">◐ partly right ({Math.round(Number(marks?.[q.id]) * 100)}%)</span>
+          {/if}
+          {#if points?.questions[q.id]}
+            {@const p = points.questions[q.id]}
+            {#if p.status === 'pending'}
+              <span class="ml-2 text-sm font-normal {label}">not graded yet · {p.of} point{p.of === 1 ? '' : 's'}</span>
+            {:else}
+              <span class="ml-2 text-sm font-normal {label}">{p.points} / {p.of} point{p.of === 1 ? '' : 's'}</span>
+            {/if}
           {/if}
         </div>
+        {#if points?.questions[q.id]?.comment}
+          <p class="text-sm p-2 rounded border-l-4 border-[var(--accent)] bg-[var(--accent)]/5">
+            <span class="{label} text-xs">from your teacher:</span> {points.questions[q.id].comment}
+          </p>
+        {/if}
         <div class="slide-text">{@html renderMarkdown(q.text, { glossary: glossaryFor(lessonTerms()) })}</div>
-        {#if q.kind === 'choice'}
+        {#if q.kind === 'choice' && q.multi}
+          {@const picked = (mine[q.id] ?? '') === '' ? [] : (mine[q.id] ?? '').split(',')}
+          <p class="text-xs {label}">// pick all that apply.</p>
+          <ul class="space-y-1">
+            {#each q.choices as choice, ci}
+              <li>
+                {#if student}
+                  <label
+                    class="flex gap-2 items-start p-2 rounded border {picked.includes(String(ci))
+                      ? 'border-[var(--accent)] bg-[var(--accent)]/10'
+                      : 'border-[var(--line)]'} {editable ? 'cursor-pointer hover:border-[var(--accent)]' : 'cursor-default'}"
+                  >
+                    <input
+                      type="checkbox"
+                      class="mt-1"
+                      checked={picked.includes(String(ci))}
+                      disabled={!editable}
+                      onchange={(e) => {
+                        const next = new Set(picked);
+                        if (e.currentTarget.checked) next.add(String(ci));
+                        else next.delete(String(ci));
+                        set(q.id, [...next].map(Number).sort((a, b) => a - b).join(','), true);
+                      }}
+                    />
+                    <span class={label}>{String.fromCharCode(65 + ci)}.</span>
+                    <span>{@html renderMarkdown(choice)}</span>
+                  </label>
+                {:else}
+                  <div class="flex gap-2"><span class={label}>{String.fromCharCode(65 + ci)}.</span><span>{@html renderMarkdown(choice)}</span></div>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {:else if q.kind === 'choice'}
           <ul class="space-y-1" role={student ? 'radiogroup' : undefined}>
             {#each q.choices as choice, ci}
               <li>
@@ -266,13 +324,14 @@
           </div>
         {:else if student}
           {#if q.kind === 'number'}
+            {#if numberRule(q)}<p class="text-xs font-bold">answer as {numberRule(q)}.</p>{/if}
             <input
               type="text"
               inputmode="decimal"
               autocomplete="off"
               class={field}
               aria-label="Answer to question {i + 1}"
-              placeholder={editable ? 'a number (3/4 and -2.5 work)' : ''}
+              placeholder={editable ? ANSWER_PROMPT : ''}
               maxlength={ANSWER_LIMITS.number}
               value={mine[q.id] ?? ''}
               disabled={!editable}
@@ -282,19 +341,31 @@
           {:else if q.kind === 'math'}
             <MathInput
               ariaLabel="Answer to question {i + 1}"
-              placeholder={editable ? 'type it like (x+2)(x+5) or x=7, or use the buttons' : ''}
+              placeholder={editable ? ANSWER_PROMPT : ''}
               maxlength={ANSWER_LIMITS.math}
               value={mine[q.id] ?? ''}
               disabled={!editable}
               oninput={(v) => set(q.id, v, false)}
               onchange={(v) => set(q.id, v, true)}
             />
+          {:else if q.kind === 'long'}
+            <textarea
+              rows="6"
+              class={field}
+              aria-label="Answer to question {i + 1}"
+              placeholder={editable ? ANSWER_PROMPT : ''}
+              maxlength={ANSWER_LIMITS.long}
+              value={mine[q.id] ?? ''}
+              disabled={!editable}
+              oninput={(e) => set(q.id, e.currentTarget.value, false)}
+              onchange={(e) => set(q.id, e.currentTarget.value, true)}
+            ></textarea>
           {:else}
             <textarea
               rows="2"
               class={field}
               aria-label="Answer to question {i + 1}"
-              placeholder={editable ? 'your answer' : ''}
+              placeholder={editable ? ANSWER_PROMPT : ''}
               maxlength={ANSWER_LIMITS.text}
               value={mine[q.id] ?? ''}
               disabled={!editable}
@@ -384,11 +455,23 @@
       {@render questionList()}
     {:else if spec?.kind === 'short'}
       {#if student}
+        {#if points?.questions.short}
+          {@const p = points.questions.short}
+          <p class="text-sm">
+            {#if p.status === 'pending'}<span class={label}>not graded yet · {p.of} point{p.of === 1 ? '' : 's'}</span>{:else}<span class="font-bold">{p.points} / {p.of} point{p.of === 1 ? '' : 's'}</span>{/if}
+          </p>
+          {#if p.comment}
+            <p class="text-sm p-2 rounded border-l-4 border-[var(--accent)] bg-[var(--accent)]/5">
+              <span class="{label} text-xs">from your teacher:</span> {p.comment}
+            </p>
+          {/if}
+        {/if}
         <label class="block space-y-1">
           <span class="text-sm font-bold">your answer</span>
           <textarea
             rows="4"
             class={field}
+            placeholder={editable ? ANSWER_PROMPT : ''}
             maxlength={ANSWER_LIMITS.short}
             value={mine.short ?? ''}
             disabled={!editable}
