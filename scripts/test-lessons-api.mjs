@@ -14,7 +14,6 @@ const load = (p) => import(pathToFileURL(`${repo}/${p}`).href);
 function makeD1() {
   const sql = new DatabaseSync(':memory:');
   sql.exec('PRAGMA foreign_keys = ON;');
-  sql.exec(readFileSync(`${repo}/schema.sql`, 'utf8')); // the original leaderboard table
   for (const f of readdirSync(`${repo}/migrations`).filter((f) => f.endsWith('.sql')).sort()) {
     sql.exec(readFileSync(`${repo}/migrations/${f}`, 'utf8'));
   }

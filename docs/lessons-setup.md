@@ -35,8 +35,8 @@ and use the sandbox account until then.
 
 ## 2. Settings
 
-Locally: create a file named `.dev.vars` in the project root (it is git-ignored; never commit it)
-with these four lines:
+Locally: copy `.dev.vars.example` to `.dev.vars` in the project root (it is git-ignored; never commit it)
+and fill in these four lines:
 
 ```
 GOOGLE_CLIENT_ID="1234567890-abc.apps.googleusercontent.com"
@@ -83,13 +83,13 @@ new value in a password manager, and don't change it again after students have c
 
 ## 3. Database tables
 
-Twelve migrations, applied in order. They only add tables or columns (`leaderboard_entries` is untouched).
+The migrations, applied in order. They only add tables or columns (`leaderboard_entries` is untouched).
 `0001`-`0003` and `0008`-`0012` are safe to run twice; `0004`-`0007` are not (SQLite can't add a column twice: "duplicate column
 name" just means it's already applied).
 
 ```sh
 # local (the database wrangler dev uses)
-npx wrangler d1 execute walkermath-leaderboards --local --file schema.sql   # the leaderboard table (fresh local copy only; safe to re-run)
+npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0000_leaderboard.sql   # the leaderboard table (fresh local copy only; safe to re-run)
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0001_teachers_classes.sql
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0002_allowed_teachers.sql
 npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0003_lessons.sql
@@ -115,7 +115,7 @@ npx wrangler d1 execute walkermath-leaderboards --local --file migrations/0019_r
 
 | File | Adds |
 | --- | --- |
-| `schema.sql` | `leaderboard_entries`, the original Coliseum leaderboard (already in production) |
+| `0000_leaderboard.sql` | `leaderboard_entries`, the original Coliseum leaderboard (already in production) |
 | `0001_teachers_classes.sql` | teachers, sessions, classes, aliases (Phase 2) |
 | `0002_allowed_teachers.sql` | the teacher list managed in [teachers] |
 | `0003_lessons.sql` | lessons, their modules, scheduled deliveries (Phase 3) |
