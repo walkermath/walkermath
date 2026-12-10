@@ -12,6 +12,7 @@
     "deploy": "astro build && npx wrangler deploy",
     "preview": "astro preview",
     "astro": "astro",
+    "test": "node --experimental-strip-types --no-warnings --test \"scripts/test-*.mjs\"",
     "test:lessons": "node --experimental-strip-types --no-warnings scripts/test-lessons-api.mjs",
     "test:pacing": "node --experimental-strip-types --no-warnings --test scripts/test-pacing.mjs",
     "test:slides": "node --experimental-strip-types --no-warnings --test scripts/test-slides.mjs",

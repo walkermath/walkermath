@@ -3,7 +3,7 @@
 # src/worker/index.ts (the handlers in functions/, through src/worker/router.ts), and the
 # LessonRoom Durable Object (live lessons) lives in this same Worker.
 #
-#   local:   npm run build && npx wrangler dev        (http://localhost:8787)
+#   local:   npm start                                (http://localhost:8787)
 #   deploy:  npm run build && npx wrangler deploy     (or Workers Builds on push to master)
 #
 # Secrets (production: npx wrangler secret put <NAME>; local: .dev.vars):
