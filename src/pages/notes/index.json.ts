@@ -1,6 +1,6 @@
 // src/pages/notes/index.json.ts
 // Static list of published notes, built at deploy time. The lesson builder's Notes module picks
-// from it; Phase 4's student view shows the chosen note through /embed/notes/<id>.
+// from it; the student view shows the chosen note through /embed/notes/<id>.
 import { getCollection } from 'astro:content';
 
 export async function GET() {

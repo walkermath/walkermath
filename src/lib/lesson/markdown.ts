@@ -1,6 +1,6 @@
 // src/lib/lesson/markdown.ts
 // Renders one slide's Markdown to HTML, in the browser (the builder now; teacher and student
-// views in Phase 4). Same flavour as the /notes pages: GitHub-style Markdown, $...$ and $$...$$
+// views). Same flavour as the /notes pages: GitHub-style Markdown, $...$ and $$...$$
 // math with KaTeX, and the raw HTML the notes use for diagrams.
 //
 // Slides are written by teachers but shown on students' devices, so the HTML is sanitized:

@@ -1,7 +1,7 @@
 // src/lib/lesson/modules.ts
 // Lesson and module shapes, defaults and validation, shared by the builder (browser) and the
 // Pages Functions. Every module type is one entry in MODULE_TYPES; adding a type later means one
-// entry here plus its editor (Phase 3) and student/monitor views (Phase 4).
+// entry here plus its editor and student/monitor views.
 //
 // Answer keys live only in a module's private part. splitModule() separates them before storage
 // and publicModule() is the only shape that will ever be sent to students.
@@ -144,9 +144,9 @@ export interface IndependentConfig {
   links: Link[];
   response: 'none' | 'done' | 'short';
   /**
-   * A short answer the teacher grades after class: one long-answer question with the id 'short'
+   * A short answer the teacher scores after class: one long-answer question with the id 'short'
    * (the key the answers have always been saved under), holding its points and private rubric.
-   * Absent = not graded, exactly as before. See independentQuestion().
+   * Absent = not scored, exactly as before. See independentQuestion().
    */
   questions?: Question[];
 }
@@ -462,7 +462,7 @@ function cleanConfig(type: ModuleType, c: any, where: string): ModuleConfig | st
       const links = cleanLinks(c.links);
       if (typeof links === 'string') return `${where}: ${links}`;
       const response = ['none', 'done', 'short'].includes(c.response) ? c.response : 'done';
-      // Graded after class: only a short answer can be, and it's one question (see independentQuestion).
+      // Scored after class: only a short answer can be, and it's one question (see independentQuestion).
       const graded = response === 'short' && Array.isArray(c.questions) && c.questions.length > 0;
       return { instructions: cleanText(c.instructions, LIMITS.text), links, response, ...(graded ? { questions: [independentQuestion(c.questions[0])] } : {}) };
     }

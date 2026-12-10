@@ -7,7 +7,7 @@
 // (functions/api/live/[runId].js and friends), which check who is connecting and pass that on as
 // X-Role / X-Who / X-Name headers.
 //
-// The room named 'live-test' is the Phase 1 network check (echo), kept for /live-test.
+// The room named 'live-test' is the network check (echo), kept for /live-test.
 //
 // Uses the WebSocket Hibernation API (ctx.acceptWebSocket), so an idle room is not billed for
 // duration and keep-alive pings are answered by the runtime without waking the object.
@@ -680,7 +680,7 @@ export class LessonRoom extends DurableObject<Env> {
     }
   }
 
-  /* ---------------- Phase 1 network check ---------------- */
+  /* ---------------- Network check ---------------- */
 
   private liveTest(request: Request, wantsSocket: boolean): Response {
     if (wantsSocket) {

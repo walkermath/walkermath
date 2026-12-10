@@ -1,5 +1,5 @@
 // src/lib/server/aiScorer.ts
-// AI scoring suggestions for long answers (Phase 7 of the question handler). Built, but OFF:
+// AI scoring suggestions for long answers. Built, but OFF:
 //   1. The Worker setting LLM_SCORING must be "on"   (npx wrangler secret put LLM_SCORING)
 //   2. An API key must be set                         (npx wrangler secret put LLM_API_KEY)
 //   3. The teacher must have confirmed the acceptable-use notice (ai_acknowledgments, 0017)
@@ -8,11 +8,11 @@
 //
 // What is sent: the question's text, its rubric and points, and the answer text with emails and
 // phone numbers blanked out. Never the alias, the class, the teacher or anything else about the
-// student. Suggestions are stored as grades with source 'llm': the teacher sees them on the
-// grading screen and accepts or changes each one. Students never see a suggestion; reports and
-// the to-grade list ignore them until the teacher accepts (which saves a teacher grade).
+// student. Suggestions are stored as scores with source 'llm': the teacher sees them on the
+// scoring screen and accepts or changes each one. Students never see a suggestion; reports and
+// the scoring list ignore them until the teacher accepts (which saves a teacher score).
 //
-// Suggestions run only when the teacher asks (a button on the grading screen), a batch at a time,
+// Suggestions run only when the teacher asks (a button on the scoring screen), a batch at a time,
 // with no queue. Provider: the Gemini API (LLM_MODEL, default below). Tests pass LLM_GRADER_FAKE,
 // a function, so no outside service is ever called; Worker settings are text, so it can't be set
 // in production.
@@ -33,7 +33,7 @@ export interface AiEnv {
   LLM_GRADER_FAKE?: (system: string, user: string) => Promise<string> | string;
 }
 
-/** Is AI grading turned on for this site (setting + key)? */
+/** Is AI scoring turned on for this site (setting + key)? */
 export const aiAvailable = (env: AiEnv) => String(env.LLM_SCORING ?? '').trim().toLowerCase() === 'on' && (!!env.LLM_API_KEY || typeof env.LLM_GRADER_FAKE === 'function');
 
 export async function aiAcknowledged(db: any, teacherId: string): Promise<boolean> {
@@ -60,7 +60,7 @@ export function redact(text: string): string {
 
 const plain = (s: string) => s.replace(/\s+/g, ' ').trim();
 
-/** The instructions and the one answer to grade. No names, aliases or class details: there are none to give. */
+/** The instructions and the one answer to score. No names, aliases or class details: there are none to give. */
 export function buildPrompt(q: Question, answer: string): { system: string; user: string } {
   const worth = pointsOf(q);
   const system = [
@@ -134,8 +134,8 @@ const parse = (s: unknown, fallback: any) => {
 };
 
 /**
- * Suggests grades for one long-answer question in some deliveries of one of the teacher's lessons:
- * up to AI_BATCH answers that have no teacher grade and no suggestion for that same answer yet.
+ * Suggests scores for one long-answer question in some deliveries of one of the teacher's lessons:
+ * up to AI_BATCH answers that have no teacher score and no suggestion for that same answer yet.
  * `left` says how many are still waiting, so the screen can ask again.
  */
 export async function suggestGrades(
@@ -177,7 +177,7 @@ export async function suggestGrades(
       const answer = String(parse(s.answers_json, {})?.[q.id] ?? '');
       if (!answer.trim()) continue;
       const g = had.get(s.alias_id);
-      if (g && (g.source === 'teacher' || g.answer === answer)) continue; // graded, or already suggested for this answer
+      if (g && (g.source === 'teacher' || g.answer === answer)) continue; // scored, or already suggested for this answer
       todo.push({ runId: r.id, aliasId: s.alias_id, q, answer });
     }
   }

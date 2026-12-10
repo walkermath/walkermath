@@ -95,7 +95,7 @@
     // Shown as a question set either way: prompts and Active Feedback draw questions the same way.
     return { id: 'preview', type: 'prompt', title: '', plannedSec: 0, pacing: 'flex', collects: true, config: { category: 'other', questions: [pub] } } as any;
   });
-  /** The grade a tried answer would get, from the teacher's own key (nothing leaves this browser). */
+  /** The score a tried answer would get, from the teacher's own key (nothing leaves this browser). */
   const tried = $derived.by(() => {
     if (!draft) return null;
     const a = tries[draft.id];

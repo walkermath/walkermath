@@ -1,5 +1,5 @@
 // src/lib/server/submissions.ts
-// Students' answers in a live lesson (Phase 4b). A student's answers save as they type; the room
+// Students' answers in a live lesson. A student's answers save as they type; the room
 // decides whether the module is still open (src/lib/lesson/answers.ts checkSubmission), and the
 // answers are checked against the run's own copy of the lesson (snapshot_json), so editing the
 // lesson afterwards never changes what a delivery collected or how it was marked.

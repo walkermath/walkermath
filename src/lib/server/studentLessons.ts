@@ -1,5 +1,5 @@
 // src/lib/server/studentLessons.ts
-// Phase 5b: a student's own lessons. Upcoming deliveries show only a title and a time. Past ones
+// A student's own lessons. Upcoming deliveries show only a title and a time. Past ones
 // show the lesson as it was taught (from the run's snapshot): every page with the teacher's ink,
 // boards added in class included, so an absent student sees what they missed, plus that student's
 // own answers, marks and game scores. Never anyone else's answers, the answer keys, or the
@@ -84,8 +84,8 @@ export interface PastLesson {
   /** The teacher's marks and messages on this student's answers (Active Feedback), by module id then question id. */
   feedback: FeedbackByModule;
   /**
-   * Points, by module id, for modules graded after class. Before the teacher releases a module the
-   * student sees only automatic points, and long answers say "not graded yet"; after, the teacher's
+   * Points, by module id, for modules scored after class. Before the teacher releases a module the
+   * student sees only automatic points, and long answers say "not scored yet"; after, the teacher's
    * points and comments too.
    */
   points: Record<string, PastPoints>;
@@ -95,7 +95,7 @@ export interface PastPoints {
   released: boolean;
   total: number;
   max: number;
-  /** Long answers not graded (or not released) yet. */
+  /** Long answers not scored (or not released) yet. */
   pending: number;
   questions: Record<string, { points: number; of: number; status: string; comment?: string }>;
 }
@@ -149,7 +149,7 @@ export async function pastLesson(db: any, s: Student, runId: unknown): Promise<P
     marks[m.id] = out;
   }
 
-  // Points (and, once released, the teacher's grades: an override changes the mark too).
+  // Points (and, once released, the teacher's scores: an override changes the mark too).
   const points: PastLesson['points'] = {};
   for (const m of gradedModules(lesson)) {
     if (!answers[m.id]) continue;

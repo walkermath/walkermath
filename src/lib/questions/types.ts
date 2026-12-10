@@ -32,7 +32,7 @@ export interface Question {
   multi?: boolean;
   /** Short text: other answers that also count as right ("turning point" for "vertex"). Private, like the key. */
   alts?: string[];
-  /** Long answer: what a full-credit answer has (for the teacher, and later the AI grader). Private, like the key. */
+  /** Long answer: what a full-credit answer has (for the teacher, and later the AI scorer). Private, like the key. */
   rubric?: string;
   /** What the question is worth (default 1). Frozen with the delivery, like the key. */
   points?: number;
@@ -57,10 +57,10 @@ export const ANSWER_LIMITS = {
 /**
  * The result of checking one answer.
  *   right / wrong   judged against the key
- *   partial         some of it right (Phase 4: grid cells, sort cards with partial credit on)
+ *   partial         some of it right (grid cells, sort cards with partial credit on)
  *   blank           nothing to judge (no answer, or one that can't be read)
  *   unkeyed         the question has no key
- *   pending         waiting for a teacher or the long-answer grader (Phase 6+)
+ *   pending         waiting for a teacher or the AI scorer
  * `score` out of `max` (1 for every automatic kind today). `parts`: per cell / card, where a kind has them.
  */
 export interface Grade {
@@ -97,7 +97,7 @@ export interface QuestionKindDef {
   hint: string;
   /** Allowed in Active Feedback (teacher-marked, no key). */
   keyless: boolean;
-  /** Graded by a person (or the AI grader), never by a key: 'pending' until a grade is given. */
+  /** Scored by a person (or the AI scorer), never by a key: 'pending' until a score is given. */
   teacherGraded?: boolean;
   /** The kind's own fields for a new question (id, text and kind are added by the registry). */
   newQuestion(): Partial<Question>;

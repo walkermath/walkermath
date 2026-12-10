@@ -1,5 +1,5 @@
 // src/lib/server/reports.ts
-// Reports (Phase 5a): reads what a report needs from D1, for one teacher. The layout itself is
+// Reports: reads what a report needs from D1, for one teacher. The layout itself is
 // src/lib/lesson/reports.ts; the browser writes the file. Nothing is saved: a report is built on
 // request and handed back.
 //
@@ -140,7 +140,7 @@ export async function reportData(db: any, teacherId: string, runIds: string[]): 
   };
 }
 
-/** Grades given after class (points only: comments stay out of reports; AI suggestions until accepted too); none before migration 0016 is run. */
+/** Scores given after class (points only: comments stay out of reports; AI suggestions until accepted too); none before migration 0016 is run. */
 async function readGrades(db: any, ids: string): Promise<NonNullable<ReportData['grades']>> {
   try {
     const { results } = await db

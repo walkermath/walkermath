@@ -1,31 +1,31 @@
 // src/lib/questions/score.ts
 // Points: the one place a module's questions are scored for a student. Reports, the student's past
-// lesson, the to-grade list and the grading screen all call scoreModule, so their numbers can't
+// lesson, the scoring list and the scoring screen all call scoreModule, so their numbers can't
 // disagree.
 //
 // Where a question's points come from, first match wins:
-//   1. A stored grade (the grades table): a long answer graded by the teacher, or an override of an
+//   1. A stored score (the question_scores table): a long answer scored by the teacher, or an override of an
 //      automatic mark ("give credit"). Students only see these once the module is released, so
 //      callers leave them out for students until then.
 //   2. Active Feedback: the teacher's live mark (right = full points, partly right = half, not right yet = 0).
-//   3. The automatic grade from the key (partial credit included).
-// A long answer with no grade yet is "pending": it counts toward the total possible and earns 0 so far.
+//   3. The automatic score from the key (partial credit included).
+// A long answer with no score yet is "pending": it counts toward the total possible and earns 0 so far.
 // A question with no key and nothing given is not counted at all.
 
 import { gradeAnswer, pointsOf, type Grade, type Question } from './index.ts';
 
 export type GradeSource = 'auto' | 'teacher' | 'llm' | 'feedback';
 
-/** A stored grade, as the grading code reads it (the grades table). */
+/** A stored score, as the scoring code reads it (the question_scores table). */
 export interface StoredGrade {
   questionId: string;
   /** Points given. */
   score: number;
-  /** The question's points when it was graded. */
+  /** The question's points when it was scored. */
   max: number;
   comment: string;
   source: 'teacher' | 'llm';
-  /** The answer as it was when graded. */
+  /** The answer as it was when scored. */
   answer: string;
   at: number;
 }
@@ -39,9 +39,9 @@ export interface QuestionScore {
   of: number;
   source: GradeSource;
   comment?: string;
-  /** A stored grade replaced the automatic one. */
+  /** A stored score replaced the automatic one. */
   overridden?: boolean;
-  /** The automatic grade, where there is one (for the grading screen). */
+  /** The automatic score, where there is one (for the scoring screen). */
   auto?: Grade['status'];
 }
 
@@ -49,7 +49,7 @@ export interface ModuleScore {
   questions: QuestionScore[];
   total: number;
   max: number;
-  /** Long answers with an answer and no grade yet. */
+  /** Long answers with an answer and no score yet. */
   pending: number;
 }
 
@@ -109,5 +109,5 @@ export function scoreModule(
   };
 }
 
-/** True when a module has anything a person grades (long answers), so it waits for release. */
+/** True when a module has anything a person scores (long answers), so it waits for release. */
 export const isHandGraded = (questions: Question[]) => questions.some((q) => q.kind === 'long');

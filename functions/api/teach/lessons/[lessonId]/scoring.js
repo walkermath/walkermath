@@ -1,6 +1,6 @@
 // functions/api/teach/lessons/[lessonId]/scoring.js
 //   GET  -> { lesson, runs }   the scoring screen: every delivery that has started, with its own copy
-//                              of the graded modules (keys included), answers, grades and releases
+//                              of the scored modules (keys included), answers, scores and releases
 //   POST { grades: [{ runId, moduleId, aliasId, questionId, score, comment }] } -> { saved, cleared }
 //        score: points (capped at the question's worth), or null to clear (back to the automatic
 //        mark). Up to 200 at once, so a whole group of the same answer can get credit together.

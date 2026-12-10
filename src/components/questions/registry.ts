@@ -1,6 +1,6 @@
 // src/components/questions/registry.ts
 // The screen side of the question registry: each kind's editor (in the question panel). Kept
-// apart from src/lib/questions/ so the server-side grader never loads Svelte code. Adding a kind
+// apart from src/lib/questions/ so the server-side scoring code never loads Svelte code. Adding a kind
 // means its file in src/lib/questions/kinds/, an entry here, and its student input in LiveModule.
 
 import type { Component } from 'svelte';

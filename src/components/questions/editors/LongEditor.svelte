@@ -1,5 +1,5 @@
 <!-- src/components/questions/editors/LongEditor.svelte -->
-<!-- Long answer: no key. An optional rubric (what full credit needs) for grading after class;
+<!-- Long answer: no key. An optional rubric (what full credit needs) for scoring after class;
      students never see it. -->
 <script lang="ts">
   import { QUESTION_LIMITS, type Question } from '../../../lib/questions/index.ts';

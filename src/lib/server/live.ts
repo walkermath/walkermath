@@ -182,7 +182,7 @@ const INK_PART_CHARS = 800_000;
 
 /**
  * Copies every page's ink from the room into D1 (run_ink), so the delivery's boards outlive the
- * room: the past-lessons page (Phase 5) shows them, absent students included.
+ * room: the past-lessons page shows them, absent students included.
  */
 async function saveInk(env: any, run: LiveRun) {
   const res = await roomStub(env, run.id).fetch('https://room.internal/inkdump', {
