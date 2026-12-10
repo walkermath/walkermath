@@ -1,46 +1,51 @@
-# Astro Starter Kit: Basics
+# walkerMath
+
+walkermath.com: math notes, practice games (the Coliseum), statistics apps, and a live lesson
+system that lets a teacher run a timed lesson and students follow along on their own devices.
+
+Astro and Svelte 5, served as one Cloudflare Worker with a D1 database and a Durable Object for
+live lesson rooms.
+
+## Run it
+
+Needs Node 22.12 or newer.
 
 ```sh
-npm create astro@latest -- --template basics
+npm install
+npm start      # build, then run the site and its API at http://localhost:8787
+npm test       # every test in scripts/
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Open the site as `http://localhost:8787`, not `127.0.0.1`: Google sign-in is tied to the host
+name. `npm run dev` runs only the Astro pages, without the API, so sign-in and lessons won't work
+there.
 
-## 🚀 Project Structure
+First-time setup (Google sign-in, settings, the local database): [docs/lessons-setup.md](docs/lessons-setup.md).
+Settings go in `.dev.vars`; copy `.dev.vars.example` to start.
 
-Inside of your Astro project, you'll see the following folders and files:
+## Database
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+`migrations/` builds the whole database. Run the files in order, starting with `0000`, using
+`npx wrangler d1 execute walkermath-leaderboards --local --file migrations/<file>` (then
+`--remote` for production). Each is run once, by hand.
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Where things are
 
-## 🧞 Commands
+| Folder | Holds |
+|---|---|
+| `src/pages/` | every page. `teach/` is the teacher side, `class/` the student side |
+| `src/components/` | Svelte screens: `teach/`, `class/`, `live/` (lessons in progress), `questions/`, `coliseum/`, `apps/` |
+| `src/lib/` | shared logic: `lesson/`, `questions/`, `server/` (database code), `stats/` and the game generators |
+| `src/content/` | notes, Coliseum and app pages as `.mdx` |
+| `src/worker/` | the Worker: the `/api` route table and the live lesson room |
+| `functions/api/` | one file per API route (the name is left over from Cloudflare Pages) |
+| `migrations/` | database changes, in order |
+| `scripts/` | tests |
+| `docs/` | setup, and `design/` for how each feature was planned and built |
 
-All commands are run from the root of the project, from a terminal:
+## Design notes
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- [Site structure](docs/design/site-structure.md): Home, Classes, Curriculum; courses, units and the calendar
+- [Question handler](docs/design/question-handler.md): question kinds and the editor
+- [Scoring after class](docs/design/scoring.md): points, overrides, release, AI suggestions (off)
+- [Lesson flow and UI](docs/design/lesson-flow-and-ui.md): early join, auto-start, checklist, tooltips
