@@ -35,7 +35,7 @@ Settings go in `.dev.vars`; copy `.dev.vars.example` to start.
 |---|---|
 | `src/pages/` | every page. `teach/` is the teacher side, `class/` the student side |
 | `src/components/` | Svelte screens: `teach/`, `class/`, `live/` (lessons in progress), `questions/`, `coliseum/`, `apps/` |
-| `src/lib/` | shared logic: `lesson/`, `questions/`, `server/` (database code), `stats/` and the game generators |
+| `src/lib/` | shared logic: `lesson/`, `questions/`, `server/` (database code), `coliseum/` (game generators), `tape/` (tape diagrams), `stats/`, `teach/` |
 | `src/content/` | notes, Coliseum and app pages as `.mdx` |
 | `src/worker/` | the Worker: the `/api` route table and the live lesson room |
 | `functions/api/` | one file per API route (the name is left over from Cloudflare Pages) |

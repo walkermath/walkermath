@@ -1,4 +1,4 @@
-// src/components/teach/days.ts
+// src/lib/teach/days.ts
 // School-day arithmetic on 'YYYY-MM-DD' strings (calendar dates, no time-zone shifting).
 
 const toUtc = (iso: string) => {

@@ -1,4 +1,4 @@
-// src/lib/algebraStepEngine.ts
+// src/lib/coliseum/algebraStepEngine.ts
 // Engine for AlgebraicStepFinder.svelte (v2.0 Coliseum Engine).
 // Pure TypeScript, no framework imports, so it can be unit-tested in isolation.
 //

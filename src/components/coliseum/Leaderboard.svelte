@@ -8,7 +8,7 @@
     RACE_LEVEL_FAVOR,
     levelLabel,
     type EventId
-  } from '../../lib/coliseumBoards.ts';
+  } from '../../lib/coliseum/coliseumBoards.ts';
 
   interface BoardInfo {
     game: string;

@@ -1,6 +1,6 @@
 <!-- components/TapeBlockUI.svelte -->
 <script lang="ts">
-  import type { TapeBlock } from '../../lib/models/TapeBlock';
+  import type { TapeBlock } from '../../lib/tape/models/TapeBlock';
   
   let { blockData, maxFlex } = $props<{ 
     blockData: { block: TapeBlock, flex: number, isFirstConstant: boolean }, 

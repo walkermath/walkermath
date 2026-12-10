@@ -8,7 +8,7 @@
   import { PERIODS } from '../../lib/classroom.ts';
   import AliasCards from './AliasCards.svelte';
   import DeliveryButtons from './DeliveryButtons.svelte';
-  import { addDays } from './days.ts';
+  import { addDays } from '../../lib/teach/days.ts';
   import { niceDate, todayIso } from './ui.ts';
 
   type Cls = {

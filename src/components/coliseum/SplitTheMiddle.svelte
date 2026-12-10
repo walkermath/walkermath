@@ -2,7 +2,7 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import LeaderboardPrompt from './LeaderboardPrompt.svelte';
-  import { LEVELS, LEVEL_IDS, generateRound, type Level } from '../../lib/splitTheMiddleGen';
+  import { LEVELS, LEVEL_IDS, generateRound, type Level } from '../../lib/coliseum/splitTheMiddleGen';
 
   let gameState: 'menu' | 'playing' | 'gameover' = 'menu';
   let mode: '60s' | 'endurance' = '60s';

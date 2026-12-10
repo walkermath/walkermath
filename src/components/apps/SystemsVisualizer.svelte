@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { parseSystemEquation } from '../../lib/systemParser';
+  import { parseSystemEquation } from '../../lib/tape/systemParser';
   import SystemTapeUI from './SystemTapeUI.svelte';
 
   // Default array of raw string inputs

@@ -1,12 +1,12 @@
 <!-- src/components/coliseum/FactorOutGCF.svelte -->
 <!-- factorOutTheGCF: type the polynomial with its greatest common factor pulled out, 3x^2 + 6x -> 3x(x + 2). -->
 <!-- Any order counts. A wrong answer says why (not the greatest factor, doesn't multiply back) and shows -->
-<!-- the right one; an answer that can't be read isn't counted. Problems and checking: src/lib/gcfGen.ts. -->
+<!-- the right one; an answer that can't be read isn't counted. Problems and checking: src/lib/coliseum/gcfGen.ts. -->
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import katex from 'katex';
   import LeaderboardPrompt from './LeaderboardPrompt.svelte';
-  import { GCF_LEVELS, GCF_LEVEL_IDS, checkGcf, generateProblem, type GcfLevel, type GcfProblem } from '../../lib/gcfGen';
+  import { GCF_LEVELS, GCF_LEVEL_IDS, checkGcf, generateProblem, type GcfLevel, type GcfProblem } from '../../lib/coliseum/gcfGen';
   import { readMath } from '../../lib/lesson/mathcheck';
 
   const WRONG_POINTS = 3;

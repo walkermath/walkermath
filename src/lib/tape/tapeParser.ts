@@ -1,4 +1,4 @@
-// lib/tapeParser.ts
+// src/lib/tape/tapeParser.ts
 import { type TapeBlock, VariableBlock, ConstantBlock } from './models/TapeBlock';
 import { EquationModel } from './models/EquationModel';
 

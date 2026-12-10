@@ -1,4 +1,4 @@
-// lib/models/EquationModel.ts
+// src/lib/tape/models/EquationModel.ts
 import { TapeBlock } from './TapeBlock';
 
 export class EquationModel {

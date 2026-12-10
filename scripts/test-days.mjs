@@ -1,8 +1,8 @@
-// scripts/test-days.mjs  — the calendar's date arithmetic (src/components/teach/days.ts)
+// scripts/test-days.mjs  — the calendar's date arithmetic (src/lib/teach/days.ts)
 //   npm run test:days
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addDays, dayName, minutesBetween, mondayOf, schoolDays, weekday } from '../src/components/teach/days.ts';
+import { addDays, dayName, minutesBetween, mondayOf, schoolDays, weekday } from '../src/lib/teach/days.ts';
 
 test('weeks run Monday to Friday; a weekend belongs to the week just ended', () => {
   assert.equal(mondayOf('2026-11-30'), '2026-11-30'); // a Monday

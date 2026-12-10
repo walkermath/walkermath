@@ -1,4 +1,4 @@
-// src/lib/gcfGen.ts
+// src/lib/coliseum/gcfGen.ts
 // Problems for factorOutTheGCF: a polynomial whose terms share a greatest common factor, and that
 // factor pulled out: 3x^2 + 6x -> 3x(x + 2). Pure functions, so they can be tested.
 //
@@ -6,7 +6,7 @@
 // no factor and some term has no x, so nothing more comes out), then multiplied by the GCF. The
 // leading coefficient is always positive, so "the" answer is the usual one (no pulling out -1).
 
-import { checkMath, readMath } from './lesson/mathcheck.ts';
+import { checkMath, readMath } from '../lesson/mathcheck.ts';
 
 export type GcfLevel = 1 | 2 | 3;
 export const GCF_LEVELS: Record<GcfLevel, { name: string; hint: string; points: number }> = {
