@@ -10,6 +10,8 @@ Categories: **UX changes**, **Bugfixes**, **Back-end cleanup**, **Features**, **
 - [ ] Replace raw Tailwind reds/greens (`text-red-400`, `text-emerald-400`, `bg-red-950`, ~30 uses) with the `--ok` / `--bad` tokens so light and dark both read correctly.
 - [ ] Pick one small corner radius: `rounded-sm` and `rounded-2xs` both exist.
 - [ ] Decide a tap-target rule (about 44px) for student screens and check it.
+- [ ] UX/UI design pass across the site (Brett will give details when ready).
+- [ ] Rename the teacher "Home" tab to "Calendar" so it isn't confused with the site home.
 
 ## Bugfixes
 - [ ] (none logged yet)
@@ -22,9 +24,11 @@ Categories: **UX changes**, **Bugfixes**, **Back-end cleanup**, **Features**, **
 - [ ] Decide a logging convention (route name and error on 5xx, never request bodies).
 - [ ] Consider TypeScript for routes (typed `context.data` and bodies). Larger change; discuss first.
 - [ ] Low value: rename `functions/` (a Pages leftover) only as part of a router refactor.
+- [ ] Move the glossary from hard-coded `src/lib/glossary.ts` to a database table (needs a migration; production runs it before deploy).
 
 ## Features
-- [ ] (none logged yet)
+- [ ] Teacher scoring: release unscored items. Takes them off the teacher's to-do list and shows them to students as "unscored" (for questions that don't need a score).
+- [ ] Teacher "look back" at notes from delivered lessons, with options to cull or merge notes from repeat deliveries of the same lesson.
 
 ## Docs and process
 - [ ] Add a "how it works now" page per feature under `docs/features/` as features are touched.
