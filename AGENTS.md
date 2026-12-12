@@ -6,7 +6,7 @@
 ## How Brett works
 - **Ask before any big code change.** Describe the plan and wait for a go-ahead.
 - **Never push to master.** Every change goes on a feature branch and comes back as a pull
-  request. Master needs his brother's review.
+  request. Brett reviews and merges each one himself.
 - **One PR per feature.** Several commits inside it are fine.
 - **Only open a PR when asked.** "Just branch" means push the branch and stop.
 - When Brett pauses mid-thought, wait until he asks something or says he's finished.
