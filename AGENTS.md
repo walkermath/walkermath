@@ -11,6 +11,11 @@
 - **Only open a PR when asked.** "Just branch" means push the branch and stop.
 - When Brett pauses mid-thought, wait until he asks something or says he's finished.
 
+## Read first
+- UI work: `docs/guidelines/ux.md`. API or database work: `docs/guidelines/backend.md`.
+- Update or add the feature's doc in the same PR. Known problems go in `docs/TODO.md`.
+- Docs index: `docs/README.md`.
+
 ## Rules for the site
 - **Say "score", never "grade",** anywhere people read it. Scores here are not a school record.
   Code names like `gradeAnswer` and `Grade` are left as they are.
