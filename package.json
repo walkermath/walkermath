@@ -36,6 +36,7 @@
     "test:questions": "node --experimental-strip-types --no-warnings --test scripts/test-questions.mjs",
     "test:ai-scorer": "node --experimental-strip-types --no-warnings --test scripts/test-ai-scorer.mjs",
     "test:days": "node --experimental-strip-types --no-warnings --test scripts/test-days.mjs",
+    "test:look-back": "node --experimental-strip-types --no-warnings --test scripts/test-look-back.mjs",
     "test:glossary-render": "node --experimental-strip-types --no-warnings --test scripts/test-glossary-render.mjs"
   },
   "dependencies": {

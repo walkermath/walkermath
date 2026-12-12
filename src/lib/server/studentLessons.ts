@@ -14,6 +14,7 @@ import { pagesOf, type Page, type RoomModule } from '../lesson/room.ts';
 import { studentFeedback } from './feedback.ts';
 import { gradedModules, releasedModules, studentGrades, studentModuleScore } from './questionScores.ts';
 import { roomModules } from './live.ts';
+import { getBestOf } from './lookBack.ts';
 import { studentNotes } from './notes.ts';
 import type { Student } from './sessions.ts';
 import { runSnapshot, studentAnswers } from './submissions.ts';
@@ -103,7 +104,7 @@ export interface PastPoints {
 /** One finished delivery of the student's own class, or null. */
 export async function pastLesson(db: any, s: Student, runId: unknown): Promise<PastLesson | null> {
   if (typeof runId !== 'string' || runId.length > 64) return null;
-  const run = await db.prepare('SELECT id, class_id, status, run_date, start_time, timing_json FROM lesson_runs WHERE id = ?1').bind(runId).first();
+  const run = await db.prepare('SELECT id, lesson_id, class_id, status, run_date, start_time, timing_json FROM lesson_runs WHERE id = ?1').bind(runId).first();
   if (!run || run.class_id !== s.classId || run.status !== 'ended') return null;
   const lesson = await runSnapshot(db, run.id);
   if (!lesson) return null;
@@ -112,6 +113,17 @@ export async function pastLesson(db: any, s: Student, runId: unknown): Promise<P
   // Blackboards added in class, in order, from the final clock (null = the lesson's own pages).
   const pageOrder = parse(run.timing_json, null)?.pageOrder ?? null;
   const pages = modules.map((_, i) => pagesOf({ pageOrder } as any, modules, i));
+  // The teacher's "best of" (look back, migration 0020) replaces the pages of the modules it covers.
+  const best = await getBestOf(db, run.lesson_id);
+  const bestPageIds = new Set<string>();
+  if (best) {
+    modules.forEach((m, i) => {
+      const mine = best.pages.filter((p) => p.moduleId === m.id);
+      if (!mine.length) return;
+      pages[i] = mine.map((p) => ({ id: p.pageId, markdown: p.markdown, added: p.added }));
+      for (const p of mine) bestPageIds.add(p.pageId);
+    });
+  }
 
   const [inkRows, answersByModule, scoreRows, notes, feedback, grades, released] = await Promise.all([
     db.prepare('SELECT page_id, strokes_json FROM run_ink WHERE run_id = ?1 ORDER BY page_id, part').bind(run.id).all(),
@@ -132,10 +144,12 @@ export async function pastLesson(db: any, s: Student, runId: unknown): Promise<P
   const shown = new Set(pages.flat().map((p) => p.id));
   const ink: Record<string, unknown[]> = {};
   for (const r of inkRows.results as any[]) {
-    if (!shown.has(r.page_id)) continue;
+    if (!shown.has(r.page_id) || bestPageIds.has(r.page_id)) continue;
     const strokes = parse(r.strokes_json, []);
     if (Array.isArray(strokes)) (ink[r.page_id] ??= []).push(...strokes);
   }
+
+  for (const id of bestPageIds) if (best?.ink[id]) ink[id] = best.ink[id];
 
   const answers: Record<string, Answers> = {};
   for (const [id, a] of Object.entries(answersByModule)) answers[id] = a.answers;
