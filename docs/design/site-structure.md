@@ -1,7 +1,7 @@
 # Teacher site structure
 
 Built and merged in PR #14 (Dec 2026). It turned the teacher side into a light course manager,
-from Brett's sketches: a Home calendar, a Classes hub, and a Curriculum hub that zooms from
+from Brett's sketches: a Calendar page, a Classes hub, and a Curriculum hub that zooms from
 courses to units to lessons.
 
 walkerMath is not a gradebook: no weights, categories or running totals. Reports feed the
@@ -10,14 +10,14 @@ district gradebook.
 ## Navigation
 | Tab | Holds |
 |---|---|
-| **Home** (`/teach`) | today's lessons, the calendar, the to-do list |
+| **Calendar** (`/teach`) | today's lessons, the calendar, the to-do list |
 | **Classes** | [classes] `/teach/classes` · [reports] `/teach/reports` · [scoring] `/teach/scoring` (scoring screen `/teach/score?lesson=`) |
 | **Curriculum** | [library] `/teach/lessons` (shared library `/teach/library`) · [courses] `/teach/courses` (lesson builder `/teach/lesson?id=`) |
 | **Admin** | the teacher list `/teach/teachers` (site admin only; other teachers never see the tab) |
 
 Tab names are set in `TeachApp.svelte` (`TABS`).
 
-## Home
+## Calendar
 - **Today strip:** today's deliveries in bell order, with delivery buttons.
 - **Calendar:** school weeks (Mon–Fri), this week and the next three, with [earlier weeks] and
   [later weeks]. A class filter is remembered in the browser. Each day lists its deliveries
@@ -103,5 +103,5 @@ The control panel stays the one place a lesson is run. Auto-start at the bell is
   ink), without any one student's answers.
 - **A confirm on [archive]** for a class (it closes the class to students right away).
 - **A glossary in the database**, edited from Admin, so a new site-wide term needs no deploy.
-- **Tab names:** Home / Classes / Curriculum / Admin are the build's defaults. "Curriculum" could
+- **Tab names:** Calendar / Classes / Curriculum / Admin are the build's defaults. "Curriculum" could
   become "Lessons", "Admin" could become "Teachers".

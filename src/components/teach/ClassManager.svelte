@@ -404,7 +404,7 @@
               </li>
             {/if}
           {/each}
-          {#if !ds.live && !ds.next && !ds.last}<li class="text-[var(--text-muted)]">// nothing scheduled. use [+] on the Home calendar.</li>{/if}
+          {#if !ds.live && !ds.next && !ds.last}<li class="text-[var(--text-muted)]">// nothing scheduled. use [+] on the Calendar page.</li>{/if}
         </ul>
       </div>
 
