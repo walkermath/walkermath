@@ -57,6 +57,24 @@ export async function gradesForRuns(db: any, runIds: string[]): Promise<GradeRow
 }
 
 /** Released modules: "runId|moduleId" -> when. */
+/** Questions released unscored: "runId|moduleId|questionId". */
+export async function unscoredForRuns(db: any, runIds: string[]): Promise<Set<string>> {
+  if (!runIds.length) return new Set();
+  const { results } = await db.prepare(`SELECT run_id, module_id, question_id FROM question_unscored WHERE run_id ${IN(1)}`).bind(JSON.stringify(runIds)).all();
+  return new Set((results as any[]).map((r) => `${r.run_id}|${r.module_id}|${r.question_id}`));
+}
+
+/** One delivery's unscored question ids in a module. */
+export async function unscoredInRun(db: any, runId: string): Promise<Map<string, Set<string>>> {
+  const out = new Map<string, Set<string>>();
+  for (const k of await unscoredForRuns(db, [runId])) {
+    const [, m, q] = k.split('|');
+    if (!out.has(m)) out.set(m, new Set());
+    out.get(m)!.add(q);
+  }
+  return out;
+}
+
 export async function releasesForRuns(db: any, runIds: string[]): Promise<Map<string, number>> {
   if (!runIds.length) return new Map();
   const { results } = await db.prepare(`SELECT * FROM score_releases WHERE run_id ${IN(1)}`).bind(JSON.stringify(runIds)).all();
@@ -204,6 +222,47 @@ export async function setReleased(db: any, teacherId: string, lessonId: string, 
   return ok.length;
 }
 
+/**
+ * Releases questions as "unscored" (or puts them back on the to-do list) in some deliveries of one
+ * of the teacher's lessons. Only long answers can be: the others score themselves. `questionId`
+ * names one question; leave it out for every long answer in the module; leave `moduleId` out too
+ * for the whole lesson. Returns how many question rows changed.
+ */
+export async function setUnscored(
+  db: any,
+  teacherId: string,
+  lessonId: string,
+  runIds: string[],
+  scope: { moduleId?: string; questionId?: string },
+  on: boolean,
+  now = Date.now()
+) {
+  if (!runIds.length || runIds.length > 40) return 0;
+  const { results } = await db
+    .prepare(
+      `SELECT r.id, r.snapshot_json FROM lesson_runs r JOIN lessons l ON l.id = r.lesson_id
+       WHERE l.teacher_id = ?1 AND l.id = ?2 AND r.status != 'scheduled' AND r.id ${IN(3)}`
+    )
+    .bind(teacherId, lessonId, JSON.stringify(runIds))
+    .all();
+  const stmts: any[] = [];
+  for (const r of results as any[]) {
+    for (const m of gradedModules(parse(r.snapshot_json, null))) {
+      if (scope.moduleId && m.id !== scope.moduleId) continue;
+      for (const q of questionsOf(m)) {
+        if (q.kind !== 'long' || (scope.questionId && q.id !== scope.questionId)) continue;
+        stmts.push(
+          on
+            ? db.prepare('INSERT INTO question_unscored (run_id, module_id, question_id, marked_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (run_id, module_id, question_id) DO NOTHING').bind(r.id, m.id, q.id, now)
+            : db.prepare('DELETE FROM question_unscored WHERE run_id = ?1 AND module_id = ?2 AND question_id = ?3').bind(r.id, m.id, q.id)
+        );
+      }
+    }
+  }
+  for (let i = 0; i < stmts.length; i += 90) await db.batch(stmts.slice(i, i + 90));
+  return stmts.length;
+}
+
 /* ---------------- what's waiting ---------------- */
 
 export interface RunWaiting {
@@ -218,7 +277,9 @@ export function waitingIn(
   lesson: any,
   subs: { moduleId: string; aliasId: string; answers: Record<string, string> }[],
   grades: GradeRow[],
-  released: (moduleId: string) => boolean
+  released: (moduleId: string) => boolean,
+  /** Questions the teacher released unscored (moduleId, questionId): they never wait for a score. */
+  unscored: (moduleId: string, questionId: string) => boolean = () => false
 ): RunWaiting {
   let toGrade = 0;
   let toRelease = 0;
@@ -230,7 +291,7 @@ export function waitingIn(
     const handedIn = subs.filter((s) => s.moduleId === m.id);
     let answered = false;
     for (const q of qs) {
-      if (q.kind !== 'long') continue;
+      if (q.kind !== 'long' || unscored(m.id, q.id)) continue;
       for (const s of handedIn) {
         if (!(s.answers?.[q.id] ?? '').trim()) continue;
         answered = true;
@@ -281,14 +342,15 @@ export async function toGradeList(db: any, teacherId: string): Promise<ToGradeIt
   const candidates = (runs as any[]).map((r) => ({ ...r, lesson: parse(r.snapshot_json, null) })).filter((r) => gradedModules(r.lesson).length);
   if (!candidates.length) return [];
   const ids = candidates.map((r) => r.id);
-  const [subs, grades, releases] = await Promise.all([submissionsForRuns(db, ids), gradesForRuns(db, ids), releasesForRuns(db, ids)]);
+  const [subs, grades, releases, unscored] = await Promise.all([submissionsForRuns(db, ids), gradesForRuns(db, ids), releasesForRuns(db, ids), unscoredForRuns(db, ids)]);
   const items = new Map<string, ToGradeItem>();
   for (const r of candidates) {
     const w = waitingIn(
       r.lesson,
       subs.filter((s) => s.runId === r.id),
       grades.filter((g) => g.runId === r.id),
-      (m) => releases.has(`${r.id}|${m}`)
+      (m) => releases.has(`${r.id}|${m}`),
+      (m, q) => unscored.has(`${r.id}|${m}|${q}`)
     );
     if (!w.toGrade && !w.toRelease) continue;
     const item: ToGradeItem = items.get(r.lesson_id) ?? { lessonId: r.lesson_id, lessonTitle: r.title, toGrade: 0, toRelease: 0, runs: [] };
@@ -321,10 +383,11 @@ export async function gradingView(db: any, teacherId: string, lessonId: string) 
     .all();
   const ids = (runs as any[]).map((r) => r.id);
   const classIds = [...new Set((runs as any[]).map((r) => r.class_id))];
-  const [subs, grades, releases, aliasRows] = await Promise.all([
+  const [subs, grades, releases, unscored, aliasRows] = await Promise.all([
     submissionsForRuns(db, ids),
     gradesForRuns(db, ids),
     releasesForRuns(db, ids),
+    unscoredForRuns(db, ids),
     classIds.length
       ? db.prepare(`SELECT id, class_id, alias FROM student_aliases WHERE class_id ${IN(1)}`).bind(JSON.stringify(classIds)).all()
       : { results: [] }
@@ -345,15 +408,17 @@ export async function gradingView(db: any, teacherId: string, lessonId: string) 
         status: r.status,
         modules: mods.map((m) => ({ ...m, releasedAt: releases.get(`${r.id}|${m.id}`) ?? null })),
         submissions: mine.map((s) => ({ moduleId: s.moduleId, aliasId: s.aliasId, alias: aliasName.get(s.aliasId) ?? '?', answers: s.answers })),
-        grades: grades.filter((g) => g.runId === r.id)
+        grades: grades.filter((g) => g.runId === r.id),
+        /** Questions released unscored, as "moduleId|questionId". */
+        unscored: [...unscored].filter((k) => k.startsWith(`${r.id}|`)).map((k) => k.slice(r.id.length + 1))
       };
     })
   };
 }
 
 /** A student's module score as they may see it: released scores only. */
-export function studentModuleScore(questions: Question[], answers: Record<string, string> | undefined, released: boolean, grades: Record<string, StoredGrade> | undefined, feedback?: Record<string, any>) {
+export function studentModuleScore(questions: Question[], answers: Record<string, string> | undefined, released: boolean, grades: Record<string, StoredGrade> | undefined, feedback?: Record<string, any>, unscored: ReadonlySet<string> = new Set()) {
   const marks: Record<string, 'right' | 'partial' | 'wrong' | null> = {};
   for (const [qid, f] of Object.entries(feedback ?? {})) marks[qid] = (f as any)?.mark ?? null;
-  return scoreModule(questions, answers, released ? grades ?? {} : {}, marks);
+  return scoreModule(questions, answers, released ? grades ?? {} : {}, marks, unscored);
 }

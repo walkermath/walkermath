@@ -287,3 +287,24 @@ test('Independent work: a short answer can be graded after class, as one long-an
   const { scoreModule } = await import('../src/lib/questions/score.ts');
   assert.deepEqual([scoreModule(Q.questionsOf(graded), { short: 'my work' }).pending, scoreModule(Q.questionsOf(graded), { short: 'my work' }).max], [1, 3]);
 });
+
+test('unscored: a long answer released unscored is worth nothing, never pending, and a score still wins', async () => {
+  const { scoreModule } = await import('../src/lib/questions/score.ts');
+  const { waitingIn } = await import('../src/lib/server/questionScores.ts');
+  const qs = [
+    { id: 'a', kind: 'number', text: '2+2', choices: [], answer: '4' },
+    { id: 'c', kind: 'long', text: 'why', choices: [], answer: '', points: 4 }
+  ];
+  const un = new Set(['c']);
+  const s = scoreModule(qs, { a: '4', c: 'because' }, {}, {}, un);
+  assert.deepEqual([s.total, s.max, s.pending, s.questions[1].unscored], [1, 1, 0, true]);
+  const g = { c: { questionId: 'c', score: 3, max: 4, comment: '', source: 'teacher', answer: '', at: 1 } };
+  const t = scoreModule(qs, { a: '4', c: 'because' }, g, {}, un);
+  assert.deepEqual([t.total, t.max, t.questions[1].unscored], [4, 5, undefined]);
+
+  const lesson = { modules: [{ id: 'm', type: 'prompt', title: 'T', config: { questions: qs } }] };
+  const subs = [{ moduleId: 'm', aliasId: 's1', answers: { c: 'because' } }];
+  const before = waitingIn(lesson, subs, [], () => false);
+  const after = waitingIn(lesson, subs, [], () => false, (m, q) => m === 'm' && q === 'c');
+  assert.deepEqual([before.toGrade, after.toGrade, after.toRelease], [1, 0, 0]);
+});

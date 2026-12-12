@@ -113,7 +113,7 @@ export async function reportData(db: any, teacherId: string, runIds: string[]): 
   const runs = (runRows as any[]).map(toRun);
   const classIds = JSON.stringify([...new Set(runs.map((r) => r.classId))]);
 
-  const [aliases, subs, scores, joins, feedback, grades] = await Promise.all([
+  const [aliases, subs, scores, joins, feedback, grades, unscored] = await Promise.all([
     db.prepare('SELECT id, class_id, alias, retired FROM student_aliases WHERE class_id IN (SELECT value FROM json_each(?1))').bind(classIds).all(),
     db.prepare(`SELECT run_id, module_id, alias_id, answers_json FROM submissions WHERE run_id IN (SELECT value FROM json_each(?1))`).bind(ids).all(),
     db
@@ -126,7 +126,8 @@ export async function reportData(db: any, teacherId: string, runIds: string[]): 
       .all(),
     readJoins(db, ids),
     readFeedback(db, ids),
-    readGrades(db, ids)
+    readGrades(db, ids),
+    readUnscored(db, ids)
   ]);
 
   return {
@@ -136,7 +137,8 @@ export async function reportData(db: any, teacherId: string, runIds: string[]): 
     scores: scores.results.map((s: any) => ({ runId: s.run_id, moduleId: s.module_id, aliasId: s.alias_id, best: Number(s.best), plays: Number(s.plays) })),
     joins,
     feedback,
-    grades
+    grades,
+    unscored
   };
 }
 
@@ -157,6 +159,16 @@ async function readGrades(db: any, ids: string): Promise<NonNullable<ReportData[
       source: g.source === 'llm' ? 'llm' : 'teacher',
       at: Number(g.updated_at)
     }));
+  } catch {
+    return [];
+  }
+}
+
+/** Long answers released unscored; none before migration 0021 is run. */
+async function readUnscored(db: any, ids: string): Promise<NonNullable<ReportData['unscored']>> {
+  try {
+    const { results } = await db.prepare(`SELECT run_id, module_id, question_id FROM question_unscored WHERE run_id IN (SELECT value FROM json_each(?1))`).bind(ids).all();
+    return results.map((u: any) => ({ runId: u.run_id, moduleId: u.module_id, questionId: u.question_id }));
   } catch {
     return [];
   }

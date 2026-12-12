@@ -5,6 +5,9 @@
          mark; "give credit" overrides a whole group (or one student) with full or partial points.
      Release scores per module, per period or for every period shown. Students see scores and
      comments only after release. Scores come from the same scoreModule the reports use.
+     "Unscored": a long answer that needs no score can be released as unscored (one question, one
+     module's long answers, or the whole lesson). It leaves the to-do list and the total possible
+     points, and students see "unscored". A score given anyway still counts.
      AI suggestions for long answers (only if the site has AI scoring on, after the teacher
      confirms the acceptable use notice): each one waits for the teacher to accept or change it. -->
 <script lang="ts">
@@ -24,6 +27,8 @@
     modules: { id: string; title: string; questions: Question[]; releasedAt: number | null }[];
     submissions: { moduleId: string; aliasId: string; alias: string; answers: Record<string, string> }[];
     grades: Grade[];
+    /** Long answers released unscored, as "moduleId|questionId". */
+    unscored: string[];
   };
 
   let { lessonId }: { lessonId: string } = $props();
@@ -78,7 +83,7 @@
       if (!rq) return [];
       return r.submissions
         .filter((s) => s.moduleId === moduleId && (s.answers[q.id] ?? '').trim())
-        .map((s) => ({ runId: r.id, aliasId: s.aliasId, alias: s.alias, period: r.period, answer: s.answers[q.id], q: rq, grade: grades.get(gradeKey(r.id, moduleId, s.aliasId, q.id)) }));
+        .map((s) => ({ runId: r.id, moduleId, aliasId: s.aliasId, alias: s.alias, period: r.period, answer: s.answers[q.id], q: rq, grade: grades.get(gradeKey(r.id, moduleId, s.aliasId, q.id)) }));
     });
   }
 
@@ -136,8 +141,26 @@
   }
 
   /** Not scored yet: no score, or only an AI suggestion waiting for the teacher. */
-  const ungraded = (a: { grade?: Grade }) => !a.grade || a.grade.source === 'llm';
+  const isUnscored = (runId: string, moduleId: string, qid: string) => !!runs.find((r) => r.id === runId)?.unscored.includes(`${moduleId}|${qid}`);
+  const ungraded = (a: { grade?: Grade; runId: string; moduleId: string; q: Question }) => (!a.grade || a.grade.source === 'llm') && !isUnscored(a.runId, a.moduleId, a.q.id);
   const ungradedIn = (moduleId: string, q: Question) => (q.kind === 'long' ? answersTo(moduleId, q).filter(ungraded).length : 0);
+
+  /** Release long answers as unscored (or put them back on the to-do list): one question, a module's, or the whole lesson's, in the periods shown. */
+  async function setUnscored(on: boolean, scope: { moduleId?: string; questionId?: string }) {
+    const runIds = visible.map((r) => r.id);
+    status = on ? 'releasing as unscored…' : 'putting back on your to-do list…';
+    try {
+      await api(`/api/teach/lessons/${lessonId}/scoring`, { body: { unscored: { runIds, ...scope, on } } });
+      await load();
+      status = on ? 'released as unscored: students see "unscored" and it no longer counts toward the total.' : 'back on your to-do list.';
+    } catch (e) {
+      status = e instanceof ApiError ? e.message : 'Could not change that.';
+    }
+  }
+  /** Periods shown where a long answer is / isn't released unscored. */
+  const unscoredRuns = (moduleId: string, qid: string, yes: boolean) =>
+    visible.filter((r) => r.modules.some((x) => x.id === moduleId && x.questions.some((q) => q.id === qid)) && isUnscored(r.id, moduleId, qid) === yes);
+  const hasLong = $derived(modules.some((m) => m.questions.some((q) => q.kind === 'long')));
 
   /** Accept AI suggestions as they are (they become the teacher's scores). */
   function accept(moduleId: string, list: ReturnType<typeof answersTo>) {
@@ -224,12 +247,22 @@
       {/each}
       <label class="flex items-center gap-1 ml-auto"><input type="checkbox" bind:checked={ungradedOnly} /> long answers: unscored only</label>
     </div>
+    {#if hasLong}
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" class={btn} onclick={() => setUnscored(true, {})}>[release every long answer in this lesson as unscored]</button>
+        <button type="button" class="hover:text-[var(--accent)] cursor-pointer {label}" onclick={() => setUnscored(false, {})}>[put them all back]</button>
+        <span class="{label} help-text">// for questions that need no score: they leave your to-do list and the total possible points. periods shown only.</span>
+      </div>
+    {/if}
     {#if status}<p class={label} aria-live="polite">// {status}</p>{/if}
 
     {#each modules as m (m.id)}
       <section class="{panel} space-y-4">
         <div class="flex flex-wrap items-baseline gap-3">
           <h2 class="text-base font-bold flex-1">{m.title}</h2>
+          {#if m.questions.some((q) => q.kind === 'long')}
+            <button type="button" class="text-xs hover:text-[var(--accent)] cursor-pointer" onclick={() => setUnscored(true, { moduleId: m.id })}>[release this module's long answers as unscored]</button>
+          {/if}
           {#if visible.length > 1}
             {@const unreleased = visible.filter((r) => r.modules.some((x) => x.id === m.id && !x.releasedAt)).map((r) => r.id)}
             {#if unreleased.length}
@@ -263,6 +296,13 @@
               <span class="font-bold">Q{qi + 1}</span>
               <span class={label}>{QUESTION_KINDS[q.kind]?.label ?? q.kind} · {worth} point{worth === 1 ? '' : 's'}</span>
               {#if q.kind === 'long' && ungradedIn(m.id, q)}<span class="text-[var(--warn)] text-xs">{ungradedIn(m.id, q)} to score</span>{/if}
+              {#if q.kind === 'long'}
+                {@const off = unscoredRuns(m.id, q.id, true)}
+                {@const on = unscoredRuns(m.id, q.id, false)}
+                {#if off.length}<span class="text-xs text-[var(--accent)]">unscored{visible.length > 1 ? `: ${off.map((r) => r.period).join(', ')}` : ''}</span>
+                  <button type="button" class="text-xs hover:text-[var(--bad)] cursor-pointer {label}" onclick={() => setUnscored(false, { moduleId: m.id, questionId: q.id })}>[undo]</button>{/if}
+                {#if on.length}<button type="button" class="text-xs hover:text-[var(--accent)] cursor-pointer" onclick={() => setUnscored(true, { moduleId: m.id, questionId: q.id })}>[release as unscored]</button>{/if}
+              {/if}
             </div>
             <p>{plain(q.text)}</p>
             {#if q.kind === 'long'}
