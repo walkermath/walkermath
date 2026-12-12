@@ -13,7 +13,8 @@
 
 ## Read first
 - UI work: `docs/guidelines/ux.md`. API or database work: `docs/guidelines/backend.md`.
-- Update or add the feature's doc in the same PR. Known problems go in `docs/TODO.md`.
+- Update or add the feature's doc in the same PR. Known problems and ideas go in GitHub
+  Issues, not a file (`docs/backlog.md`); a PR that finishes one says `Closes #N`.
 - Docs index: `docs/README.md`.
 
 ## Rules for the site
