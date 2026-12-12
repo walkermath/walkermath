@@ -4,7 +4,11 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GLOSSARY, buildMatcher, markGlossary, mergeGlossaries } from '../src/lib/glossary.ts';
+import { buildMatcher, getSiteGlossary, markGlossary, mergeGlossaries, setSiteGlossary } from '../src/lib/glossary.ts';
+import { GLOSSARY_SEED } from '../src/lib/glossarySeed.ts';
+
+setSiteGlossary(GLOSSARY_SEED);
+const GLOSSARY = getSiteGlossary();
 import { TERMS, cleanTerms, parseTerms, selectableTerm, termId, upsertTerm } from '../src/lib/lesson/terms.ts';
 
 test('ids come from the words, never from the client', () => {

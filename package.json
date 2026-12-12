@@ -30,6 +30,7 @@
     "test:sampling": "node --experimental-strip-types --no-warnings --test scripts/test-sampling.mjs",
     "test:normal": "node --experimental-strip-types --no-warnings --test scripts/test-normal.mjs",
     "test:feedback": "node --experimental-strip-types --no-warnings --test scripts/test-feedback.mjs",
+    "test:glossary-db": "node --experimental-strip-types --no-warnings --test scripts/test-glossary-db.mjs",
     "test:glossary": "node --experimental-strip-types --no-warnings --test scripts/test-glossary.mjs",
     "test:checklist": "node --experimental-strip-types --no-warnings --test scripts/test-checklist.mjs",
     "test:terms": "node --experimental-strip-types --no-warnings --test scripts/test-terms.mjs",
