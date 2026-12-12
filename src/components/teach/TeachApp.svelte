@@ -4,7 +4,7 @@
        Home        today, the calendar, to-dos
        Classes     [classes] [reports] [scoring]
        Curriculum  [library] [courses]   (the lesson builder and shared library live here too)
-       Admin       the teacher allowlist (site admin only) -->
+       Admin       [teachers] the teacher allowlist, [glossary] the site vocabulary (site admin only) -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
@@ -15,12 +15,13 @@
   import ScoringView from './ScoringView.svelte';
   import LessonBuilder from './LessonBuilder.svelte';
   import TeacherAdmin from './TeacherAdmin.svelte';
+  import GlossaryAdmin from './GlossaryAdmin.svelte';
   import ReportBuilder from './ReportBuilder.svelte';
   import LibraryView from './LibraryView.svelte';
   import TeachLive from '../live/TeachLive.svelte';
   import ScoreLesson from './ScoreLesson.svelte';
 
-  type View = 'home' | 'classes' | 'reports' | 'scoring' | 'score' | 'lessons' | 'courses' | 'lesson' | 'library' | 'live' | 'teachers';
+  type View = 'home' | 'classes' | 'reports' | 'scoring' | 'score' | 'lessons' | 'courses' | 'lesson' | 'library' | 'live' | 'teachers' | 'glossary';
   type Hub = 'home' | 'classes' | 'curriculum' | 'admin';
   type Teacher = {
     email: string;
@@ -44,7 +45,8 @@
     courses: 'curriculum',
     lesson: 'curriculum',
     library: 'curriculum',
-    teachers: 'admin'
+    teachers: 'admin',
+    glossary: 'admin'
   };
   const TABS: { hub: Hub; href: string; label: string; admin?: boolean }[] = [
     { hub: 'home', href: '/teach', label: 'Home' },
@@ -62,6 +64,10 @@
     curriculum: [
       { views: ['lessons', 'library'], href: '/teach/lessons', label: 'library' },
       { views: ['courses'], href: '/teach/courses', label: 'courses' }
+    ],
+    admin: [
+      { views: ['teachers'], href: '/teach/teachers', label: 'teachers' },
+      { views: ['glossary'], href: '/teach/glossary', label: 'glossary' }
     ]
   };
 
@@ -186,6 +192,12 @@
         <TeacherAdmin me={teacher.email} />
       {:else}
         <p class="text-xs text-[var(--text-muted)]">only the site admin can manage teachers.</p>
+      {/if}
+    {:else if view === 'glossary'}
+      {#if teacher.isAdmin}
+        <GlossaryAdmin />
+      {:else}
+        <p class="text-xs text-[var(--text-muted)]">only the site admin can edit the glossary.</p>
       {/if}
     {:else}
       <TeachHomeCalendar />

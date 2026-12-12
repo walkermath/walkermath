@@ -13,7 +13,7 @@ district gradebook.
 | **Home** (`/teach`) | today's lessons, the calendar, the to-do list |
 | **Classes** | [classes] `/teach/classes` · [reports] `/teach/reports` · [scoring] `/teach/scoring` (scoring screen `/teach/score?lesson=`) |
 | **Curriculum** | [library] `/teach/lessons` (shared library `/teach/library`) · [courses] `/teach/courses` (lesson builder `/teach/lesson?id=`) |
-| **Admin** | the teacher list `/teach/teachers` (site admin only; other teachers never see the tab) |
+| **Admin** | [teachers] the teacher list `/teach/teachers` and [glossary] the site vocabulary `/teach/glossary` (site admin only; other teachers never see the tab) |
 
 Tab names are set in `TeachApp.svelte` (`TABS`).
 
@@ -102,6 +102,5 @@ The control panel stays the one place a lesson is run. Auto-start at the bell is
 - **Teacher [look back]** on a taught delivery: the past-lesson view students get (pages and
   ink), without any one student's answers.
 - **A confirm on [archive]** for a class (it closes the class to students right away).
-- **A glossary in the database**, edited from Admin, so a new site-wide term needs no deploy.
 - **Tab names:** Home / Classes / Curriculum / Admin are the build's defaults. "Curriculum" could
   become "Lessons", "Admin" could become "Teachers".

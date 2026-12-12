@@ -16,13 +16,14 @@
   import { MARK_COLOR, MARK_LABEL, MARK_SYMBOL, isRevised, type Feedback } from '../../lib/lesson/feedback.ts';
   import { renderMarkdown } from '../../lib/lesson/markdown.ts';
   import { numberRule } from '../../lib/questions/index.ts';
-  import { glossaryFor, useTerms } from '../../lib/lesson/termsContext.ts';
+  import { glossaryFor, useSiteGlossaryLoad, useTerms } from '../../lib/lesson/termsContext.ts';
   import { GRID_BLANK_MAX, blankPositions, joinList, parseList } from '../../lib/lesson/grid.ts';
   import MathInput from './MathInput.svelte';
   import SortQuestion from './SortQuestion.svelte';
   import PageView from './PageView.svelte';
 
   const lessonTerms = useTerms();
+  useSiteGlossaryLoad();
   /** The same hint in every answer box, so it never suggests what to type. */
   const ANSWER_PROMPT = 'enter your answer here';
 

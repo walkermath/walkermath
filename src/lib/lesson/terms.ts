@@ -9,7 +9,7 @@ import type { GlossaryEntry } from '../glossary.ts';
 
 export const TERMS = { max: 40, term: 60, def: 300, also: 5 } as const;
 
-const clean = (s: unknown, max: number) =>
+export const clean = (s: unknown, max: number) =>
   typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
 
 /** The id a term gets: its words, lower case, joined by dashes. Two terms with the same id are the same term. */

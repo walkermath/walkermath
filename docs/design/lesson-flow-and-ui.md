@@ -21,8 +21,9 @@ Tooltips for notes pages and for apps and games are not built yet.
 - Independent of [?], since the underline is how students find that explanations exist.
 - Answer choices, card-sort cards and grid cells stay plain, so a tap still selects. The projector
   shows plain words.
-- The site glossary is `src/lib/glossary.ts` (35 algebra and statistics terms). It's on in every
-  lesson, under the lesson's own terms.
+- The site glossary lives in the database (table `glossary_terms`, started with 35 algebra and
+  statistics terms) and is edited by admins at Admin → [glossary]. It's on in every lesson, under
+  the lesson's own terms. See [glossary-db.md](glossary-db.md).
 
 ### Screen space
 Live lesson screens (student live, past lesson, teacher control panel) use a layout up to 1600px
