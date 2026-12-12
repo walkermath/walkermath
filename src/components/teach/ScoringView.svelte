@@ -1,5 +1,5 @@
 <!-- src/components/teach/ScoringView.svelte -->
-<!-- Classes › Scoring: lessons with long answers to grade or grades to release (the to-grade
+<!-- Classes › Scoring: lessons with long answers to score or scores to release (the scoring
      list, worked out from the data), each opening the scoring screen. -->
 <script lang="ts">
   import { onMount } from 'svelte';

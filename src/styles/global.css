@@ -21,7 +21,7 @@
     --bad-bg: #fee2e2;
     --warn: #b45309;
 
-    /* Ink on boards and slides (Phase 4c): palette slots chalk, yellow, blue, red, green (ink.ts).
+    /* Ink on boards and slides: palette slots chalk, yellow, blue, red, green (ink.ts).
        Each theme draws a slot in its own shade, so marks read on a light page and a dark one. */
     --ink-0: #18181b;
     --ink-1: #a16207;

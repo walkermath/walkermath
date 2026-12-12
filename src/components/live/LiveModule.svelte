@@ -74,7 +74,7 @@
     onanswer?: (answers: Answers, flush: boolean) => void;
     /** A teacher's preview (the question editor): no "saved" line, since nothing is sent. */
     quiet?: boolean;
-    /** Past lessons: points per question (after release, the teacher's grades and comments). */
+    /** Past lessons: points per question (after release, the teacher's scores and comments). */
     points?: { released: boolean; questions: Record<string, { points: number; of: number; status: string; comment?: string }> };
   } = $props();
 

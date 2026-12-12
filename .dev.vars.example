@@ -1,0 +1,16 @@
+# Copy this file to .dev.vars (never commit .dev.vars) and fill in the values.
+# Production uses the same names as Worker secrets: npx wrangler secret put <NAME>
+# Setup steps: docs/lessons-setup.md
+
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+ADMIN_EMAIL=""
+AUTH_SECRET=""
+
+# Optional: extra blocked words for leaderboard names, comma-separated
+# PROFANITY_BLOCKLIST=""
+
+# AI scoring suggestions: OFF unless both LLM_SCORING="on" and LLM_API_KEY are set
+# LLM_SCORING=""
+# LLM_API_KEY=""
+# LLM_MODEL=""

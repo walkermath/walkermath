@@ -14,7 +14,7 @@
   import DeliveryButtons from './DeliveryButtons.svelte';
   import ScheduleDialog from './ScheduleDialog.svelte';
   import TodoList from './TodoList.svelte';
-  import { addDays, dayName, minutesBetween, mondayOf, schoolDays, shortDate } from './days.ts';
+  import { addDays, dayName, minutesBetween, mondayOf, schoolDays, shortDate } from '../../lib/teach/days.ts';
   import { btn, heading, label, panel, todayIso } from './ui.ts';
 
   type Run = {

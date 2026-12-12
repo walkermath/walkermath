@@ -1,5 +1,5 @@
 // src/lib/lesson/pacing.ts
-// The pacing engine: one pure function, no framework imports. The live room (Phase 4), the
+// The pacing engine: one pure function, no framework imports. The live room, the
 // control panel and the lesson builder's preview all call replan().
 //
 // The bell doesn't move, so the lesson's end is fixed and any overrun or early finish is absorbed

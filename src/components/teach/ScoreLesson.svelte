@@ -61,7 +61,7 @@
   }
 
   const visible = $derived(runs.filter((r) => shown.has(r.id)));
-  /** The lesson's graded modules, in order (from the first delivery that has each). */
+  /** The lesson's scored modules, in order (from the first delivery that has each). */
   const modules = $derived.by(() => {
     const out: { id: string; title: string; questions: Question[] }[] = [];
     for (const r of runs) for (const m of r.modules) if (!out.some((x) => x.id === m.id)) out.push(m);
@@ -135,11 +135,11 @@
     }
   }
 
-  /** Not graded yet: no grade, or only an AI suggestion waiting for the teacher. */
+  /** Not scored yet: no score, or only an AI suggestion waiting for the teacher. */
   const ungraded = (a: { grade?: Grade }) => !a.grade || a.grade.source === 'llm';
   const ungradedIn = (moduleId: string, q: Question) => (q.kind === 'long' ? answersTo(moduleId, q).filter(ungraded).length : 0);
 
-  /** Accept AI suggestions as they are (they become the teacher's grades). */
+  /** Accept AI suggestions as they are (they become the teacher's scores). */
   function accept(moduleId: string, list: ReturnType<typeof answersTo>) {
     const s = list.filter((a) => a.grade?.source === 'llm');
     save(moduleId, s.map((a) => ({ runId: a.runId, aliasId: a.aliasId, questionId: a.q.id, score: a.grade!.score, comment: a.grade!.comment })));

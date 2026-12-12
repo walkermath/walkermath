@@ -1,7 +1,7 @@
 // src/lib/server/todos.ts
 // The teacher's own to-do items on the home page (migration 0018). Automatic items (lessons to
 // score, empty days next week, a lesson longer than its period) are worked out in the browser
-// from the calendar and the to-grade list, and never stored.
+// from the calendar and the scoring list, and never stored.
 
 import { cleanLine, newUuid } from '../lesson/clean.ts';
 

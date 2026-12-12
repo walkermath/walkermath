@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { parseEquation } from '../../lib/tapeParser';
+  import { parseEquation } from '../../lib/tape/tapeParser';
   import TapeBlockUI from './TapeBlockUI.svelte'; // Ensure this matches your component path
 
   // State rune for user input

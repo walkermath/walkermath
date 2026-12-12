@@ -11,7 +11,7 @@ import {
   normalizeVariant,
   parseChallengeId,
   type EventId
-} from '../coliseumBoards.ts';
+} from '../coliseum/coliseumBoards.ts';
 
 let cachedBlocklist: string[] | null = null;
 

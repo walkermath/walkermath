@@ -1,10 +1,10 @@
 // src/lib/server/questionScores.ts
-// Grading after class (migration 0016): the teacher's points and comments on long answers, and
+// Scoring after class (migration 0016): the teacher's points and comments on long answers, and
 // overrides of automatic marks ("give credit"), plus "release scores" per delivery and module.
 // Scoring itself is src/lib/questions/score.ts; this file is storage and the two teacher views
-// built on it: the grading screen for one lesson, and the to-grade list across lessons.
+// built on it: the scoring screen for one lesson, and the scoring list across lessons.
 //
-// Active Feedback activities are not graded here: their marks are given live and go to students
+// Active Feedback activities are not scored here: their marks are given live and go to students
 // right away (src/lib/server/feedback.ts). They still count in scores, through scoreModule.
 
 import { isFeedbackActivity } from '../lesson/modules.ts';
@@ -12,7 +12,7 @@ import { pointsOf, questionsOf, type Question } from '../questions/index.ts';
 import { isHandGraded, scoreModule, type StoredGrade } from '../questions/score.ts';
 
 export const GRADE_COMMENT_MAX = 400;
-/** Grades saved in one request (a whole group of the same answer, say). */
+/** Scores saved in one request (a whole group of the same answer, say). */
 export const GRADES_PER_SAVE = 200;
 
 const parse = (s: unknown, fallback: any) => {
@@ -28,7 +28,7 @@ const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 
 /** An id list as one bound value (`IN (SELECT value FROM json_each(?n))`), so any number of ids fits D1's 100-value limit. */
 const IN = (n: number) => `IN (SELECT value FROM json_each(?${n}))`;
 
-/** The modules a teacher grades after class: ones with questions, except Active Feedback. */
+/** The modules a teacher scores after class: ones with questions, except Active Feedback. */
 export const gradedModules = (lesson: any): any[] => (lesson?.modules ?? []).filter((m: any) => questionsOf(m).length && !isFeedbackActivity(m));
 
 export interface GradeRow extends StoredGrade {
@@ -64,8 +64,8 @@ export async function releasesForRuns(db: any, runIds: string[]): Promise<Map<st
 }
 
 /**
- * One student's released grades in a run: module id -> question id -> grade. Unreleased modules
- * are left out, and so are AI suggestions (source 'llm'): a student only ever sees a teacher's grade.
+ * One student's released scores in a run: module id -> question id -> score. Unreleased modules
+ * are left out, and so are AI suggestions (source 'llm'): a student only ever sees a teacher's score.
  */
 export async function studentGrades(db: any, runId: string, aliasId: string): Promise<Record<string, Record<string, StoredGrade>>> {
   const { results } = await db
@@ -92,7 +92,7 @@ export interface GradeInput {
   moduleId: string;
   aliasId: string;
   questionId: string;
-  /** Points given, or null to clear the grade (back to the automatic one, or ungraded). */
+  /** Points given, or null to clear the score (back to the automatic one, or unscored). */
   score: number | null;
   comment: string;
 }
@@ -118,10 +118,10 @@ export function cleanGradeInputs(v: unknown): GradeInput[] | string {
 export type SaveResult = { ok: true; saved: GradeRow[]; cleared: number } | { ok: false; status: number; error: string };
 
 /**
- * Saves grades for deliveries of one of the teacher's lessons. Each must be a graded module of
+ * Saves scores for deliveries of one of the teacher's lessons. Each must be a scored module of
  * that delivery's own copy of the lesson, with that question, for a student in its class. Points
- * are capped at the question's worth. A null score clears the grade (back to the automatic mark,
- * or ungraded for a long answer): a comment goes with points, never alone.
+ * are capped at the question's worth. A null score clears it (back to the automatic mark,
+ * or unscored for a long answer): a comment goes with points, never alone.
  */
 export async function saveGrades(db: any, teacherId: string, lessonId: string, inputs: GradeInput[], now = Date.now()): Promise<SaveResult> {
   const runIds = [...new Set(inputs.map((g) => g.runId))];
@@ -182,7 +182,7 @@ export async function saveGrades(db: any, teacherId: string, lessonId: string, i
   return { ok: true, saved, cleared };
 }
 
-/** Releases (or takes back) a module's grades for some deliveries of one of the teacher's lessons. */
+/** Releases (or takes back) a module's scores for some deliveries of one of the teacher's lessons. */
 export async function setReleased(db: any, teacherId: string, lessonId: string, runIds: string[], moduleId: string, released: boolean, now = Date.now()) {
   if (!runIds.length || runIds.length > 40) return 0;
   const { results } = await db
@@ -207,13 +207,13 @@ export async function setReleased(db: any, teacherId: string, lessonId: string, 
 /* ---------------- what's waiting ---------------- */
 
 export interface RunWaiting {
-  /** Long answers with an answer and no grade. */
+  /** Long answers with an answer and no score. */
   toGrade: number;
-  /** Graded modules with long answers or grades given, not released yet. */
+  /** Scored modules with long answers or scores given, not released yet. */
   toRelease: number;
 }
 
-/** What's waiting in one delivery, from its snapshot, submissions, grades and releases. */
+/** What's waiting in one delivery, from its snapshot, submissions, scores and releases. */
 export function waitingIn(
   lesson: any,
   subs: { moduleId: string; aliasId: string; answers: Record<string, string> }[],
@@ -222,7 +222,7 @@ export function waitingIn(
 ): RunWaiting {
   let toGrade = 0;
   let toRelease = 0;
-  // An AI suggestion isn't a grade until the teacher accepts it.
+  // An AI suggestion isn't a score until the teacher accepts it.
   const mine = grades.filter((g) => g.source === 'teacher');
   const graded = new Set(mine.map((g) => `${g.moduleId}|${g.aliasId}|${g.questionId}`));
   for (const m of gradedModules(lesson)) {
@@ -263,7 +263,7 @@ export interface ToGradeItem {
 }
 
 /**
- * The to-grade list: deliveries that have ended with long answers to grade or grades to release,
+ * The scoring list: deliveries that have ended with long answers to score or scores to release,
  * grouped by lesson (newest first). Archived lessons are left out. Worked out from the data each
  * time, never stored, so it can't go stale.
  */
@@ -277,7 +277,7 @@ export async function toGradeList(db: any, teacherId: string): Promise<ToGradeIt
     )
     .bind(teacherId)
     .all();
-  // Only deliveries whose lesson has something graded after class are worth reading further.
+  // Only deliveries whose lesson has something scored after class are worth reading further.
   const candidates = (runs as any[]).map((r) => ({ ...r, lesson: parse(r.snapshot_json, null) })).filter((r) => gradedModules(r.lesson).length);
   if (!candidates.length) return [];
   const ids = candidates.map((r) => r.id);
@@ -300,12 +300,12 @@ export async function toGradeList(db: any, teacherId: string): Promise<ToGradeIt
   return [...items.values()];
 }
 
-/* ---------------- the grading screen ---------------- */
+/* ---------------- the scoring screen ---------------- */
 
 /**
- * Everything the grading screen needs for one lesson: its deliveries (not scheduled ones), each
- * with its own copy of the graded modules (keys included: teacher only), the students, their
- * answers, the grades given, and what's released. Scores come from scoreModule in the browser.
+ * Everything the scoring screen needs for one lesson: its deliveries (not scheduled ones), each
+ * with its own copy of the scored modules (keys included: teacher only), the students, their
+ * answers, the scores given, and what's released. Scores come from scoreModule in the browser.
  */
 export async function gradingView(db: any, teacherId: string, lessonId: string) {
   const lessonRow = await db.prepare('SELECT id, title FROM lessons WHERE id = ?1 AND teacher_id = ?2').bind(lessonId, teacherId).first();
@@ -351,7 +351,7 @@ export async function gradingView(db: any, teacherId: string, lessonId: string) 
   };
 }
 
-/** A student's module score as they may see it: released grades only. */
+/** A student's module score as they may see it: released scores only. */
 export function studentModuleScore(questions: Question[], answers: Record<string, string> | undefined, released: boolean, grades: Record<string, StoredGrade> | undefined, feedback?: Record<string, any>) {
   const marks: Record<string, 'right' | 'partial' | 'wrong' | null> = {};
   for (const [qid, f] of Object.entries(feedback ?? {})) marks[qid] = (f as any)?.mark ?? null;

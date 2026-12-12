@@ -1,5 +1,6 @@
--- schema.sql
--- Fresh-install schema. Existing databases get here by running migrations/0002_leaderboard_strata.sql.
+-- migrations/0000_leaderboard.sql
+-- The Coliseum leaderboard, the site's first table (production has had it from the start).
+-- Safe to run twice. Run it first on a fresh database, then 0001 onward in order.
 --
 -- One row per player per (game, event, level, variant): their best result in that stratum.
 -- Nothing is pruned; the top 25 is applied only when a board is displayed, and the

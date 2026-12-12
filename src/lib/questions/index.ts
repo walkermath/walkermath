@@ -1,13 +1,13 @@
 // src/lib/questions/index.ts
 // The question handler: one registry that every question kind hooks into. Each kind
 // (src/lib/questions/kinds/*.ts) says how a new question starts, how the teacher's question and
-// key are checked, how a student's answer is checked, how it's graded, and how answers and keys
+// key are checked, how a student's answer is checked, how it's scored, and how answers and keys
 // read as text. Everything else (lesson validation, the room, marks, the answers table, reports,
 // exports) goes through the functions here, so adding a kind is one file plus its editor and
 // input widget (src/components/questions/).
 //
 // Pure functions, no Svelte, safe on the server, in the room and in the browser. Answer keys are
-// still private: they're split out before storage (modules.ts) and graded against the run's
+// still private: they're split out before storage (modules.ts) and scored against the run's
 // snapshot on the server.
 
 import { cleanLine, cleanText, isUuid, newUuid } from '../lesson/clean.ts';
@@ -98,12 +98,12 @@ export function cleanAnswer(q: Question, value: unknown): string | { error: stri
   return kindOf(q.kind).cleanAnswer(value, q);
 }
 
-/* ---------------- grading ---------------- */
+/* ---------------- scoring ---------------- */
 
 const UNKEYED: Grade = { status: 'unkeyed', score: 0, max: 1, source: 'auto' };
 const BLANK: Grade = { status: 'blank', score: 0, max: 1, source: 'auto' };
 
-/** The one way an answer is graded. Runs against the full question (key included): server side, or the teacher's own preview. */
+/** The one way an answer is scored. Runs against the full question (key included): server side, or the teacher's own preview. */
 export function gradeAnswer(q: Question, answer: string | undefined): Grade {
   const def = kindOf(q?.kind);
   if (def.teacherGraded) return answer === undefined || answer.trim() === '' ? BLANK : def.grade(q, answer);
@@ -112,14 +112,14 @@ export function gradeAnswer(q: Question, answer: string | undefined): Grade {
   return kindOf(q.kind).grade(q, answer);
 }
 
-/** A grade as the ✓ / ✗ marks show it: true, false, or null (no key, nothing to judge, not graded yet). */
+/** A score as the ✓ / ✗ marks show it: true, false, or null (no key, nothing to judge, not scored yet). */
 export function markOf(g: Grade): boolean | null {
   if (g.status === 'right') return true;
   if (g.status === 'wrong' || g.status === 'partial') return false;
   return null;
 }
 
-/** A grade as students and the answers table see it: ✓, ✗, not marked, or partly right (the share right). */
+/** A score as students and the answers table see it: ✓, ✗, not marked, or partly right (the share right). */
 export function studentMark(g: Grade): QuestionMark {
   if (g.status === 'partial') return g.max ? Math.round((g.score / g.max) * 100) / 100 : false;
   return markOf(g);
@@ -153,7 +153,7 @@ export const questionTags = (q: Question): string[] => kindOf(q.kind).tags(q);
 
 /**
  * The questions a module asks, or [] if it asks none: a prompt (Bellwork, Check-in, Exit ticket),
- * an Active Feedback activity, or an Independent work short answer the teacher grades after class
+ * an Active Feedback activity, or an Independent work short answer the teacher scores after class
  * (one long-answer question, id 'short'). The one answer to "does this module have questions?"
  */
 export function questionsOf(m: { type: string; config: any } | null | undefined): Question[] {

@@ -6,7 +6,7 @@
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import { btnMain, field, heading, label, panel } from './ui.ts';
-  import { dayName, shortDate } from './days.ts';
+  import { dayName, shortDate } from '../../lib/teach/days.ts';
 
   type Todo = { id: string; text: string; day: string | null; lessonId: string | null; lessonTitle: string | null; doneAt: number | null };
   type AutoItem = { key: string; text: string; href?: string; tone?: 'warn' };

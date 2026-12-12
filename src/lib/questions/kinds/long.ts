@@ -1,7 +1,7 @@
 // src/lib/questions/kinds/long.ts
-// Long answer: a few sentences or an explanation, graded by the teacher (and later, if it's turned
-// on, suggested by the AI grader). It has no key; an optional rubric says what full credit needs.
-// Its grade is "pending" until a grade is given (src/lib/questions/score.ts).
+// Long answer: a few sentences or an explanation, scored by the teacher (and later, if it's turned
+// on, suggested by the AI scorer). It has no key; an optional rubric says what full credit needs.
+// Its score is "pending" until a score is given (src/lib/questions/score.ts).
 
 import { cleanText, stripControl } from '../../lesson/clean.ts';
 import { ANSWER_LIMITS, QUESTION_LIMITS, type QuestionKindDef } from '../types.ts';

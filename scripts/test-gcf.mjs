@@ -1,10 +1,10 @@
 // scripts/test-gcf.mjs
-// factorOutTheGCF problems and checking (src/lib/gcfGen.ts).
+// factorOutTheGCF problems and checking (src/lib/coliseum/gcfGen.ts).
 //   npm run test:gcf
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkGcf, gcfOf, generateProblem, makeProblem } from '../src/lib/gcfGen.ts';
+import { checkGcf, gcfOf, generateProblem, makeProblem } from '../src/lib/coliseum/gcfGen.ts';
 import { checkMath } from '../src/lib/lesson/mathcheck.ts';
 
 const T = (c, ex = 0, ey = 0) => ({ c, ex, ey });

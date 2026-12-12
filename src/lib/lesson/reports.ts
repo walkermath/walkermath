@@ -1,5 +1,5 @@
 // src/lib/lesson/reports.ts
-// Reports (Phase 5a): what each delivered lesson can report, and the sheets a report is made of.
+// Reports: what each delivered lesson can report, and the sheets a report is made of.
 // Pure functions with no database or framework imports, like pacing.ts: the API gathers the rows
 // (src/lib/server/reports.ts), this module lays them out, and the browser writes the file
 // (src/lib/reports/files.ts).
@@ -161,7 +161,7 @@ export interface ReportData {
   joins: { runId: string; aliasId: string; joinedAt: number }[];
   /** The teacher's marks in Active Feedback activities (their messages stay private: never reported). */
   feedback?: { runId: string; moduleId: string; aliasId: string; questionId: string; mark: Mark }[];
-  /** Grades given after class: long answers and overrides of automatic marks (points only; comments are never reported). */
+  /** Scores given after class: long answers and overrides of automatic marks (points only; comments are never reported). */
   grades?: { runId: string; moduleId: string; aliasId: string; questionId: string; score: number; max: number; source: 'teacher' | 'llm'; at: number }[];
 }
 
@@ -305,7 +305,7 @@ export function buildReport(data: ReportData, req: ReportRequest): Sheet[] {
         inst.columns.push({ header: head('Best score'), value: (run, s) => best.get(`${run.id}|${item.moduleId}|${s.id}`) ?? null });
       } else if (item.kind === 'results') {
         const total = moduleQuestions(mod!).filter((q) => q.answer !== '').length;
-        // (No "Correct" column when nothing has a key: only long answers, graded by the teacher.)
+        // (No "Correct" column when nothing has a key: only long answers, scored by the teacher.)
         if (total) inst.columns.push({
           header: head(`Correct (of ${total})`),
           value: (run, s) => {
@@ -317,7 +317,7 @@ export function buildReport(data: ReportData, req: ReportRequest): Sheet[] {
           }
         });
         // Points too, wherever a question isn't simply right-or-wrong for 1: partial credit, other
-        // point values, long answers, or grades given after class (overrides included).
+        // point values, long answers, or scores given after class (overrides included).
         const qs = moduleQuestions(mod!) as unknown as Question[];
         const gradedHere = (data.grades ?? []).some((g) => g.moduleId === item.moduleId);
         if (gradedHere || qs.some((q) => q.partial || (q.points ?? 1) !== 1 || q.kind === 'long')) {

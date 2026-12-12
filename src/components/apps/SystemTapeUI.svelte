@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SystemEquationModel } from '../../lib/models/SystemEquationModel';
+  import type { SystemEquationModel } from '../../lib/tape/models/SystemEquationModel';
   
   let { equation, solutionMap = {} } = $props<{ 
     equation: SystemEquationModel, 

@@ -25,7 +25,7 @@
     solvedValues,
     stateGroupCount,
     stateHasPower
-  } from '../../lib/algebraStepEngine';
+  } from '../../lib/coliseum/algebraStepEngine';
 
   type Mode = '60s' | 'race10';
   type BankOp = 'add' | 'sub' | 'mul' | 'div' | 'pow';

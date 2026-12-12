@@ -1,4 +1,4 @@
-// src/lib/splitTheMiddleGen.ts
+// src/lib/coliseum/splitTheMiddleGen.ts
 // Round generator for SplitTheMiddle.svelte. Pure TypeScript so it can be tested on its own.
 //
 // Every trinomial is built forward from two binomials:

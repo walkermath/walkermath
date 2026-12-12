@@ -1,4 +1,4 @@
-// src/lib/coliseumBoards.ts
+// src/lib/coliseum/coliseumBoards.ts
 // Single source of truth for how Coliseum leaderboards are organised.
 // Imported by the API (functions/api/leaderboard.js), the leaderboard UI, and the games that
 // need a level multiplier, so they can never disagree.

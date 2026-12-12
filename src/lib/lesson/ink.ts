@@ -1,5 +1,5 @@
 // src/lib/lesson/ink.ts
-// Ink on a page (Phase 4c): the teacher's pen strokes over a blackboard or a slide. Pure functions,
+// Ink on a page: the teacher's pen strokes over a blackboard or a slide. Pure functions,
 // shared by the presenter screen (drawing), every screen that shows a page (drawing it), the live
 // room (checking and storing) and the tests.
 //

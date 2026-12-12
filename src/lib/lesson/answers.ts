@@ -9,7 +9,7 @@
 //   tap        an activity's or independent work's "done" button: { done: '1' }
 // Answers are stored as { key: text }. Choice answers are the chosen index as text ('0', '1', ...).
 
-// Each question's own rules (what a valid answer is, how it's graded) live in the question
+// Each question's own rules (what a valid answer is, how it's scored) live in the question
 // registry, src/lib/questions/. This file decides only what a module takes and when.
 
 import { stripControl } from './clean.ts';
