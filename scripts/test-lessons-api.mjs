@@ -1005,7 +1005,7 @@ console.log('coliseum in lessons');
   const pub = (name) => call(publicBoard, 'POST', req('/api/leaderboard', { method: 'POST', body: { ...game, display_name: name, class_period: 'P1', teacher: 'WALKER' } }));
   for (const name of ['VectorFox42', 'VectorFoxK7M2', rolled.name]) {
     const r = await pub(name);
-    assert.equal(r.status, 403);
+    assert.equal(r.status, 401);
     assert.equal((await body(r)).code, 'sign_in');
   }
   assert.equal(boardRows().length, 1);
