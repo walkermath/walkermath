@@ -88,3 +88,18 @@ test('cull needs a best-of, then removes only the chosen deliveries\' ink', asyn
   await removeBestOf(db, 'L1');
   assert.equal(await getBestOf(db, 'L1'), null);
 });
+
+test('deliveries culled before migration 0023 are marked by it, never-inked ones are not', async () => {
+  const db = makeD1();
+  seed(db);
+  // a third delivery that never had any ink, and a kept page from it that is blank
+  db.sql.prepare(`INSERT INTO lesson_runs (id, lesson_id, class_id, run_date, start_time, end_time, time_zone, scheduled_start, scheduled_end, status, snapshot_json, timing_json, created_at)
+      VALUES ('r3', 'L1', 'c1', '2026-12-02', '09:00', '10:00', 'UTC', 3, 4, 'ended', ?, NULL, 0)`).run(JSON.stringify(lesson));
+  await saveBestOf(db, 'L1', [{ moduleId: 'm1', pages: [{ pageId: 's1', runId: 'r1' }, { pageId: 's2', runId: 'r3' }] }]);
+  // what PR 40 did: cull by deleting the ink only
+  db.sql.exec("DELETE FROM run_ink WHERE run_id = 'r1'; DELETE FROM lesson_run_culled;");
+  db.sql.exec(readFileSync('migrations/0023_look_back_culled.sql', 'utf8'));
+  db.sql.exec(readFileSync('migrations/0023_look_back_culled.sql', 'utf8')); // safe twice
+  const v = await lookBack(db, 'L1');
+  assert.deepEqual(Object.fromEntries(v.runs.map((r) => [r.id, r.culled])), { r1: true, r2: false, r3: false });
+});
