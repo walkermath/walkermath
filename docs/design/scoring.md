@@ -35,6 +35,7 @@ follow their school's acceptable use policy, and nothing is sent until they conf
 | `feedback` | student × question × delivery | Active Feedback: live marks and messages, shown to students right away |
 | `question_scores` (0016) | student × question × delivery | points given, the question's worth then, a comment, who gave it (`teacher`, or `llm` for an AI suggestion), the answer as scored |
 | `score_releases` (0016) | delivery × module | when it was released |
+| `question_unscored` (0021) | delivery × module × long answer | when the teacher released it as "unscored" |
 | `ai_acknowledgments` (0017) | teacher | when they confirmed the AI acceptable-use notice |
 
 Migration 0019 drops the tables an early 0016 made under the old names (`grades`,
@@ -57,6 +58,20 @@ student's past lesson, the scoring list and the scoring screen all use it.
 
 **Points:** any question can be worth 0.5 to 100 in halves (default 1), set in the question
 editor and frozen with the delivery.
+
+## Unscored (issue #30)
+Some long answers need no score. The teacher releases them as **unscored**:
+- **Three levels** on the scoring screen, for the periods shown: one question ("release as
+  unscored"), one module's long answers, or every long answer in the lesson. Marking a larger
+  level just adds a row per long answer, so there's one rule at read time. Only long answers can
+  be unscored: the others score themselves. Future deliveries aren't covered.
+- **Off the to-do list:** `waitingIn` skips unscored questions, and a module with nothing else
+  waiting stops showing "to release".
+- **Out of the total possible:** `scoreModule` gives an unscored question 0 earned and 0 worth,
+  never "pending". A teacher score on it still wins (and then counts again), so nothing given is
+  lost. Reports leave it out of their Points columns the same way.
+- **Students** see "unscored" at once, with no release step. "[undo]" puts the question back.
+- Migration 0021 must be run before the deploy; reports ignore the table if it's missing.
 
 ## Long answer
 - A question kind the teacher scores, with an optional rubric kept private like a key. Students

@@ -163,6 +163,8 @@ export interface ReportData {
   feedback?: { runId: string; moduleId: string; aliasId: string; questionId: string; mark: Mark }[];
   /** Scores given after class: long answers and overrides of automatic marks (points only; comments are never reported). */
   grades?: { runId: string; moduleId: string; aliasId: string; questionId: string; score: number; max: number; source: 'teacher' | 'llm'; at: number }[];
+  /** Long answers the teacher released unscored: they're worth no points in that delivery. */
+  unscored?: { runId: string; moduleId: string; questionId: string }[];
 }
 
 export type Breakdown = 'aggregate' | 'period' | 'lesson';
@@ -260,6 +262,7 @@ export function buildReport(data: ReportData, req: ReportRequest): Sheet[] {
     const k = `${g.runId}|${g.moduleId}|${g.aliasId}`;
     gradesBy.set(k, [...(gradesBy.get(k) ?? []), g]);
   }
+  const unscoredIn = (runId: string, moduleId: string) => new Set((data.unscored ?? []).filter((u) => u.runId === runId && u.moduleId === moduleId).map((u) => u.questionId));
   const touched = new Set<string>(); // aliases with anything in these runs (keeps retired ones that took part)
   for (const k of [...subs.keys(), ...best.keys()]) touched.add(k.split('|')[2]);
   for (const k of marks.keys()) touched.add(k.split('|')[2]);
@@ -321,7 +324,10 @@ export function buildReport(data: ReportData, req: ReportRequest): Sheet[] {
         const qs = moduleQuestions(mod!) as unknown as Question[];
         const gradedHere = (data.grades ?? []).some((g) => g.moduleId === item.moduleId);
         if (gradedHere || qs.some((q) => q.partial || (q.points ?? 1) !== 1 || q.kind === 'long')) {
-          const max = scoreModule(qs, {}).max;
+          // The header's total leaves out questions unscored in every delivery shown.
+          const withMod = runs.filter((r) => find(r));
+          const unscoredAll = new Set(qs.map((q) => q.id).filter((id) => withMod.length && withMod.every((r) => unscoredIn(r.id, item.moduleId).has(id))));
+          const max = scoreModule(qs, {}, {}, {}, unscoredAll).max;
           inst.columns.push({
             header: head(`Points (of ${max})`),
             value: (run, s) => {
@@ -331,7 +337,7 @@ export function buildReport(data: ReportData, req: ReportRequest): Sheet[] {
               if (!m || !a || !spec || !isAnswered(spec, a)) return null;
               const mine: Record<string, StoredGrade> = {};
               for (const g of gradesBy.get(`${run.id}|${m.id}|${s.id}`) ?? []) mine[g.questionId] = { ...g, comment: '', answer: '' };
-              return scoreModule(moduleQuestions(m) as unknown as Question[], a, mine).total;
+              return scoreModule(moduleQuestions(m) as unknown as Question[], a, mine, {}, unscoredIn(run.id, m.id)).total;
             }
           });
         }

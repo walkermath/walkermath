@@ -220,7 +220,8 @@
   {#if past.length}
     <details>
       <summary class="cursor-pointer {label}">taught ({past.length})</summary>
-      <p class="mt-2"><a class="underline hover:text-[var(--accent)]" href="/teach/score?lesson={lessonId}" title="Score long answers, give credit for unexpected answers, release scores">[score this lesson]</a></p>
+      <p class="mt-2"><a class="underline hover:text-[var(--accent)]" href="/teach/score?lesson={lessonId}" title="Score long answers, give credit for unexpected answers, release scores">[score this lesson]</a>
+        <a class="ml-2 underline hover:text-[var(--accent)]" href="/teach/lessons?lookback={lessonId}" title="Compare your boards from each delivery and keep the best of them for students">[view past deliveries]</a></p>
       <ul class="mt-2 space-y-1">
         {#each past as r (r.id)}
           <li class={label}>

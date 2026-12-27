@@ -12,8 +12,9 @@ import { questionMark, questionsOf, type QuestionMark } from '../questions/index
 import type { FeedbackByModule } from '../lesson/feedback.ts';
 import { pagesOf, type Page, type RoomModule } from '../lesson/room.ts';
 import { studentFeedback } from './feedback.ts';
-import { gradedModules, releasedModules, studentGrades, studentModuleScore } from './questionScores.ts';
+import { gradedModules, releasedModules, studentGrades, studentModuleScore, unscoredInRun } from './questionScores.ts';
 import { roomModules } from './live.ts';
+import { getBestOf } from './lookBack.ts';
 import { studentNotes } from './notes.ts';
 import type { Student } from './sessions.ts';
 import { runSnapshot, studentAnswers } from './submissions.ts';
@@ -103,7 +104,7 @@ export interface PastPoints {
 /** One finished delivery of the student's own class, or null. */
 export async function pastLesson(db: any, s: Student, runId: unknown): Promise<PastLesson | null> {
   if (typeof runId !== 'string' || runId.length > 64) return null;
-  const run = await db.prepare('SELECT id, class_id, status, run_date, start_time, timing_json FROM lesson_runs WHERE id = ?1').bind(runId).first();
+  const run = await db.prepare('SELECT id, lesson_id, class_id, status, run_date, start_time, timing_json FROM lesson_runs WHERE id = ?1').bind(runId).first();
   if (!run || run.class_id !== s.classId || run.status !== 'ended') return null;
   const lesson = await runSnapshot(db, run.id);
   if (!lesson) return null;
@@ -112,8 +113,19 @@ export async function pastLesson(db: any, s: Student, runId: unknown): Promise<P
   // Blackboards added in class, in order, from the final clock (null = the lesson's own pages).
   const pageOrder = parse(run.timing_json, null)?.pageOrder ?? null;
   const pages = modules.map((_, i) => pagesOf({ pageOrder } as any, modules, i));
+  // The teacher's "best of" (look back, migration 0020) replaces the pages of the modules it covers.
+  const best = await getBestOf(db, run.lesson_id);
+  const bestPageIds = new Set<string>();
+  if (best) {
+    modules.forEach((m, i) => {
+      const mine = best.pages.filter((p) => p.moduleId === m.id);
+      if (!mine.length) return;
+      pages[i] = mine.map((p) => ({ id: p.pageId, markdown: p.markdown, added: p.added }));
+      for (const p of mine) bestPageIds.add(p.pageId);
+    });
+  }
 
-  const [inkRows, answersByModule, scoreRows, notes, feedback, grades, released] = await Promise.all([
+  const [inkRows, answersByModule, scoreRows, notes, feedback, grades, released, unscored] = await Promise.all([
     db.prepare('SELECT page_id, strokes_json FROM run_ink WHERE run_id = ?1 ORDER BY page_id, part').bind(run.id).all(),
     studentAnswers(db, run.id, s.aliasId),
     db
@@ -126,16 +138,19 @@ export async function pastLesson(db: any, s: Student, runId: unknown): Promise<P
     studentNotes(db, run.id, s.aliasId),
     studentFeedback(db, run.id, s.aliasId),
     studentGrades(db, run.id, s.aliasId),
-    releasedModules(db, run.id)
+    releasedModules(db, run.id),
+    unscoredInRun(db, run.id)
   ]);
 
   const shown = new Set(pages.flat().map((p) => p.id));
   const ink: Record<string, unknown[]> = {};
   for (const r of inkRows.results as any[]) {
-    if (!shown.has(r.page_id)) continue;
+    if (!shown.has(r.page_id) || bestPageIds.has(r.page_id)) continue;
     const strokes = parse(r.strokes_json, []);
     if (Array.isArray(strokes)) (ink[r.page_id] ??= []).push(...strokes);
   }
+
+  for (const id of bestPageIds) if (best?.ink[id]) ink[id] = best.ink[id];
 
   const answers: Record<string, Answers> = {};
   for (const [id, a] of Object.entries(answersByModule)) answers[id] = a.answers;
@@ -154,11 +169,11 @@ export async function pastLesson(db: any, s: Student, runId: unknown): Promise<P
   for (const m of gradedModules(lesson)) {
     if (!answers[m.id]) continue;
     const isReleased = released.has(m.id);
-    const sc = studentModuleScore(questionsOf(m), answers[m.id], isReleased, grades[m.id]);
+    const sc = studentModuleScore(questionsOf(m), answers[m.id], isReleased, grades[m.id], undefined, unscored.get(m.id));
     const qs: PastPoints['questions'] = {};
     for (const q of sc.questions) {
-      if (!q.of) continue;
-      qs[q.questionId] = { points: q.points, of: q.of, status: q.status, ...(q.comment ? { comment: q.comment } : {}) };
+      if (!q.of && !q.unscored) continue;
+      qs[q.questionId] = { points: q.points, of: q.of, status: q.unscored ? 'unscored' : q.status, ...(q.comment ? { comment: q.comment } : {}) };
       if (q.overridden) marks[m.id][q.questionId] = q.status === 'right' ? true : q.status === 'wrong' ? false : q.of ? q.points / q.of : null;
     }
     points[m.id] = { released: isReleased, total: sc.total, max: sc.max, pending: sc.pending, questions: qs };
