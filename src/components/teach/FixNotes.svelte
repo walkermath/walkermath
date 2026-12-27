@@ -74,7 +74,8 @@
     <p>// this lesson has no Notes pages to correct.</p>
     <button type="button" class={btn} onclick={onclose}>[close]</button>
   {:else}
-    <p>// fix a typo in the notes as taught. Only the text changes; questions, keys and marks stay as they were.</p>
+    <p>// fix a typo in the notes as taught.</p>
+    <p class="help-text">// Only the text changes; questions, keys and marks stay as they were.</p>
     <div class="flex flex-wrap items-center gap-2">
       <select class="{field} w-auto max-w-xs p-1" bind:value={at}>
         {#each pages as p, i (p.slideId)}

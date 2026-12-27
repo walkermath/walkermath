@@ -177,7 +177,7 @@
   {#if loading}
     <p class="text-xs {label}">loading...</p>
   {:else if !runs.length}
-    <p class="text-xs {label}">No finished deliveries of this lesson yet. Once you've taught it, come back to look at your boards.</p>
+    <p class="text-xs {label}">No finished deliveries yet.</p>
   {:else}
     <!-- The messages sit in the bar, so a result is seen wherever the page is scrolled to. -->
     <div class="sticky top-0 z-10 py-2 space-y-2 bg-[var(--bg-primary)]">
@@ -229,7 +229,7 @@
     {#if bestOf}
       <section class={panel}>
         <h3 class={heading}>Cull the originals</h3>
-        <p class="mt-2 text-xs {label}">
+        <p class="help-text mt-2 text-xs {label}">
           Once you're happy with the best of, you can delete the board writing of the deliveries it came from. Confirming asks once more.
         </p>
         <ul class="mt-3 space-y-1 text-xs">

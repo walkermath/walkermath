@@ -140,7 +140,7 @@
       {#if target.trim() && !readMath(target).ok}
         <p class="text-xs text-[var(--bad)]">{(readMath(target) as { error: string }).error}</p>
       {/if}
-      <p class="text-xs {label}">
+      <p class="help-text text-xs {label}">
         // headers are the factors' terms, the other cells their products. right when every cell is its row header times its
         column header, written as one simplified term (-8x, not x·(-8)), and the headers multiply to the key. any correct
         arrangement counts: either factor on top, terms in either order. blank the headers too and students find the factors
@@ -159,7 +159,7 @@
           <option value="any">any equivalent form</option>
         </select>
       </label>
-      <p class="text-xs {label}">
+      <p class="help-text text-xs {label}">
         // shaded blanks are what students fill in; type a key in each to have it marked (checked like a math answer, students never
         see it). given cells can use $...$ for math, like $x^2$ or $+5$. blanks with the same "any order" letter can be filled in
         either order: their keys and answers just have to pair up. the question is right when every keyed blank is right.

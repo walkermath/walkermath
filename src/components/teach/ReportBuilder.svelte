@@ -182,7 +182,7 @@
 <div class="space-y-6 text-sm">
   <section class="{panel} space-y-4">
     <h2 class={heading}>// reports</h2>
-    <p class="text-xs {label}">
+    <p class="help-text text-xs {label}">
       pick the deliveries and what to report from them. rows in the file are aliases, never names: add your own column of
       names beside them for the gradebook.
     </p>

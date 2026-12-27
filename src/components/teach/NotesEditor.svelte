@@ -130,7 +130,7 @@
 </script>
 
 <div class="space-y-4">
-  <p class="{label} leading-relaxed">
+  <p class="help-text {label} leading-relaxed">
     // every Notes module starts as one blank blackboard: in class you write on it with a pen (color, thickness, eraser) and
     students watch live. add slides if you want some of it prepared. you can write on slides too, and add a blackboard
     after any page. students keep every page afterwards, including ones you skipped.

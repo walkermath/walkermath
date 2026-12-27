@@ -37,9 +37,9 @@
       <div class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
         // {cards.length} new {cards.length === 1 ? 'card' : 'cards'} · {period} {className}
       </div>
-      <p class="text-xs text-[var(--text-muted)] max-w-prose">
-        print or save these now: PINs are shown only this once. the CSV has a blank "student" column to fill in and keep
-        in your protected sheet. hand cards out on paper or send each one through Canvas Inbox.
+      <p class="text-xs text-[var(--text-muted)] max-w-prose">print or save these now: PINs are shown only this once.</p>
+      <p class="help-text text-xs text-[var(--text-muted)] max-w-prose">
+        the CSV has a blank "student" column to fill in and keep in your protected sheet. hand cards out on paper or send each one through Canvas Inbox.
       </p>
     </div>
     <div class="flex flex-wrap gap-2 text-xs">
