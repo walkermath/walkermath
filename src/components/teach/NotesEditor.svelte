@@ -5,7 +5,7 @@
 <!-- note can be imported as a copy, cut into slides at its headings. The finished module is a -->
 <!-- slideshow students can reopen, including pages the teacher skipped. -->
 <script lang="ts">
-  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
+  import { showUndo } from '../../lib/dialogs.ts';
   import { LIMITS, newSlide } from '../../lib/lesson/modules.ts';
   import { noteToSlides, splitSlides } from '../../lib/lesson/slides.ts';
   import SlideView from './SlideView.svelte';

@@ -3,7 +3,7 @@
      course (one per class), and its live / next / last delivery with the same buttons as the
      calendar. -->
 <script lang="ts">
-  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
+  import { confirmDialog, notify, pulseActive, showUndo } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { PERIODS } from '../../lib/classroom.ts';
@@ -66,8 +66,10 @@
     busy = true;
     try {
       await task();
+      pulseActive();
     } catch (e) {
       error = (e as Error).message;
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -445,7 +447,7 @@
           {#if !current.archived}
             <button type="button" class={btn} onclick={() => setArchived(true)} disabled={busy}>[archive]</button>
           {/if}
-          <button type="button" class={btnDanger} onclick={deleteClass} disabled={busy}>[delete]</button>
+          <button type="button" class="{btnDanger} ml-auto" onclick={deleteClass} disabled={busy}>[delete]</button>
         </div>
         <label class="flex items-start gap-2 cursor-pointer pt-2 border-t border-[var(--border-color)]">
           <input

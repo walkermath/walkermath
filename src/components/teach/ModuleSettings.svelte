@@ -124,7 +124,7 @@
     <div class="flex flex-wrap gap-2">
       <button type="button" class={btn} onclick={() => onmove(index - 1)} disabled={!canLeft} title="Alt + left arrow on the tile">[&lt;- move]</button>
       <button type="button" class={btn} onclick={() => onmove(index + 1)} disabled={!canRight} title="Alt + right arrow on the tile">[move -&gt;]</button>
-      <button type="button" class={btnDanger} onclick={onremove}>[remove]</button>
+      <button type="button" class="{btnDanger} ml-auto" onclick={onremove}>[remove]</button>
     </div>
   </div>
 

@@ -126,3 +126,14 @@ export function notify(message: string, kind: 'ok' | 'bad' = 'ok') {
     if (notice === el) notice = null;
   }, kind === 'bad' ? 8000 : 3000);
 }
+
+/** Pulse whichever button was just pressed, once its action has worked. */
+export function pulseActive() {
+  const el = document.activeElement;
+  if (el instanceof HTMLButtonElement) pulseOk(el);
+}
+
+/** A button that can't act yet explains itself only when pressed (never as standing text). */
+export function whyNot(reason: string) {
+  notify(reason, 'bad');
+}

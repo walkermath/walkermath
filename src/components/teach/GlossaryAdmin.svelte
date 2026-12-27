@@ -3,7 +3,7 @@
      changed term shows up for students within a few minutes; no deploy. Teachers add their own
      per-lesson terms from the lesson builder; those win over this list for that lesson. -->
 <script lang="ts">
-  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
+  import { confirmDialog, notify, pulseActive } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { siteGlossaryRev, useSiteGlossary } from '../../lib/glossaryStore.svelte.ts';
@@ -36,8 +36,10 @@
     busy = true;
     try {
       await task();
+      pulseActive();
     } catch (e) {
       error = (e as Error).message;
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -150,7 +152,7 @@
                 </div>
                 <div class="flex gap-2 shrink-0">
                   <button type="button" class={btn} onclick={() => edit(t)} disabled={busy}>[edit]</button>
-                  <button type="button" class={btnDanger} onclick={() => remove(t)} disabled={busy}>[delete]</button>
+                  <button type="button" class="{btnDanger} ml-auto" onclick={() => remove(t)} disabled={busy}>[delete]</button>
                 </div>
               </li>
             {/each}

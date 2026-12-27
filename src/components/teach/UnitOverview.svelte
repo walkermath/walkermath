@@ -6,7 +6,7 @@
        - Each lesson shows which classes following the course have had it, or have it scheduled.
        - [+ lesson] adds one from the library (or a new one); unit documents; prev/next unit. -->
 <script lang="ts">
-  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
+  import { confirmDialog, notify, pulseActive } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import DocumentsPanel from './DocumentsPanel.svelte';
@@ -55,8 +55,10 @@
     error = '';
     try {
       await task();
+      pulseActive();
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not save that.';
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -291,7 +293,7 @@
       </section>
 
       <div class="pt-2">
-        <button type="button" class={btnDanger} disabled={busy} onclick={remove}>[delete unit]</button>
+        <button type="button" class="{btnDanger} ml-auto" disabled={busy} onclick={remove}>[delete unit]</button>
       </div>
     </div>
 

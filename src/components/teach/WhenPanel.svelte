@@ -16,7 +16,7 @@
 </script>
 
 <script lang="ts">
-  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
+  import { confirmDialog } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { clock12, clockMinutes, mmss } from '../../lib/lesson/time.ts';
@@ -205,7 +205,7 @@
             <span class="flex-1"></span>
             {#if r.status === 'scheduled' && editing === null}
               <button type="button" class={btn} onclick={() => startEdit(r)} disabled={busy}>[edit]</button>
-              <button type="button" class={btnDanger} onclick={() => remove(r)} disabled={busy}>[remove]</button>
+              <button type="button" class="{btnDanger} ml-auto" onclick={() => remove(r)} disabled={busy}>[remove]</button>
             {:else if r.status === 'live'}
               <span class="text-[var(--ok)] font-bold">LIVE</span>
             {/if}

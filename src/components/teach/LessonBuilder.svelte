@@ -3,7 +3,7 @@
 <!-- the open tile's settings, a timeline against the planned duration, and a utility zone on the right -->
 <!-- (collapsed by default) holding the "what if a module runs long" preview. -->
 <script lang="ts">
-  import { confirmDialog, notify, pulseOk, showUndo } from '../../lib/dialogs.ts';
+  import { confirmDialog, notify, pulseOk, showUndo, whyNot } from '../../lib/dialogs.ts';
   import { provideTerms } from '../../lib/lesson/termsContext.ts';
   import { onMount, tick } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
@@ -343,7 +343,7 @@
       {:else if savedAt}
         <span class={label}>saved</span>
       {/if}
-      <button type="button" bind:this={saveBtn} class={btnMain} onclick={save} disabled={saving || !dirty} title="Ctrl+S">{saving ? '[saving...]' : justSaved ? '[saved ✓]' : '[save]'}</button>
+      <button type="button" bind:this={saveBtn} class={btnMain} onclick={() => (dirty ? save() : whyNot('Nothing to save: no changes since the last save.'))} disabled={saving} class:opacity-50={!dirty} title="Ctrl+S">{saving ? '[saving...]' : justSaved ? '[saved ✓]' : '[save]'}</button>
       <button type="button" class={btn} onclick={duplicate}>[duplicate]</button>
       <button type="button" class={btn} onclick={exportMd} title="A Markdown file you can read anywhere and import back">[export .md]</button>
       {#if shared}
@@ -357,7 +357,7 @@
       {:else}
         <button type="button" class={btn} onclick={() => setArchived(true)}>[archive]</button>
       {/if}
-      <button type="button" class={btnDanger} onclick={remove}>[delete]</button>
+      <button type="button" class="{btnDanger} ml-auto" onclick={remove}>[delete]</button>
     </div>
 
     {#if error}

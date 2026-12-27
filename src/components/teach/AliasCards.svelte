@@ -2,7 +2,7 @@
 <!-- Freshly made alias + PIN pairs: printable cut-out cards and a CSV for the teacher's own log.
      This is the only time PINs are visible; the server keeps only a keyed hash. -->
 <script lang="ts">
-  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
+  import { confirmDialog } from '../../lib/dialogs.ts';
   type Card = { alias: string; pin: string };
   let {
     className,

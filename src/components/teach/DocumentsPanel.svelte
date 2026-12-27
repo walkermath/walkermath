@@ -3,7 +3,7 @@
      A working draft and the version students see are just two documents; [copy into a new
      document] helps publish a draft. Hidden unless turned on. -->
 <script lang="ts">
-  import { confirmDialog, notify, pulseOk } from '../../lib/dialogs.ts';
+  import { confirmDialog, notify, pulseOk, whyNot } from '../../lib/dialogs.ts';
   import { api, ApiError } from '../../lib/api.ts';
   import { renderMarkdown } from '../../lib/lesson/markdown.ts';
   import { btn, btnDanger, btnMain, field, heading, label } from './ui.ts';
@@ -114,8 +114,8 @@
             {/if}
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={draft.visible} /> students can see this</label>
             {#if error}<p class="text-[var(--bad)]">// {error}</p>{/if}
-            <div class="flex flex-wrap gap-2">
-              <button type="button" bind:this={saveBtn} class={btnMain} disabled={busy || !dirty} onclick={save}>{justSaved ? '[saved ✓]' : '[save]'}</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" bind:this={saveBtn} class={btnMain} disabled={busy} class:opacity-50={!dirty} onclick={() => (dirty ? save() : whyNot('Nothing to save: no changes since the last save.'))}>{justSaved ? '[saved ✓]' : '[save]'}</button>
               <button type="button" class={btn} disabled={busy} onclick={() => create(`${draft.title} (copy)`, draft.body)} title="A new document with this text: e.g. publish a draft as the version students see">[copy into a new document]</button>
               <button type="button" class="{btnDanger} ml-auto" disabled={busy} onclick={() => remove(d)}>[delete]</button>
             </div>

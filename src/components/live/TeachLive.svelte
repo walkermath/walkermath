@@ -5,7 +5,7 @@
 <!-- Writing on the board happens on the presenter screen ([presenter], /teach/present); the -->
 <!-- preview here shows the ink as it's written. -->
 <script lang="ts">
-  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
+  import { confirmDialog } from '../../lib/dialogs.ts';
   import { provideTerms } from '../../lib/lesson/termsContext.ts';
   import { keyText } from '../../lib/questions/index.ts';
   import { onDestroy, onMount } from 'svelte';
@@ -217,7 +217,7 @@
           <a class={btnMain} href="/teach/present?run={run.id}" target="_blank" rel="noopener" title="The projector screen, where you write on the board">[presenter ↗]</a>
         {/if}
         {#if rs.status === 'live'}
-          <button type="button" class={btnDanger} onclick={end} disabled={busy}>[end lesson]</button>
+          <button type="button" class="{btnDanger} ml-auto" onclick={end} disabled={busy}>[end lesson]</button>
         {/if}
       </div>
     </div>

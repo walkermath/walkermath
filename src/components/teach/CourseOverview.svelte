@@ -2,7 +2,7 @@
 <!-- A course (/teach/courses?course=ID): its units linked in order (drag or [up]/[down]), course
      documents, the classes following it, and its switches: active, and students can see it. -->
 <script lang="ts">
-  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
+  import { confirmDialog, notify, pulseActive } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import DocumentsPanel from './DocumentsPanel.svelte';
@@ -44,8 +44,10 @@
     error = '';
     try {
       await task();
+      pulseActive();
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not save that.';
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -181,7 +183,7 @@
       {/if}
 
       <div class="pt-2">
-        <button type="button" class={btnDanger} disabled={busy} onclick={remove}>[delete course]</button>
+        <button type="button" class="{btnDanger} ml-auto" disabled={busy} onclick={remove}>[delete course]</button>
         <a class="{btn} ml-2" href="/teach/lessons?course={courseId}">[its lessons in the library]</a>
       </div>
     </div>

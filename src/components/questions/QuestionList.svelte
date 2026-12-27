@@ -5,7 +5,7 @@
      The same list is used wherever questions go: prompts (Bellwork, Check-in, Exit ticket) and
      Active Feedback (`keyless`). -->
 <script lang="ts">
-  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
+  import { showUndo } from '../../lib/dialogs.ts';
   import { QUESTION_KINDS, keyText, questionTags, type Question } from '../../lib/questions/index.ts';
   import { label } from '../teach/ui.ts';
   import QuestionPanel from './QuestionPanel.svelte';

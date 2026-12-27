@@ -5,7 +5,7 @@
      personal notes still in their view. Saving it leaves the deliveries as taught; undo goes back to
      them. After that, the deliveries' board writing can be culled, once the teacher confirms. -->
 <script lang="ts">
-  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
+  import { confirmDialog, notify } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import type { Page } from '../../lib/lesson/room.ts';
@@ -147,10 +147,12 @@
     try {
       const v = await api<{ culled: number }>(`/api/teach/lessons/${lessonId}/look-back/cull`, { method: 'POST', body: { runIds: ids, confirm: true } });
       status = `Culled the board writing of ${v.culled} deliver${v.culled === 1 ? 'y' : 'ies'}.`;
+      notify(status);
       cull = {};
       await load();
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not cull.';
+      notify(error, 'bad');
     } finally {
       confirming = false;
       busy = false;

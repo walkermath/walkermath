@@ -1,7 +1,7 @@
 <!-- src/components/teach/TeacherAdmin.svelte -->
 <!-- /teach/teachers (admin only): who may sign in as a teacher. Changes apply on the next request. -->
 <script lang="ts">
-  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
+  import { confirmDialog, notify, pulseActive } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { btnDanger, btnMain, field, heading, label, panel } from './ui.ts';
@@ -34,8 +34,10 @@
     busy = true;
     try {
       await task();
+      pulseActive();
     } catch (e) {
       error = (e as Error).message;
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -174,7 +176,7 @@
                 <td class="py-2 pr-3 whitespace-nowrap">{when(t.lastLoginAt)}</td>
                 <td class="py-2 text-right">
                   {#if !t.isAdmin}
-                    <button type="button" class={btnDanger} onclick={() => remove(t)} disabled={busy}>[remove]</button>
+                    <button type="button" class="{btnDanger} ml-auto" onclick={() => remove(t)} disabled={busy}>[remove]</button>
                   {/if}
                 </td>
               </tr>

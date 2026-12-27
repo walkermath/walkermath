@@ -179,7 +179,7 @@
   <div class="@container flex-1 min-w-0 overflow-y-auto">
     <div class="sticky top-0 z-10 flex items-center gap-2 px-4 py-3 border-b border-[var(--line)] bg-[var(--bg-surface)]">
       <div class="{heading} flex-1">// {question ? `question ${number}` : 'new question'}{draft ? ` · ${QUESTION_KINDS[draft.kind].label}` : ''}</div>
-      {#if draft}<button type="button" class={btnMain} onclick={save}>[save]</button>{/if}
+      {#if draft}{#if dirty}<span class="text-xs text-[var(--warn)]">unsaved</span>{/if}<button type="button" class={btnMain} onclick={save}>[save]</button>{/if}
       <button type="button" class={btn} onclick={close}>[close]</button>
     </div>
 

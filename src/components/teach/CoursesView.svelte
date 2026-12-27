@@ -6,6 +6,7 @@
        /teach/lesson?id=ID          a lesson (the lesson builder)
      A breadcrumb shows where you are. -->
 <script lang="ts">
+  import { notify, pulseActive } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import CourseOverview from './CourseOverview.svelte';
@@ -69,8 +70,10 @@
     error = '';
     try {
       await task();
+      pulseActive();
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not save that.';
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
