@@ -20,8 +20,13 @@
     startTime: string;
     modules: { id: string; title: string; pages: Page[] }[];
     ink: Record<string, unknown[]>;
+    culled: boolean;
   };
-  type BestOf = { updatedAt: number; pages: { moduleId: string; pageId: string; sourceRunId: string | null }[] } | null;
+  type BestOf = {
+    updatedAt: number;
+    pages: { moduleId: string; pageId: string; markdown: string; added: boolean; sourceRunId: string | null }[];
+    ink: Record<string, unknown[]>;
+  } | null;
 
   let { lessonId }: { lessonId: string } = $props();
 
@@ -62,8 +67,11 @@
   });
 
   const keptCount = $derived(Object.keys(kept).length);
-  /** A delivery with no board writing left has been culled. */
-  const isCulled = (r: Run) => Object.keys(r.ink).length === 0;
+  const isCulled = (r: Run) => r.culled;
+  /** Culled deliveries fold into the best-of's master card once there is one. */
+  const shownRuns = $derived(runs.filter((r) => !r.culled || !bestOf));
+  const culledRuns = $derived(runs.filter((r) => r.culled));
+  const masterInk = $derived(({ want() {}, strokes: (id: string) => bestOf?.ink[id] ?? [], drawing: () => [] }) as unknown as InkStore);
   const pageCount = (r: Run) => r.modules.reduce((n, m) => n + m.pages.length, 0);
 
   const inkFor = (r: Run) => ({ want() {}, strokes: (id: string) => r.ink[id] ?? [], drawing: () => [] }) as unknown as InkStore;
@@ -180,10 +188,24 @@
       {@render notices()}
     </div>
 
+    {#if bestOf && culledRuns.length}
+      <section class={panel}>
+        <h3 class={heading}>Best of (master)</h3>
+        <p class="mt-1 text-xs {label}">
+          What students see. From {culledRuns.map((r) => `${niceDate(r.date)} · ${r.period}`).join(', ')}. Those deliveries are culled and tucked in here; their scores and answers are kept.
+        </p>
+        <ul class="mt-2 grid gap-3 grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]">
+          {#each bestOf.pages as p (p.pageId)}
+            <li><PageView page={{ id: p.pageId, markdown: p.markdown, added: p.added }} ink={masterInk} /></li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
     {#each modules as m (m.id)}
       <section class={panel}>
         <h3 class={heading}>{m.title}</h3>
-        {#each runs as r (r.id)}
+        {#each shownRuns as r (r.id)}
           {@const pages = r.modules.find((x) => x.id === m.id)?.pages ?? []}
           {#if pages.length}
             <p class="mt-4 text-xs {label}">{niceDate(r.date)} · {r.period} · {r.className}</p>
@@ -210,10 +232,10 @@
           Once you're happy with the best of, you can delete the board writing of the deliveries it came from. Confirming asks once more.
         </p>
         <ul class="mt-3 space-y-1 text-xs">
-          {#each runs as r (r.id)}
+          {#each shownRuns as r (r.id)}
             <li>
               {#if isCulled(r)}
-                <span class={label}>{niceDate(r.date)} · {r.period} · {r.className} (board writing already culled)</span>
+                <span class={label}>{niceDate(r.date)} · {r.period} · {r.className} (board writing culled)</span>
               {:else}
                 <label class="cursor-pointer">
                   <input type="checkbox" checked={!!cull[r.id]} onchange={(e) => { cull[r.id] = e.currentTarget.checked; confirming = false; }} />
