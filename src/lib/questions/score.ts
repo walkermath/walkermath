@@ -11,6 +11,8 @@
 //   3. The automatic score from the key (partial credit included).
 // A long answer with no score yet is "pending": it counts toward the total possible and earns 0 so far.
 // A question with no key and nothing given is not counted at all.
+// A question the teacher released as "unscored" (the question_unscored table) earns nothing and is
+// worth nothing: it leaves the total possible and never counts as pending. A stored score still wins.
 
 import { gradeAnswer, pointsOf, type Grade, type Question } from './index.ts';
 
@@ -39,6 +41,8 @@ export interface QuestionScore {
   of: number;
   source: GradeSource;
   comment?: string;
+  /** The teacher released this question unscored: it isn't worth any points. */
+  unscored?: boolean;
   /** A stored score replaced the automatic one. */
   overridden?: boolean;
   /** The automatic score, where there is one (for the scoring screen). */
@@ -63,7 +67,8 @@ export function scoreQuestion(
   q: Question,
   answer: string | undefined,
   stored?: StoredGrade,
-  feedbackMark?: 'right' | 'partial' | 'wrong' | null
+  feedbackMark?: 'right' | 'partial' | 'wrong' | null,
+  unscored = false
 ): QuestionScore {
   const worth = pointsOf(q);
   const auto = gradeAnswer(q, answer);
@@ -79,6 +84,7 @@ export function scoreQuestion(
       ...(auto.status !== 'pending' && auto.status !== 'blank' && auto.status !== 'unkeyed' ? { overridden: true, auto: auto.status } : {})
     };
   }
+  if (unscored && !feedbackMark) return { questionId: q.id, status: 'unkeyed', points: 0, of: 0, source: 'auto', unscored: true };
   if (feedbackMark && feedbackMark in FEEDBACK_SHARE) {
     const share = FEEDBACK_SHARE[feedbackMark];
     return { questionId: q.id, status: statusOf(share), points: round(share * worth), of: worth, source: 'feedback' };
@@ -98,9 +104,11 @@ export function scoreModule(
   questions: Question[],
   answers: Record<string, string> | undefined,
   grades: Record<string, StoredGrade> = {},
-  feedback: Record<string, 'right' | 'partial' | 'wrong' | null> = {}
+  feedback: Record<string, 'right' | 'partial' | 'wrong' | null> = {},
+  /** Ids of questions released unscored in this delivery. */
+  unscored: ReadonlySet<string> = new Set()
 ): ModuleScore {
-  const scored = questions.map((q) => scoreQuestion(q, answers?.[q.id], grades[q.id], feedback[q.id]));
+  const scored = questions.map((q) => scoreQuestion(q, answers?.[q.id], grades[q.id], feedback[q.id], unscored.has(q.id)));
   return {
     questions: scored,
     total: round(scored.reduce((n, s) => n + s.points, 0)),
