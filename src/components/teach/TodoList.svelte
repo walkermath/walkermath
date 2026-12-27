@@ -1,5 +1,5 @@
 <!-- src/components/teach/TodoList.svelte -->
-<!-- The home page's to-do list: the teacher's own items ("fix timing for Friday's lesson"), and
+<!-- The Calendar page's to-do list: the teacher's own items ("fix timing for Friday's lesson"), and
      automatic ones worked out from the calendar and the scoring list (never stored): lessons to
      score, school days next week with nothing scheduled, and a lesson longer than its period. -->
 <script lang="ts">

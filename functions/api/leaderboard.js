@@ -8,9 +8,8 @@ import {
   parseChallengeId,
   raceWeight
 } from '../../src/lib/coliseum/coliseumBoards.ts';
+import { fail, json } from '../../src/lib/server/http.ts';
 
-const json = (data, status = 200) =>
-  new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 
 // SQL fragment: race-time weight for a row's level (multiplier ^ RACE_LEVEL_FAVOR), 1 for games without weights.
 function weightCase(game) {
@@ -38,7 +37,7 @@ export async function onRequestGet(context) {
       `).all();
       return json(results);
     } catch (err) {
-      return json({ error: 'Database error' }, 500);
+      return fail('Database error', 500);
     }
   }
 
@@ -48,7 +47,7 @@ export async function onRequestGet(context) {
   if (!game && legacyId) ({ game, event } = parseChallengeId(legacyId));
   game = (game || '').trim().toLowerCase();
   if (!game || !event || !isEventId(event)) {
-    return json({ error: 'Missing or invalid game/event' }, 400);
+    return fail('Missing or invalid game/event');
   }
 
   const rankBy = EVENTS[event].rankBy;
@@ -119,7 +118,7 @@ export async function onRequestGet(context) {
     return json({ rankBy, players: countRes.results?.[0]?.n ?? results.length, entries: results });
   } catch (err) {
     console.error('D1 GET Error:', err.message);
-    return json({ error: 'Database error' }, 500);
+    return fail('Database error', 500);
   }
 }
 
@@ -127,5 +126,5 @@ export async function onRequestGet(context) {
 // under the leaderboard name the server hands out, so no two players can share a name and no
 // device can invent one. Rows already on the board stay.
 export async function onRequestPost() {
-  return json({ error: 'Sign in to your class to post scores.', code: 'sign_in' }, 403);
+  return fail('Sign in to your class to post scores.', 401, { code: 'sign_in' });
 }

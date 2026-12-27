@@ -1,5 +1,5 @@
 <!-- src/components/teach/TeachHomeCalendar.svelte -->
-<!-- /teach (Home): today's deliveries, the calendar, and the to-do list.
+<!-- /teach (Calendar): today's deliveries, the calendar, and the to-do list.
        - Today strip: today's deliveries in bell order, the live or next one first in line.
        - Calendar: school weeks (Mon-Fri) from this week on, with earlier and later weeks on demand.
          Each day lists its deliveries (period, lesson, status, delivery buttons) and a [+] to

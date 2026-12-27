@@ -39,8 +39,7 @@ style and are wired by an explicit table in `src/worker/router.ts`.
 - `test-glossary-render` fails in the cloud workspace only (no `rehype-katex`).
 
 ## Inconsistencies found (for Brett to decide)
-1. **Mixed response helpers.** `leaderboard.js` and `live-test.js` build responses by hand (`new Response(JSON.stringify(...))`, a local `json`) and `leaderboard.js` returns `403` for "sign in" (the others use `401`) with an extra `code`. Suggest moving them onto `http.ts` helpers.
-2. **Inline error JSON in middleware** (`json({ error: 'Not signed in.' }, 401)`) instead of `fail()`. Harmless, but pick one.
+1. ~~Mixed response helpers~~ and 2. ~~inline middleware error JSON~~: fixed. Every handler and middleware uses `json()`/`fail()`, and "sign in" is always `401` (see `docs/decisions.md`).
 3. **Routes are `.js`, server modules `.ts`.** Routes import `.ts` with explicit extensions. Converting routes to TypeScript would give typed `context.data` and request bodies; a larger change, worth discussing.
 4. **No documented error-code convention.** Only the string `error` is guaranteed; some routes add `code`. Proposal: add `code` only when the client must branch on it, and list codes in docs.
 5. **Folder name `functions/`** is a Pages leftover (README notes it). Renaming touches many imports; low value, leave unless doing a router refactor.

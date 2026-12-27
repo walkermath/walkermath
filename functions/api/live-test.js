@@ -7,14 +7,13 @@
 // The room is the LessonRoom Durable Object in this same Worker (binding LESSON_ROOM, see wrangler.toml).
 // Only the upgrade header is passed on: the room never sees the visitor's cookies, IP or other headers.
 
+import { fail } from '../../src/lib/server/http.ts';
+
 const TEST_ROOM = 'live-test';
 
 export async function onRequestGet({ request, env }) {
   if (!env.LESSON_ROOM) {
-    return new Response(JSON.stringify({ error: 'Live room is not available.' }), {
-      status: 503,
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
-    });
+    return fail('Live room is not available.', 503);
   }
 
   const wantsSocket = request.headers.get('Upgrade')?.toLowerCase() === 'websocket';

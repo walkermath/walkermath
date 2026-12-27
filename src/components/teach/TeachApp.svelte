@@ -1,7 +1,7 @@
 <!-- src/components/teach/TeachApp.svelte -->
 <!-- The teacher area shell: Google sign-in, the header, the four tabs and each tab's sub-nav, then
      the screen for `view`.
-       Home        today, the calendar, to-dos
+       Calendar    today, the calendar, to-dos
        Classes     [classes] [reports] [scoring]
        Curriculum  [library] [courses]   (the lesson builder and shared library live here too)
        Admin       [teachers] the teacher allowlist, [glossary] the site vocabulary (site admin only) -->
@@ -49,7 +49,7 @@
     glossary: 'admin'
   };
   const TABS: { hub: Hub; href: string; label: string; admin?: boolean }[] = [
-    { hub: 'home', href: '/teach', label: 'Home' },
+    { hub: 'home', href: '/teach', label: 'Calendar' },
     { hub: 'classes', href: '/teach/classes', label: 'Classes' },
     { hub: 'curriculum', href: '/teach/lessons', label: 'Curriculum' },
     { hub: 'admin', href: '/teach/teachers', label: 'Admin', admin: true }

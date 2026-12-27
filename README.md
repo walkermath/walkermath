@@ -45,7 +45,7 @@ Settings go in `.dev.vars`; copy `.dev.vars.example` to start.
 
 ## Design notes
 
-- [Site structure](docs/design/site-structure.md): Home, Classes, Curriculum; courses, units and the calendar
+- [Site structure](docs/design/site-structure.md): Calendar, Classes, Curriculum; courses, units and the calendar
 - [Question handler](docs/design/question-handler.md): question kinds and the editor
 - [Scoring after class](docs/design/scoring.md): points, overrides, release, AI suggestions (off)
 - [Lesson flow and UI](docs/design/lesson-flow-and-ui.md): early join, auto-start, checklist, tooltips

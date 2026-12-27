@@ -34,7 +34,7 @@ describes existing practice so new work matches it.
 - **Scores** are never presented as a school record or gradebook; no running totals across lessons.
 
 ## Layout and navigation
-- Teacher nav is Home, Classes, Curriculum (see `docs/design/site-structure.md`). Deeper views use query parameters (`?course=`, `?unit=`, `?lesson=`), not new top-level pages.
+- Teacher nav is Calendar, Classes, Curriculum (see `docs/design/site-structure.md`). Deeper views use query parameters (`?course=`, `?unit=`, `?lesson=`), not new top-level pages.
 - Every new screen: reachable from a visible link, has a back path, has an empty state.
 
 ## Before a UI change ships
