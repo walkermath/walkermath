@@ -304,7 +304,7 @@
       </label>
       {#if error}<span class="text-[var(--warn)]">// {error}</span>{/if}
     </div>
-    {#if rs.spotlight && onspotlight}
+    {#if rs?.spotlight && onspotlight}
       <p class="text-[var(--accent)]">
         // on the projector: {rs.spotlight.kind === 'tally' ? `${rs.spotlight.title} results` : `an answer to ${rs.spotlight.title}`}
         <button type="button" class="underline hover:text-[var(--accent)] cursor-pointer" onclick={() => onspotlight(null)}>[hide]</button>

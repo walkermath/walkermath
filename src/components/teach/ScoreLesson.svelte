@@ -111,12 +111,11 @@
         run.grades = run.grades.filter((g) => !(g.moduleId === moduleId && g.aliasId === it.aliasId && g.questionId === it.questionId));
       }
       for (const g of r.saved) runs.find((x) => x.id === g.runId)?.grades.push(g);
-      status = 'saved.';
-      pulseActive();
-      notify(status);
+      status = 'saved.'; // per-answer saves are frequent: a quiet line, not a toast
     } catch (e) {
       status = e instanceof ApiError ? e.message : 'Could not save. Check your connection and try again.';
       notify(status, 'bad');
+      status = ''; // the toast says it
     }
   }
 
@@ -141,9 +140,11 @@
       status = released ? 'released: students can see these scores now.' : 'taken back: students no longer see these scores.';
       pulseActive();
       notify(released ? 'Released' : 'Taken back');
+      status = ''; // the toast says it
     } catch (e) {
       status = e instanceof ApiError ? e.message : 'Could not change the release.';
       notify(status, 'bad');
+      status = ''; // the toast says it
     }
   }
 
@@ -162,9 +163,11 @@
       status = on ? 'released as unscored: students see "unscored" and it no longer counts toward the total.' : 'back on your to-do list.';
       pulseActive();
       notify(on ? 'Released as unscored' : 'Back on your to-do list');
+      status = ''; // the toast says it
     } catch (e) {
       status = e instanceof ApiError ? e.message : 'Could not change that.';
       notify(status, 'bad');
+      status = ''; // the toast says it
     }
   }
   /** Periods shown where a long answer is / isn't released unscored. */
@@ -218,6 +221,7 @@
     } catch (e) {
       status = e instanceof ApiError ? e.message : 'Could not save that.';
       notify(status, 'bad');
+      status = ''; // the toast says it
     }
   }
   const time = (ms: number) => new Date(ms).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
