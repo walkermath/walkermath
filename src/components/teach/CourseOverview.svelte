@@ -162,6 +162,23 @@
         </form>
       </section>
 
+      {#if view.units.some((u) => u.chain.length || u.floating.length)}
+        <section class="{panel}">
+          <h3 class={heading}>Look back</h3>
+          <p class="mt-1 text-xs {label} help-text">// compare your boards from each delivery of a lesson and keep the best of them for students</p>
+          <ul class="mt-2 space-y-1 text-xs">
+            {#each view.units as u (u.id)}
+              {#each [...u.chain, ...u.floating] as l (l.id)}
+                <li>
+                  {l.title}
+                  <a class="ml-2 underline hover:text-[var(--accent)]" href="/teach/lessons?lookback={l.id}">[look back]</a>
+                </li>
+              {/each}
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
       <div class="pt-2">
         <button type="button" class={btnDanger} disabled={busy} onclick={remove}>[delete course]</button>
         <a class="{btn} ml-2" href="/teach/lessons?course={courseId}">[its lessons in the library]</a>

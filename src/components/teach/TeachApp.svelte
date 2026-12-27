@@ -19,6 +19,7 @@
   import LibraryView from './LibraryView.svelte';
   import TeachLive from '../live/TeachLive.svelte';
   import ScoreLesson from './ScoreLesson.svelte';
+  import LookBack from './LookBack.svelte';
 
   type View = 'home' | 'classes' | 'reports' | 'scoring' | 'score' | 'lessons' | 'courses' | 'lesson' | 'library' | 'live' | 'teachers';
   type Hub = 'home' | 'classes' | 'curriculum' | 'admin';
@@ -174,7 +175,8 @@
     {:else if view === 'scoring'}
       <ScoringView />
     {:else if view === 'lessons'}
-      <LessonLibrary />
+      {@const lookback = new URLSearchParams(location.search).get('lookback') ?? ''}
+      {#if lookback}<LookBack lessonId={lookback} />{:else}<LessonLibrary />{/if}
     {:else if view === 'courses'}
       <CoursesView />
     {:else if view === 'reports'}

@@ -57,6 +57,8 @@ import * as teachTodos from '../../functions/api/teach/todos/index.js';
 import * as teachTodoOne from '../../functions/api/teach/todos/[todoId].js';
 import * as teachClassNext from '../../functions/api/teach/classes/[classId]/next.js';
 import * as teachScoring from '../../functions/api/teach/scoring.js';
+import * as teachLookBack from '../../functions/api/teach/lessons/[lessonId]/look-back/index.js';
+import * as teachLookBackCull from '../../functions/api/teach/lessons/[lessonId]/look-back/cull.js';
 import * as teachLessonScoring from '../../functions/api/teach/lessons/[lessonId]/scoring.js';
 import * as teachRunAnswers from '../../functions/api/teach/runs/[runId]/answers.js';
 import * as teachRunEnd from '../../functions/api/teach/runs/[runId]/end.js';
@@ -122,6 +124,8 @@ export const ROUTES: Route[] = [
   r('/api/teach/lessons', 'teach/lessons/index.js', teachLessons),
   r('/api/teach/lessons/:lessonId', 'teach/lessons/[lessonId]/index.js', teachLessonOne),
   r('/api/teach/lessons/:lessonId/runs', 'teach/lessons/[lessonId]/runs/index.js', teachLessonRuns),
+  r('/api/teach/lessons/:lessonId/look-back', 'teach/lessons/[lessonId]/look-back/index.js', teachLookBack),
+  r('/api/teach/lessons/:lessonId/look-back/cull', 'teach/lessons/[lessonId]/look-back/cull.js', teachLookBackCull),
   r('/api/teach/lessons/:lessonId/scoring', 'teach/lessons/[lessonId]/scoring.js', teachLessonScoring),
   r('/api/teach/lessons/:lessonId/runs/:runId', 'teach/lessons/[lessonId]/runs/[runId].js', teachLessonRunOne),
   r('/api/teach/library', 'teach/library/index.js', teachLibrary),
