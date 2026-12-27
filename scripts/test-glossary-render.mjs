@@ -6,6 +6,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderMarkdown } from '../src/lib/lesson/markdown.ts';
+import { setSiteGlossary } from '../src/lib/glossary.ts';
+import { GLOSSARY_SEED } from '../src/lib/glossarySeed.ts';
+
+setSiteGlossary(GLOSSARY_SEED);
+
+test('renderMarkdown follows the site glossary when it is replaced (it loads after the page)', () => {
+  const md = 'The slope of the line.';
+  try {
+    setSiteGlossary([]);
+    assert.ok(!renderMarkdown(md, { glossary: true }).includes('data-gloss'));
+    setSiteGlossary([{ id: 'slope', term: 'slope', def: 'Steepness.' }]);
+    assert.ok(renderMarkdown(md, { glossary: true }).includes('data-def="Steepness."'));
+    // a lesson's layered dictionary is rebuilt too
+    setSiteGlossary([{ id: 'slope', term: 'slope', def: 'Changed.' }]);
+    assert.ok(renderMarkdown(md, { glossary: [{ id: 'line', term: 'line', def: 'Straight.' }] }).includes('data-def="Changed."'));
+  } finally {
+    setSiteGlossary(GLOSSARY_SEED);
+  }
+});
 
 test('renderMarkdown: plain by default, site terms on request, lesson terms layered on top', () => {
   const md = 'Find the leading coefficient and the slope.';

@@ -25,10 +25,12 @@ import * as classNotes from '../../functions/api/class/notes.js';
 import * as classMe from '../../functions/api/class/me.js';
 import * as classScore from '../../functions/api/class/score.js';
 import * as classSignin from '../../functions/api/class/signin.js';
+import * as glossary from '../../functions/api/glossary.js';
 import * as leaderboard from '../../functions/api/leaderboard.js';
 import * as liveTest from '../../functions/api/live-test.js';
 import * as liveRun from '../../functions/api/live/[runId].js';
 import * as teachMw from '../../functions/api/teach/_middleware.js';
+import * as teachAdminGlossary from '../../functions/api/teach/admin/glossary.js';
 import * as teachAdmin from '../../functions/api/teach/admin/teachers.js';
 import * as teachAliasOne from '../../functions/api/teach/classes/[classId]/aliases/[aliasId]/index.js';
 import * as teachAliasPin from '../../functions/api/teach/classes/[classId]/aliases/[aliasId]/pin.js';
@@ -102,10 +104,12 @@ export const ROUTES: Route[] = [
   r('/api/class/score', 'class/score.js', classScore),
   r('/api/class/signin', 'class/signin.js', classSignin),
 
+  r('/api/glossary', 'glossary.js', glossary),
   r('/api/leaderboard', 'leaderboard.js', leaderboard),
   r('/api/live-test', 'live-test.js', liveTest),
   r('/api/live/:runId', 'live/[runId].js', liveRun),
 
+  r('/api/teach/admin/glossary', 'teach/admin/glossary.js', teachAdminGlossary),
   r('/api/teach/admin/teachers', 'teach/admin/teachers.js', teachAdmin),
   r('/api/teach/classes', 'teach/classes/index.js', teachClasses),
   r('/api/teach/classes/:classId', 'teach/classes/[classId]/index.js', teachClassOne),

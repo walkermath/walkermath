@@ -26,7 +26,7 @@ describes existing practice so new work matches it.
 ## Behavior
 - **Light and dark** both work, always. Check both before calling a screen done.
 - **Help is opt-in:** explanatory text gets `.help-text` (shown only when [?] is on). Don't put tutorials in always-visible text.
-- **Vocabulary** terms go through `src/lib/glossary.ts` (first use per screen only).
+- **Vocabulary** terms come from the site glossary in the database (matching in `src/lib/glossary.ts`; first use per screen only). Screens that render lesson text call `useSiteGlossaryLoad()` and pass `glossaryFor(...)` to `renderMarkdown`.
 - **Destructive actions** (delete class, remove alias, reset PIN) need a confirm step and say what will be lost.
 - **Saving:** show saved/failed state; never silently drop an edit. Failed API calls surface the server's `error` string (`ApiError.message`).
 - **Live lessons:** student actions give instant local feedback, then confirm from the room. A dropped connection shows a visible reconnecting state.
