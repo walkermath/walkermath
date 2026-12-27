@@ -27,6 +27,8 @@ export interface LookBackRun {
   modules: { id: string; title: string; pages: Page[] }[];
   /** The teacher's ink, by page id. */
   ink: Record<string, unknown[]>;
+  /** Culled after a confirmed merge: shown under the best-of, not on its own. */
+  culled: boolean;
 }
 
 export interface BestPage {
@@ -87,6 +89,19 @@ export async function getBestOf(db: any, lessonId: string): Promise<BestOf | nul
   }
 }
 
+/** Ids of the lesson's deliveries already culled (none before migration 0023 is run). */
+async function culledRuns(db: any, lessonId: string): Promise<Set<string>> {
+  try {
+    const { results } = await db
+      .prepare('SELECT c.run_id FROM lesson_run_culled c JOIN lesson_runs r ON r.id = c.run_id WHERE r.lesson_id = ?1')
+      .bind(lessonId)
+      .all();
+    return new Set((results as any[]).map((r) => r.run_id));
+  } catch {
+    return new Set();
+  }
+}
+
 /** Every finished delivery of the lesson with its pages and ink, plus the current best-of. */
 export async function lookBack(db: any, lessonId: string) {
   const { results } = await db
@@ -97,6 +112,7 @@ export async function lookBack(db: any, lessonId: string) {
     )
     .bind(lessonId)
     .all();
+  const culled = await culledRuns(db, lessonId);
   const runs: LookBackRun[] = [];
   for (const r of results as any[]) {
     const snap = await runSnapshot(db, r.id);
@@ -108,7 +124,8 @@ export async function lookBack(db: any, lessonId: string) {
       date: r.run_date,
       startTime: r.start_time,
       modules: runPages(snap, r.timing_json),
-      ink: await inkOf(db, 'run', r.id)
+      ink: await inkOf(db, 'run', r.id),
+      culled: culled.has(r.id)
     });
   }
   return { runs, bestOf: await getBestOf(db, lessonId) };
@@ -149,6 +166,12 @@ export async function saveBestOf(db: any, lessonId: string, picks: unknown, now 
     }
   }
 
+  let earlier: any[] = [];
+  try {
+    earlier = (await db.prepare('SELECT page_id, part, strokes_json FROM lesson_best_ink WHERE lesson_id = ?1 ORDER BY page_id, part').bind(lessonId).all()).results;
+  } catch {
+    // no best-of table yet
+  }
   const stmts: any[] = [
     ...clearStatements(db, lessonId),
     db.prepare('INSERT INTO lesson_best_of (lesson_id, created_at, updated_at) VALUES (?1, ?2, ?2)').bind(lessonId, now)
@@ -159,8 +182,10 @@ export async function saveBestOf(db: any, lessonId: string, picks: unknown, now 
         .prepare('INSERT INTO lesson_best_pages (lesson_id, module_id, position, page_id, markdown, added, source_run_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
         .bind(lessonId, r.moduleId, r.position, r.page.id, r.page.markdown, r.page.added ? 1 : 0, r.runId)
     );
-    // Copy the page's ink parts as they are.
-    const { results: parts } = await db.prepare('SELECT part, strokes_json FROM run_ink WHERE run_id = ?1 AND page_id = ?2 ORDER BY part').bind(r.runId, r.page.id).all();
+    // Copy the page's ink parts as they are. A page kept from a delivery that has since been culled
+    // has no ink there any more: carry over the best-of's own copy instead.
+    let { results: parts } = await db.prepare('SELECT part, strokes_json FROM run_ink WHERE run_id = ?1 AND page_id = ?2 ORDER BY part').bind(r.runId, r.page.id).all();
+    if (!parts.length) parts = earlier.filter((p: any) => p.page_id === r.page.id);
     for (const p of parts as any[]) {
       stmts.push(
         db.prepare('INSERT INTO lesson_best_ink (lesson_id, page_id, part, strokes_json, created_at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(lessonId, r.page.id, p.part, p.strokes_json, now)
@@ -184,12 +209,18 @@ export async function removeBestOf(db: any, lessonId: string) {
 export async function cullRuns(db: any, lessonId: string, runIds: unknown): Promise<number | string> {
   if (!Array.isArray(runIds) || !runIds.length || runIds.length > 100 || runIds.some((id) => typeof id !== 'string')) return 'Choose which deliveries to cull.';
   if (!(await getBestOf(db, lessonId))) return 'Merge the deliveries first.';
+  // Deliveries not culled yet; the DELETE and the marks go in one batch, so it is all or nothing.
+  const done = await culledRuns(db, lessonId);
   const { results } = await db
     .prepare("SELECT id FROM lesson_runs WHERE lesson_id = ?1 AND status = 'ended' AND id IN (SELECT value FROM json_each(?2))")
     .bind(lessonId, JSON.stringify(runIds))
     .all();
-  const ids = (results as any[]).map((r) => r.id);
-  if (!ids.length) return 'Nothing to cull.';
-  await db.prepare('DELETE FROM run_ink WHERE run_id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).run();
+  const ids = (results as any[]).map((r) => r.id).filter((id) => !done.has(id));
+  if (!ids.length) return 'Nothing to cull: those deliveries are already culled.';
+  const list = JSON.stringify(ids);
+  await db.batch([
+    db.prepare('DELETE FROM run_ink WHERE run_id IN (SELECT value FROM json_each(?1))').bind(list),
+    db.prepare('INSERT OR IGNORE INTO lesson_run_culled (run_id, culled_at) SELECT value, ?2 FROM json_each(?1)').bind(list, Date.now())
+  ]);
   return ids.length;
 }

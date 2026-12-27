@@ -18,8 +18,14 @@ stay in each student's view.
 - **Where:** a "Look back" list on the course view, and "[view past deliveries]" on each lesson's
   delivery list. Both open `/teach/lessons?lookback=LESSON_ID`.
 
+- **Master card (2026-12-27):** culled deliveries are hidden, not deleted: the look-back folds them
+  into one "Best of (master)" card listing their periods. Their scores, answers, feedback and notes
+  are kept, and scoring, reports and answers still list each period. Students see no change. Deleting
+  old deliveries is a possible year-turnover job later, not built.
+
 ## Storage
-`migrations/0020_look_back.sql`: `lesson_best_of`, `lesson_best_pages`, `lesson_best_ink`. One
+`migrations/0020_look_back.sql`: `lesson_best_of`, `lesson_best_pages`, `lesson_best_ink`.
+`migrations/0023_look_back_culled.sql`: `lesson_run_culled` marks the culled deliveries. One
 best-of per lesson. Run migration 0020 before deploying the code (the student view tolerates the
 tables missing, the teacher screen does not).
 

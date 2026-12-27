@@ -20,8 +20,13 @@
     startTime: string;
     modules: { id: string; title: string; pages: Page[] }[];
     ink: Record<string, unknown[]>;
+    culled: boolean;
   };
-  type BestOf = { updatedAt: number; pages: { moduleId: string; pageId: string; sourceRunId: string | null }[] } | null;
+  type BestOf = {
+    updatedAt: number;
+    pages: { moduleId: string; pageId: string; markdown: string; added: boolean; sourceRunId: string | null }[];
+    ink: Record<string, unknown[]>;
+  } | null;
 
   let { lessonId }: { lessonId: string } = $props();
 
@@ -62,6 +67,11 @@
   });
 
   const keptCount = $derived(Object.keys(kept).length);
+  const isCulled = (r: Run) => r.culled;
+  /** Culled deliveries fold into the best-of's master card once there is one. */
+  const shownRuns = $derived(runs.filter((r) => !r.culled || !bestOf));
+  const culledRuns = $derived(runs.filter((r) => r.culled));
+  const masterInk = $derived(({ want() {}, strokes: (id: string) => bestOf?.ink[id] ?? [], drawing: () => [] }) as unknown as InkStore);
   const pageCount = (r: Run) => r.modules.reduce((n, m) => n + m.pages.length, 0);
 
   const inkFor = (r: Run) => ({ want() {}, strokes: (id: string) => r.ink[id] ?? [], drawing: () => [] }) as unknown as InkStore;
@@ -113,20 +123,35 @@
     }
   }
 
+  /** Asks first, on the page (a browser dialog can be blocked without a word). */
+  let confirming = $state(false);
+  const toCull = $derived(runs.filter((r) => cull[r.id] && !isCulled(r)));
+
+  function askCull() {
+    status = '';
+    if (!toCull.length) {
+      error = 'Tick the deliveries whose board writing you want to cull first.';
+      return;
+    }
+    error = '';
+    confirming = true;
+  }
+
   async function doCull() {
-    const ids = runs.filter((r) => cull[r.id]).map((r) => r.id);
+    const ids = toCull.map((r) => r.id);
     if (!ids.length) return;
-    if (!confirm(`Confirm merge and cull the board writing of ${ids.length} deliver${ids.length === 1 ? 'y' : 'ies'}?\n\nTheir boards and ink are deleted for good; students see the merged version. Scores, answers and students' notes stay. This can't be undone.`)) return;
     busy = true;
+    status = '';
+    error = '';
     try {
       const v = await api<{ culled: number }>(`/api/teach/lessons/${lessonId}/look-back/cull`, { method: 'POST', body: { runIds: ids, confirm: true } });
       status = `Culled the board writing of ${v.culled} deliver${v.culled === 1 ? 'y' : 'ies'}.`;
-      error = '';
       cull = {};
       await load();
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not cull.';
     } finally {
+      confirming = false;
       busy = false;
     }
   }
@@ -141,24 +166,46 @@
     </p>
   </div>
 
-  {#if error}<p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)] text-xs">{error}</p>{/if}
-  {#if status}<p class="p-3 rounded border border-[var(--ok)] text-[var(--ok)] text-xs" role="status">{status}</p>{/if}
+  {#snippet notices()}
+    {#if error}<p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)] text-xs bg-[var(--bg-primary)]" role="alert">{error}</p>{/if}
+    {#if status}<p class="p-3 rounded border border-[var(--ok)] text-[var(--ok)] text-xs bg-[var(--bg-primary)]" role="status">{status}</p>{/if}
+  {/snippet}
+
+  {#if loading || !runs.length}{@render notices()}{/if}
 
   {#if loading}
     <p class="text-xs {label}">loading...</p>
   {:else if !runs.length}
     <p class="text-xs {label}">No finished deliveries of this lesson yet. Once you've taught it, come back to look at your boards.</p>
   {:else}
-    <div class="flex flex-wrap items-center gap-2 sticky top-0 z-10 py-2 bg-[var(--bg-primary)]">
-      <button type="button" class={btnMain} disabled={busy || !keptCount} onclick={save}>[save best of ({keptCount} kept)]</button>
-      {#if bestOf}<button type="button" class={btn} disabled={busy} onclick={undo}>[undo merge]</button>{/if}
-      <span class="text-xs {label}">{bestOf ? 'Students see your best of.' : 'Not merged: students see each delivery as taught.'}</span>
+    <!-- The messages sit in the bar, so a result is seen wherever the page is scrolled to. -->
+    <div class="sticky top-0 z-10 py-2 space-y-2 bg-[var(--bg-primary)]">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class={btnMain} disabled={busy || !keptCount} onclick={save}>[save best of ({keptCount} kept)]</button>
+        {#if bestOf}<button type="button" class={btn} disabled={busy} onclick={undo}>[undo merge]</button>{/if}
+        <span class="text-xs {label}">{bestOf ? 'Students see your best of.' : 'Not merged: students see each delivery as taught.'}</span>
+      </div>
+      {@render notices()}
     </div>
+
+    {#if bestOf && culledRuns.length}
+      <section class={panel}>
+        <h3 class={heading}>Best of (master)</h3>
+        <p class="mt-1 text-xs {label}">
+          What students see. From {culledRuns.map((r) => `${niceDate(r.date)} · ${r.period}`).join(', ')}. Those deliveries are culled and tucked in here; their scores and answers are kept.
+        </p>
+        <ul class="mt-2 grid gap-3 grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]">
+          {#each bestOf.pages as p (p.pageId)}
+            <li><PageView page={{ id: p.pageId, markdown: p.markdown, added: p.added }} ink={masterInk} /></li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
 
     {#each modules as m (m.id)}
       <section class={panel}>
         <h3 class={heading}>{m.title}</h3>
-        {#each runs as r (r.id)}
+        {#each shownRuns as r (r.id)}
           {@const pages = r.modules.find((x) => x.id === m.id)?.pages ?? []}
           {#if pages.length}
             <p class="mt-4 text-xs {label}">{niceDate(r.date)} · {r.period} · {r.className}</p>
@@ -185,16 +232,31 @@
           Once you're happy with the best of, you can delete the board writing of the deliveries it came from. Confirming asks once more.
         </p>
         <ul class="mt-3 space-y-1 text-xs">
-          {#each runs as r (r.id)}
+          {#each shownRuns as r (r.id)}
             <li>
-              <label class="cursor-pointer">
-                <input type="checkbox" bind:checked={cull[r.id]} />
-                {niceDate(r.date)} · {r.period} · {r.className} <span class={label}>({pageCount(r)} pages)</span>
-              </label>
+              {#if isCulled(r)}
+                <span class={label}>{niceDate(r.date)} · {r.period} · {r.className} (board writing culled)</span>
+              {:else}
+                <label class="cursor-pointer">
+                  <input type="checkbox" checked={!!cull[r.id]} onchange={(e) => { cull[r.id] = e.currentTarget.checked; confirming = false; }} />
+                  {niceDate(r.date)} · {r.period} · {r.className} <span class={label}>({pageCount(r)} pages)</span>
+                </label>
+              {/if}
             </li>
           {/each}
         </ul>
-        <button type="button" class="{btnDanger} mt-3" disabled={busy || !runs.some((r) => cull[r.id])} onclick={doCull}>[confirm merge &amp; cull]</button>
+        {#if confirming}
+          <div class="mt-3 p-3 rounded border border-[var(--bad)] text-xs space-y-2" role="alertdialog" aria-label="Confirm cull">
+            <p>
+              Confirm the merge and cull the board writing of {toCull.length} deliver{toCull.length === 1 ? 'y' : 'ies'}? Their boards and ink are deleted for good and students see the
+              merged version. Scores, answers and students' notes stay. This can't be undone.
+            </p>
+            <button type="button" class={btnDanger} disabled={busy} onclick={doCull}>[yes, cull them]</button>
+            <button type="button" class={btn} disabled={busy} onclick={() => (confirming = false)}>[cancel]</button>
+          </div>
+        {:else}
+          <button type="button" class="{btnDanger} mt-3" disabled={busy} onclick={askCull}>[confirm merge &amp; cull]</button>
+        {/if}
       </section>
     {/if}
   {/if}
