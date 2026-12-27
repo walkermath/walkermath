@@ -409,7 +409,7 @@
           <section class="{panel} space-y-2">
             <div class={heading}>// here now ({here.length}{gone.length ? ` · ${gone.length} left` : ''}{hasChecklist ? ` · ${readyHere} ready` : ''})</div>
             {#if students.length === 0}
-              <p class={label}>no students connected yet. they join from /class.</p>
+              <p class={label}>no students connected yet.<span class="help-text"> they join from /class.</span></p>
             {:else}
               <ul class="flex flex-wrap gap-1">
                 {#each students as s (s.aliasId)}

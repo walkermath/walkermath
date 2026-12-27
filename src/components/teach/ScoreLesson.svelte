@@ -11,6 +11,7 @@
      AI suggestions for long answers (only if the site has AI scoring on, after the teacher
      confirms the acceptable use notice): each one waits for the teacher to accept or change it. -->
 <script lang="ts">
+  import { notify, pulseActive } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import { QUESTION_KINDS, answerText, gradeAnswer, keyText, pointsOf, type Question } from '../../lib/questions/index.ts';
@@ -111,8 +112,11 @@
       }
       for (const g of r.saved) runs.find((x) => x.id === g.runId)?.grades.push(g);
       status = 'saved.';
+      pulseActive();
+      notify(status);
     } catch (e) {
       status = e instanceof ApiError ? e.message : 'Could not save. Check your connection and try again.';
+      notify(status, 'bad');
     }
   }
 
@@ -135,8 +139,11 @@
       const now = Date.now();
       for (const r of runs) if (runIds.includes(r.id)) for (const m of r.modules) if (m.id === moduleId) m.releasedAt = released ? now : null;
       status = released ? 'released: students can see these scores now.' : 'taken back: students no longer see these scores.';
+      pulseActive();
+      notify(released ? 'Released' : 'Taken back');
     } catch (e) {
       status = e instanceof ApiError ? e.message : 'Could not change the release.';
+      notify(status, 'bad');
     }
   }
 
@@ -153,8 +160,11 @@
       await api(`/api/teach/lessons/${lessonId}/scoring`, { body: { unscored: { runIds, ...scope, on } } });
       await load();
       status = on ? 'released as unscored: students see "unscored" and it no longer counts toward the total.' : 'back on your to-do list.';
+      pulseActive();
+      notify(on ? 'Released as unscored' : 'Back on your to-do list');
     } catch (e) {
       status = e instanceof ApiError ? e.message : 'Could not change that.';
+      notify(status, 'bad');
     }
   }
   /** Periods shown where a long answer is / isn't released unscored. */
@@ -207,6 +217,7 @@
       suggest(n.moduleId, n.q);
     } catch (e) {
       status = e instanceof ApiError ? e.message : 'Could not save that.';
+      notify(status, 'bad');
     }
   }
   const time = (ms: number) => new Date(ms).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });

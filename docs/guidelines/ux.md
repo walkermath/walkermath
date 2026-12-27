@@ -54,3 +54,6 @@ describes existing practice so new work matches it.
 
 ## Inconsistencies found
 All three from the first pass are decided and handled in the design-pass PR (#20): tokens replace raw colors (#17), one small radius (#18), tap-target rule (#19). Remaining reviews: rows where a delete button still sits beside normal buttons.
+
+## Priorities
+- **Laptop and desktop first.** Students can't use phones in class here, so design and check for laptop and desktop widths. Phone layouts keep working but aren't polished or tested; don't spend effort on them.

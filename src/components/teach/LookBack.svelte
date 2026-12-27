@@ -5,7 +5,7 @@
      personal notes still in their view. Saving it leaves the deliveries as taught; undo goes back to
      them. After that, the deliveries' board writing can be culled, once the teacher confirms. -->
 <script lang="ts">
-  import { confirmDialog, notify } from '../../lib/dialogs.ts';
+  import { confirmDialog, notify, pulseActive, whyNot } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import type { Page } from '../../lib/lesson/room.ts';
@@ -102,8 +102,11 @@
       bestOf = v.bestOf;
       error = '';
       status = 'Saved. Students now see this version under past lessons.';
+      pulseActive();
+      notify('Saved');
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not save.';
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -116,9 +119,11 @@
       await api(`/api/teach/lessons/${lessonId}/look-back`, { method: 'DELETE' });
       bestOf = null;
       status = 'Merge undone.';
+      notify('Merge undone');
       error = '';
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not undo.';
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -184,7 +189,7 @@
     <!-- The messages sit in the bar, so a result is seen wherever the page is scrolled to. -->
     <div class="sticky top-0 z-10 py-2 space-y-2 bg-[var(--bg-primary)]">
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" class={btnMain} disabled={busy || !keptCount} onclick={save}>[save best of ({keptCount} kept)]</button>
+        <button type="button" class={btnMain} disabled={busy} class:opacity-50={!keptCount} onclick={() => (keptCount ? save() : whyNot('Tick at least one page to keep first.'))}>[save best of ({keptCount} kept)]</button>
         {#if bestOf}<button type="button" class={btn} disabled={busy} onclick={undo}>[undo merge]</button>{/if}
         <span class="text-xs {label}">{bestOf ? 'Students see your best of.' : 'Not merged: students see each delivery as taught.'}</span>
       </div>
