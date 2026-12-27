@@ -184,12 +184,16 @@ export async function removeBestOf(db: any, lessonId: string) {
 export async function cullRuns(db: any, lessonId: string, runIds: unknown): Promise<number | string> {
   if (!Array.isArray(runIds) || !runIds.length || runIds.length > 100 || runIds.some((id) => typeof id !== 'string')) return 'Choose which deliveries to cull.';
   if (!(await getBestOf(db, lessonId))) return 'Merge the deliveries first.';
+  // Only deliveries that still have board writing; one DELETE below, so it is all or nothing.
   const { results } = await db
-    .prepare("SELECT id FROM lesson_runs WHERE lesson_id = ?1 AND status = 'ended' AND id IN (SELECT value FROM json_each(?2))")
+    .prepare(
+      `SELECT id FROM lesson_runs WHERE lesson_id = ?1 AND status = 'ended' AND id IN (SELECT value FROM json_each(?2))
+          AND EXISTS (SELECT 1 FROM run_ink WHERE run_id = lesson_runs.id)`
+    )
     .bind(lessonId, JSON.stringify(runIds))
     .all();
   const ids = (results as any[]).map((r) => r.id);
-  if (!ids.length) return 'Nothing to cull.';
+  if (!ids.length) return 'Nothing to cull: those deliveries have no board writing left.';
   await db.prepare('DELETE FROM run_ink WHERE run_id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(ids)).run();
   return ids.length;
 }

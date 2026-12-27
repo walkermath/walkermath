@@ -79,6 +79,7 @@ test('cull needs a best-of, then removes only the chosen deliveries\' ink', asyn
   assert.equal(left('r2'), 2);
   assert.equal(db.sql.prepare("SELECT status FROM lesson_runs WHERE id = 'r1'").get().status, 'ended');
   assert.equal((await getBestOf(db, 'L1')).ink.s1[0].id, 'r1a', 'the best-of keeps its own copy');
+  assert.match(await cullRuns(db, 'L1', ['r1']), /no board writing/, 'already culled says so');
   await removeBestOf(db, 'L1');
   assert.equal(await getBestOf(db, 'L1'), null);
 });
