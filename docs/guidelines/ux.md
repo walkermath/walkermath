@@ -17,6 +17,7 @@ describes existing practice so new work matches it.
 
 ## Look
 - **Lead principle for copy: minimal text, clear explanations on request.** Cut clutter and wordiness; keep a little flavor text where it fits. Anything that explains goes behind [?] (`.help-text`) or the glossary. Empty lists stay empty.
+- **Banners, warnings and notices fit on one line at laptop and desktop widths (about 1280px and up).** Shorten the wording first and put detail behind [?] (`.help-text`); never shrink the type or cut text off.
 - **Minimal text.** Show words only when the user needs them. Explanations live behind [?] and the glossary; empty lists stay empty (keep the normal add button); a disabled button gives its reason only when pressed or with [?] on.
 - **Colors come from the tokens** in `src/styles/global.css` (`--bg-primary`, `--bg-surface`, `--text-primary`, `--text-muted`, `--border-color`, `--line`, `--accent`, `--ok/--bad/--warn` and their `-bg`, `--ink-*`). Use `var(--token)`; every token has a light and dark value. No raw Tailwind reds/greens/ambers for status. Exception: identity colors that label a thing rather than a state (tape-diagram x/y/z blocks).
 - Use `--line` for boxes people must find and click; `--border-color` for quiet dividers.

@@ -364,7 +364,7 @@
       <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>
     {/if}
     {#if lesson.archived}
-      <p class="p-3 rounded-sm border border-[var(--warn)] text-[var(--warn)]">archived: you can still edit it, but it can't be scheduled until you restore it.</p>
+      <p class="p-3 rounded-sm border border-[var(--warn)] text-[var(--warn)]">archived: can't be scheduled until restored.</p>
     {/if}
 
     <!-- lesson fields (top of the sketch) -->

@@ -360,7 +360,7 @@
     {:else}
       {#if current.archived}
         <p class="p-3 rounded-sm border border-[var(--warn)] text-[var(--warn)] text-xs">
-          archived: students can't join this class. <button type="button" class="underline cursor-pointer" onclick={() => setArchived(false)}>restore it</button>
+          archived: students can't join. <button type="button" class="underline cursor-pointer" onclick={() => setArchived(false)}>restore it</button>
         </p>
       {/if}
 

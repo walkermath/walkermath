@@ -517,9 +517,9 @@
         {#if waiting}
           <p class="p-3 rounded-sm border border-[var(--accent)] text-sm">
             {#if checkMode === 'block'}
-              // you're early. finish the checklist{rs.earlyWork ? ', then you can start the bellwork' : ''}. the lesson starts at {rs.startsAt ? clockAt(rs.startsAt) : 'the bell'}.
+              // you're early. finish the checklist{rs.earlyWork ? ', then start the bellwork' : ''}. starts at {rs.startsAt ? clockAt(rs.startsAt) : 'the bell'}.
             {:else if rs.earlyWork}
-              // you're early. you can start the bellwork now; the clock starts at {rs.startsAt ? clockAt(rs.startsAt) : 'the bell'}.
+              // you're early. start the bellwork now; the clock starts at {rs.startsAt ? clockAt(rs.startsAt) : 'the bell'}.
             {:else}
               // you're early. the lesson starts at {rs.startsAt ? clockAt(rs.startsAt) : 'the bell'}.
             {/if}

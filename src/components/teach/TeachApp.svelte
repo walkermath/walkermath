@@ -73,11 +73,11 @@
   };
 
   const SIGNIN_MESSAGES: Record<string, string> = {
-    denied: "That Google account isn't on the teacher list. Ask the site admin to add it, or sign in with another account.",
+    denied: "That Google account isn't on the teacher list. Ask the admin to add it.",
     cancelled: 'Sign-in was cancelled.',
-    expired: 'Sign-in took too long or was started in another tab. Try again.',
+    expired: 'Sign-in timed out. Try again.',
     failed: "Google sign-in didn't complete. Try again.",
-    unconfigured: "Google sign-in isn't set up on this site yet (see docs/lessons-setup.md)."
+    unconfigured: "Google sign-in isn't set up yet (docs/lessons-setup.md)."
   };
 
   let loading = $state(true);
@@ -166,7 +166,7 @@
   {:else if teacher}
     {#if teacher.sandbox}
       <p class="p-3 rounded-sm border border-[var(--warn)] text-xs text-[var(--text-muted)]">
-        // sandbox account: classes here show a TEST banner to anyone who joins. use your school account for real classes.
+        // sandbox account: classes show a TEST banner.<span class="help-text"> use your school account for real classes.</span>
       </p>
     {/if}
     {#if view === 'classes'}
