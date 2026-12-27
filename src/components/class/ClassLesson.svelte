@@ -86,7 +86,7 @@
 </script>
 
 {#if error}
-  <div class="max-w-xl mx-auto p-6 rounded border border-[var(--line)] bg-[var(--bg-surface)] space-y-3 text-sm font-mono">
+  <div class="max-w-xl mx-auto p-6 rounded-sm border border-[var(--line)] bg-[var(--bg-surface)] space-y-3 text-sm font-mono">
     <p>{error}</p>
     <a class="underline hover:text-[var(--accent)]" href="/class">&lt;- [class]</a>
   </div>
@@ -106,7 +106,7 @@
             <li>
               <button
                 type="button"
-                class="w-full flex items-center gap-2 text-left px-2 py-1 rounded cursor-pointer {i === open
+                class="w-full flex items-center gap-2 text-left px-2 py-1 rounded-sm cursor-pointer {i === open
                   ? 'bg-[var(--accent)]/10 font-bold text-[var(--accent)]'
                   : 'hover:text-[var(--accent)]'}"
                 aria-current={i === open ? 'step' : undefined}

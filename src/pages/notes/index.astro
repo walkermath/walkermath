@@ -37,7 +37,7 @@ const tags = [...new Set(allNotes.flatMap((n) => n.data.tags || []))].sort();
         <div class="relative">
           <select 
             id="filter-subject" 
-            class="w-full bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs rounded p-2.5 focus:border-[var(--accent)] focus:outline-none text-[var(--text)] transition-colors cursor-pointer appearance-none"
+            class="w-full bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs rounded-sm p-2.5 focus:border-[var(--accent)] text-[var(--text)] transition-colors cursor-pointer appearance-none"
           >
             <option value="">[ Subject: All ]</option>
             {subjects.map((subj) => (
@@ -51,7 +51,7 @@ const tags = [...new Set(allNotes.flatMap((n) => n.data.tags || []))].sort();
         <div class="relative">
           <select 
             id="filter-unit" 
-            class="w-full bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs rounded p-2.5 focus:border-[var(--accent)] focus:outline-none text-[var(--text)] transition-colors cursor-pointer appearance-none"
+            class="w-full bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs rounded-sm p-2.5 focus:border-[var(--accent)] text-[var(--text)] transition-colors cursor-pointer appearance-none"
           >
             <option value="">[ Unit: All ]</option>
             {units.map((unit) => (
@@ -65,7 +65,7 @@ const tags = [...new Set(allNotes.flatMap((n) => n.data.tags || []))].sort();
         <div class="relative">
           <select 
             id="filter-tag" 
-            class="w-full bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs rounded p-2.5 focus:border-[var(--accent)] focus:outline-none text-[var(--text)] transition-colors cursor-pointer appearance-none"
+            class="w-full bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs rounded-sm p-2.5 focus:border-[var(--accent)] text-[var(--text)] transition-colors cursor-pointer appearance-none"
           >
             <option value="">[ Tag: All ]</option>
             {tags.map((tag) => (
@@ -102,7 +102,7 @@ const tags = [...new Set(allNotes.flatMap((n) => n.data.tags || []))].sort();
               
               <div class="flex flex-wrap gap-2 items-center">
                 {note.data.unit && (
-                  <span class="text-[10px] px-2 py-0.5 rounded border border-[var(--border-color)] text-[var(--text-muted)]">
+                  <span class="text-[10px] px-2 py-0.5 rounded-sm border border-[var(--border-color)] text-[var(--text-muted)]">
                     {note.data.unit}
                   </span>
                 )}
@@ -125,7 +125,7 @@ const tags = [...new Set(allNotes.flatMap((n) => n.data.tags || []))].sort();
       <span><a href="/">walkermath.com</a></span>
       <a 
         href="/contact" 
-        class="border border-[var(--border-color)] bg-[var(--bg-surface)] px-3 py-1.5 rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors font-bold"
+        class="border border-[var(--border-color)] bg-[var(--bg-surface)] px-3 py-1.5 rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors font-bold"
       >
         [contact]
       </a>

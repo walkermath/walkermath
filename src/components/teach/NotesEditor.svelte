@@ -5,6 +5,7 @@
 <!-- note can be imported as a copy, cut into slides at its headings. The finished module is a -->
 <!-- slideshow students can reopen, including pages the teacher skipped. -->
 <script lang="ts">
+  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
   import { LIMITS, newSlide } from '../../lib/lesson/modules.ts';
   import { noteToSlides, splitSlides } from '../../lib/lesson/slides.ts';
   import SlideView from './SlideView.svelte';
@@ -56,7 +57,9 @@
 
   function removeSlide(i: number) {
     const s = config.slides[i];
-    if (s.markdown.trim() && !confirm(`Delete page ${i + 1}?`)) return;
+    const before = structuredClone($state.snapshot(config.slides));
+    const beforeCurrent = current;
+    if (s.markdown.trim()) showUndo(`Page ${i + 1} deleted.`, () => { config.slides = before; current = beforeCurrent; });
     config.slides.splice(i, 1);
     if (config.slides.length === 0) config.slides.push(newSlide()); // a module is never empty: one blank board
     if (current >= config.slides.length) current = Math.max(0, config.slides.length - 1);
@@ -132,7 +135,7 @@
     students watch live. add slides if you want some of it prepared. you can write on slides too, and add a blackboard
     after any page. students keep every page afterwards, including ones you skipped.
   </p>
-    {#if error}<p class="p-2 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>{/if}
+    {#if error}<p class="p-2 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>{/if}
     {#if message}<p class="text-[var(--ok)]">{message}</p>{/if}
 
     <div class="flex flex-wrap items-center gap-2">
@@ -162,7 +165,7 @@
             <li class="shrink-0 w-40">
               <button
                 type="button"
-                class="block w-full text-left rounded p-1 border-2 cursor-pointer {i === si
+                class="block w-full text-left rounded-sm p-1 border-2 cursor-pointer {i === si
                   ? 'border-[var(--accent)]'
                   : 'border-transparent hover:border-[var(--line)]'}"
                 onclick={() => (current = i)}

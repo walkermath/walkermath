@@ -154,7 +154,7 @@
   }
 
   const chip = (active: boolean, ladder = false) =>
-    `px-2.5 py-1 rounded border transition-colors cursor-pointer ${
+    `px-2.5 py-1 rounded-sm border transition-colors cursor-pointer ${
       active
         ? 'border-[var(--accent)] text-[var(--accent)] font-bold bg-[var(--tile)]'
         : ladder
@@ -180,7 +180,7 @@
         <select
           value={game}
           on:change={(e) => chooseGame(e.currentTarget.value)}
-          class="px-2.5 py-1 rounded border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent)] focus:outline-none focus:border-[var(--accent)] transition-colors cursor-pointer"
+          class="px-2.5 py-1 rounded-sm border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent)] focus:border-[var(--accent)] transition-colors cursor-pointer"
         >
           {#each games as g}
             <option value={g}>{g}</option>
@@ -242,7 +242,7 @@
         {/each}
         <button
           on:click={fetchStandings}
-          class="ml-2 px-2.5 py-1 rounded border border-[var(--border-color)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+          class="ml-2 px-2.5 py-1 rounded-sm border border-[var(--border-color)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
           title="Refresh standings"
         >
           [↻]

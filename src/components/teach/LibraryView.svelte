@@ -85,7 +85,7 @@
   </section>
 
   {#if error}
-    <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>
+    <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>
   {/if}
 
   {#if !loaded}

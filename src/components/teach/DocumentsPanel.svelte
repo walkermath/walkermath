@@ -3,6 +3,7 @@
      A working draft and the version students see are just two documents; [copy into a new
      document] helps publish a draft. Hidden unless turned on. -->
 <script lang="ts">
+  import { confirmDialog, notify, pulseOk } from '../../lib/dialogs.ts';
   import { api, ApiError } from '../../lib/api.ts';
   import { renderMarkdown } from '../../lib/lesson/markdown.ts';
   import { btn, btnDanger, btnMain, field, heading, label } from './ui.ts';
@@ -20,13 +21,16 @@
   const open = $derived(documents.find((d) => d.id === openId) ?? null);
   const dirty = $derived(!!open && (draft.title !== open.title || draft.body !== open.body || draft.visible !== open.visible));
 
-  function show(d: Doc) {
-    if (dirty && !confirm('Leave this document without saving?')) return;
+  async function show(d: Doc) {
+    if (dirty && !(await confirmDialog('Leave this document without saving? Your changes will be lost.', { confirmLabel: 'Leave without saving', cancelLabel: 'Keep editing', danger: true }))) return;
     openId = openId === d.id ? null : d.id;
     draft = { title: d.title, body: d.body, visible: d.visible };
     preview = false;
     error = '';
   }
+
+  let saveBtn = $state<HTMLButtonElement | null>(null);
+  let justSaved = $state(false);
 
   async function act(task: () => Promise<void>) {
     busy = true;
@@ -35,6 +39,7 @@
       await task();
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not save that.';
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -54,6 +59,9 @@
       if (!open) return;
       const { document } = await api<{ document: Doc }>(`/api/teach/documents/${open.id}`, { method: 'PATCH', body: draft });
       documents = documents.map((d) => (d.id === document.id ? document : d));
+      pulseOk(saveBtn);
+      justSaved = true;
+      setTimeout(() => (justSaved = false), 2000);
     });
 
   const setVisible = (d: Doc, visible: boolean) =>
@@ -65,7 +73,7 @@
 
   const remove = (d: Doc) =>
     act(async () => {
-      if (!confirm(`Delete "${d.title}"?`)) return;
+      if (!(await confirmDialog(`Delete "${d.title}"?`, { confirmLabel: 'Delete document', danger: true }))) return;
       await api(`/api/teach/documents/${d.id}`, { method: 'DELETE' });
       documents = documents.filter((x) => x.id !== d.id);
       if (openId === d.id) openId = null;
@@ -83,7 +91,7 @@
   {#if !documents.length}<p class={label}>// none yet.</p>{/if}
   <ul class="space-y-1">
     {#each documents as d (d.id)}
-      <li class="rounded border {openId === d.id ? 'border-[var(--accent)]' : 'border-[var(--line)]'}">
+      <li class="rounded-sm border {openId === d.id ? 'border-[var(--accent)]' : 'border-[var(--line)]'}">
         <div class="flex flex-wrap items-center gap-2 p-2">
           <button type="button" class="flex-1 min-w-0 text-left font-bold hover:text-[var(--accent)] cursor-pointer truncate" onclick={() => show(d)}>{d.title}</button>
           <label class="flex items-center gap-1" title="Students can see this">
@@ -100,16 +108,16 @@
               <button type="button" class="{preview ? 'text-[var(--accent)] font-bold' : label} cursor-pointer" onclick={() => (preview = true)}>[preview]</button>
             </div>
             {#if preview}
-              <div class="slide-text p-3 rounded border border-[var(--line)] bg-[var(--bg-primary)] text-sm">{@html renderMarkdown(draft.body || '*empty*')}</div>
+              <div class="slide-text p-3 rounded-sm border border-[var(--line)] bg-[var(--bg-primary)] text-sm">{@html renderMarkdown(draft.body || '*empty*')}</div>
             {:else}
               <textarea class="{field} font-mono" rows="14" bind:value={draft.body} placeholder={'# Algebra 2 syllabus\n\nMarkdown: **bold**, lists, $math$, links.'}></textarea>
             {/if}
             <label class="flex items-center gap-2"><input type="checkbox" bind:checked={draft.visible} /> students can see this</label>
             {#if error}<p class="text-[var(--bad)]">// {error}</p>{/if}
             <div class="flex flex-wrap gap-2">
-              <button type="button" class={btnMain} disabled={busy || !dirty} onclick={save}>[save]</button>
+              <button type="button" bind:this={saveBtn} class={btnMain} disabled={busy || !dirty} onclick={save}>{justSaved ? '[saved ✓]' : '[save]'}</button>
               <button type="button" class={btn} disabled={busy} onclick={() => create(`${draft.title} (copy)`, draft.body)} title="A new document with this text: e.g. publish a draft as the version students see">[copy into a new document]</button>
-              <button type="button" class={btnDanger} disabled={busy} onclick={() => remove(d)}>[delete]</button>
+              <button type="button" class="{btnDanger} ml-auto" disabled={busy} onclick={() => remove(d)}>[delete]</button>
             </div>
           </div>
         {/if}

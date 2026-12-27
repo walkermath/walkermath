@@ -5,6 +5,7 @@
 <!-- Writing on the board happens on the presenter screen ([presenter], /teach/present); the -->
 <!-- preview here shows the ink as it's written. -->
 <script lang="ts">
+  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
   import { provideTerms } from '../../lib/lesson/termsContext.ts';
   import { keyText } from '../../lib/questions/index.ts';
   import { onDestroy, onMount } from 'svelte';
@@ -124,7 +125,7 @@
   }
 
   async function end() {
-    if (!run || !confirm('End the lesson for everyone?')) return;
+    if (!run || !(await confirmDialog('End the lesson for everyone?', { confirmLabel: 'End lesson', danger: true }))) return;
     busy = true;
     try {
       await api(`/api/teach/runs/${run.id}/end`, { body: {} });
@@ -174,7 +175,7 @@
 
 <div class="space-y-4 text-xs">
   {#if error}
-    <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>
+    <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>
   {/if}
 
   {#if !run}
@@ -357,7 +358,7 @@
                 {@const done = rs.done?.[i]}
                 {@const left = leftSec(rs, i)}
                 {@const partly = !done && i !== rs.index && (rs.spent?.[i] ?? 0) > 0}
-                <li class="flex items-center gap-2 px-2 py-1 rounded {i === rs.index ? 'border border-[var(--accent)]' : ''} {done && i !== rs.index ? label : ''}">
+                <li class="flex items-center gap-2 px-2 py-1 rounded-sm {i === rs.index ? 'border border-[var(--accent)]' : ''} {done && i !== rs.index ? label : ''}">
                   <span class="w-14 tabular-nums {label}">{starts[i] != null ? clockAt(starts[i]!) : ''}</span>
                   <span class="w-3 text-center" aria-hidden="true">{done ? '✓' : partly ? '‖' : ''}</span>
                   <span class="flex-1 truncate">{m.title}</span>
@@ -372,7 +373,7 @@
                   {/if}
                   {#if m.pacing === 'locked'}<span class={label} title="Locked: keeps its time">L</span>{/if}
                   {#if i !== rs.index}
-                    <button type="button" class="hover:text-[var(--accent)] cursor-pointer" onclick={() => confirm(`Go to "${m.title}" now?`) && send({ type: 'jump', index: i })} title="Go here">[go]</button>
+                    <button type="button" class="hover:text-[var(--accent)] cursor-pointer" onclick={() => send({ type: 'jump', index: i })} title="Go here">[go]</button>
                   {:else}
                     <span class="w-[2.6em]"></span>
                   {/if}
@@ -413,7 +414,7 @@
               <ul class="flex flex-wrap gap-1">
                 {#each students as s (s.aliasId)}
                   <li
-                    class="px-1.5 py-0.5 rounded border border-[var(--line)] {s.here ? '' : label}"
+                    class="px-1.5 py-0.5 rounded-sm border border-[var(--line)] {s.here ? '' : label}"
                     title={s.here ? `${s.devices} device${s.devices === 1 ? '' : 's'}` : 'left the lesson (closed the page or lost connection)'}
                   >
                     <span class={s.here ? 'text-[var(--ok)]' : 'text-[var(--bad)]'}>{s.here ? '●' : '○'}</span> {s.alias}{s.hand ? ' ✋' : ''}{hasChecklist && s.ready ? ' ✓' : ''}

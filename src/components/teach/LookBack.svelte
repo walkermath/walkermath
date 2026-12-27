@@ -5,6 +5,7 @@
      personal notes still in their view. Saving it leaves the deliveries as taught; undo goes back to
      them. After that, the deliveries' board writing can be culled, once the teacher confirms. -->
 <script lang="ts">
+  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import type { Page } from '../../lib/lesson/room.ts';
@@ -109,7 +110,7 @@
   }
 
   async function undo() {
-    if (!confirm('Undo the merge? Students go back to seeing each delivery as it was taught (deliveries already culled stay culled).')) return;
+    if (!(await confirmDialog('Undo the merge? Students go back to seeing each delivery as it was taught (deliveries already culled stay culled).', { confirmLabel: 'Undo the merge' }))) return;
     busy = true;
     try {
       await api(`/api/teach/lessons/${lessonId}/look-back`, { method: 'DELETE' });
@@ -167,8 +168,8 @@
   </div>
 
   {#snippet notices()}
-    {#if error}<p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)] text-xs bg-[var(--bg-primary)]" role="alert">{error}</p>{/if}
-    {#if status}<p class="p-3 rounded border border-[var(--ok)] text-[var(--ok)] text-xs bg-[var(--bg-primary)]" role="status">{status}</p>{/if}
+    {#if error}<p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)] text-xs bg-[var(--bg-primary)]" role="alert">{error}</p>{/if}
+    {#if status}<p class="p-3 rounded-sm border border-[var(--ok)] text-[var(--ok)] text-xs bg-[var(--bg-primary)]" role="status">{status}</p>{/if}
   {/snippet}
 
   {#if loading || !runs.length}{@render notices()}{/if}
@@ -246,7 +247,7 @@
           {/each}
         </ul>
         {#if confirming}
-          <div class="mt-3 p-3 rounded border border-[var(--bad)] text-xs space-y-2" role="alertdialog" aria-label="Confirm cull">
+          <div class="mt-3 p-3 rounded-sm border border-[var(--bad)] text-xs space-y-2" role="alertdialog" aria-label="Confirm cull">
             <p>
               Confirm the merge and cull the board writing of {toCull.length} deliver{toCull.length === 1 ? 'y' : 'ies'}? Their boards and ink are deleted for good and students see the
               merged version. Scores, answers and students' notes stay. This can't be undone.

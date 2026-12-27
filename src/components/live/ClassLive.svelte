@@ -363,14 +363,14 @@
 </script>
 
 {#if gone && !(rs?.status === 'ended')}
-  <div class="max-w-xl mx-auto p-6 rounded border border-[var(--line)] bg-[var(--bg-surface)] space-y-3 text-sm">
+  <div class="max-w-xl mx-auto p-6 rounded-sm border border-[var(--line)] bg-[var(--bg-surface)] space-y-3 text-sm">
     <p>{gone}</p>
     <a class="underline hover:text-[var(--accent)]" href="/class">&lt;- [class]</a>
   </div>
 {:else if !lesson || !rs}
   <p class={label}>joining the lesson...</p>
 {:else if rs.status === 'ended'}
-  <div class="max-w-xl mx-auto p-6 rounded border border-[var(--line)] bg-[var(--bg-surface)] space-y-3 text-sm">
+  <div class="max-w-xl mx-auto p-6 rounded-sm border border-[var(--line)] bg-[var(--bg-surface)] space-y-3 text-sm">
     <div class="text-lg font-bold">{lesson.title}</div>
     <p>// the lesson is over. nice work.</p>
     <p>
@@ -407,7 +407,7 @@
               <li>
                 <button
                   type="button"
-                  class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-left {i === rs.index
+                  class="w-full flex items-center gap-2 px-2 py-1.5 rounded-sm text-left {i === rs.index
                     ? 'border-2 border-dashed border-[var(--accent)]'
                     : i === shownIndex
                       ? 'border-2 border-solid border-[var(--line)] bg-[var(--bg-hover,transparent)]'
@@ -434,7 +434,7 @@
           <div class="px-3 pb-3">
             <button
               type="button"
-              class="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded text-xs text-left cursor-pointer {onLive
+              class="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-sm text-xs text-left cursor-pointer {onLive
                 ? 'border-2 border-dashed border-[var(--accent)]'
                 : 'border-2 border-solid border-[var(--accent)] bg-[var(--accent)]/10 font-bold'}"
               title={onLive ? 'Your class is here' : 'Go to where your class is'}
@@ -488,7 +488,7 @@
     {#if current}
       <main class="space-y-4 min-w-0">
         {#if !onLive && live}
-          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded border border-[var(--accent)] text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-sm border border-[var(--accent)] text-sm">
             <span>// your class is on <b>{live.title}</b>. you're reading something else.</span>
             <button type="button" class="font-bold text-[var(--accent)] cursor-pointer" onclick={() => (viewing = null)}>[go to live]</button>
           </div>
@@ -515,7 +515,7 @@
           <ReadyChecklist items={lesson.checklist ?? []} done={ready} mode="block" onready={setReady} />
         {/if}
         {#if waiting}
-          <p class="p-3 rounded border border-[var(--accent)] text-sm">
+          <p class="p-3 rounded-sm border border-[var(--accent)] text-sm">
             {#if checkMode === 'block'}
               // you're early. finish the checklist{rs.earlyWork ? ', then you can start the bellwork' : ''}. the lesson starts at {rs.startsAt ? clockAt(rs.startsAt) : 'the bell'}.
             {:else if rs.earlyWork}
@@ -526,9 +526,9 @@
           </p>
         {:else if onLive}
           {#if rs.pausedAt}
-            <p class="p-3 rounded border border-[var(--warn)] text-[var(--warn)] text-sm">// paused by your teacher.</p>
+            <p class="p-3 rounded-sm border border-[var(--warn)] text-[var(--warn)] text-sm">// paused by your teacher.</p>
           {:else if rs.holding}
-            <p class="p-3 rounded border border-[var(--accent)] text-[var(--accent)] text-sm">// time's up. wait for your teacher.</p>
+            <p class="p-3 rounded-sm border border-[var(--accent)] text-[var(--accent)] text-sm">// time's up. wait for your teacher.</p>
           {/if}
         {/if}
 

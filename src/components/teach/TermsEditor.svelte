@@ -147,7 +147,7 @@
   {/each}
 
   {#if inline}
-    <div class="space-y-2 p-2 border border-[var(--line)] rounded bg-[var(--bg-primary)]">
+    <div class="space-y-2 p-2 border border-[var(--line)] rounded-sm bg-[var(--bg-primary)]">
       <input class="{field} p-1" bind:value={word} maxlength={TERMS.term} placeholder="word or phrase" aria-label="Word" />
       <input class="{field} p-1" bind:value={def} maxlength={TERMS.def} placeholder="definition students see" aria-label="Definition" />
       {#if error}<p class="text-xs text-[var(--bad)]">// {error}</p>{/if}

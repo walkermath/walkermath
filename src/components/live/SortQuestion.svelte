@@ -59,7 +59,7 @@
 
   const muted = 'text-[var(--text-muted)]';
   const cardCls = (i: number) =>
-    `inline-flex items-center px-3 py-2 rounded border-2 bg-[var(--bg-surface)] text-sm ${
+    `inline-flex items-center px-3 py-2 rounded-sm border-2 bg-[var(--bg-surface)] text-sm ${
       picked === i ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/40' : 'border-[var(--line)]'
     } ${live ? 'cursor-grab hover:border-[var(--accent)]' : ''}`;
 </script>
@@ -85,7 +85,7 @@
 <div class="space-y-3" role="group" aria-label={labelText}>
   <!-- the cards not placed yet -->
   <div
-    class="p-2 rounded border border-dashed border-[var(--line)] min-h-14 {live && picked !== null && placed[picked] ? 'cursor-pointer' : ''}"
+    class="p-2 rounded-sm border border-dashed border-[var(--line)] min-h-14 {live && picked !== null && placed[picked] ? 'cursor-pointer' : ''}"
     role="list"
     ondragover={(e) => live && e.preventDefault()}
     ondrop={(e) => drop(e, '')}
@@ -104,7 +104,7 @@
   <div class="grid gap-2" style="grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr))">
     {#each spec.groups as g, gi}
       <div
-        class="p-2 rounded border-2 min-h-24 {live && picked !== null ? 'border-[var(--accent)]/60 cursor-pointer' : 'border-[var(--line)]'}"
+        class="p-2 rounded-sm border-2 min-h-24 {live && picked !== null ? 'border-[var(--accent)]/60 cursor-pointer' : 'border-[var(--line)]'}"
         role="list"
         aria-label={g}
         ondragover={(e) => live && e.preventDefault()}

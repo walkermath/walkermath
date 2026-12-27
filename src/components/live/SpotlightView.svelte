@@ -30,7 +30,7 @@
       {#each spot.bars as b}
         <li class="grid grid-cols-[minmax(6rem,16rem)_minmax(0,1fr)_5rem] items-center gap-4 text-2xl">
           <span class="truncate" title={b.label}>{b.label}</span>
-          <span class="h-9 rounded bg-[var(--line)] overflow-hidden">
+          <span class="h-9 rounded-sm bg-[var(--line)] overflow-hidden">
             <span class="block h-full bg-[var(--accent)] transition-all" style="width: {(b.count / most) * 100}%"></span>
           </span>
           <span class="tabular-nums text-right">{b.count}</span>
@@ -39,7 +39,7 @@
     </ul>
     <div class="text-base text-[var(--text-muted)]">{total} {total === 1 ? 'answer' : 'answers'}</div>
   {:else}
-    <div class="p-8 rounded-lg border-2 border-[var(--accent)] bg-[var(--bg-surface)] text-4xl leading-snug break-words whitespace-pre-wrap">
+    <div class="p-8 rounded-md border-2 border-[var(--accent)] bg-[var(--bg-surface)] text-4xl leading-snug break-words whitespace-pre-wrap">
       {#if typeset}{@html typeset}{:else}{spot.text}{/if}
     </div>
   {/if}

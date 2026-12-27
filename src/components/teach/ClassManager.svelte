@@ -3,6 +3,7 @@
      course (one per class), and its live / next / last delivery with the same buttons as the
      calendar. -->
 <script lang="ts">
+  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { PERIODS } from '../../lib/classroom.ts';
@@ -160,10 +161,11 @@
       if (!current) return;
       if (
         on &&
-        !confirm(
+        !(await confirmDialog(
           `Post ${current.period} ${current.name}'s Coliseum scores from lessons to the public leaderboard?\n\n` +
-            'Scores appear under a generated leaderboard name, never the lesson alias. You can turn this off any time, but scores already posted stay on the board.'
-        )
+            'Scores appear under a generated leaderboard name, never the lesson alias. You can turn this off any time, but scores already posted stay on the board.',
+          { confirmLabel: 'Post scores' }
+        ))
       ) {
         current.leaderboardPosting = false;
         return;
@@ -189,7 +191,7 @@
   const deleteClass = () =>
     run(async () => {
       if (!current) return;
-      if (!confirm(`Delete ${current.name} (${current.period}) and all of its aliases? This can't be undone.`)) return;
+      if (!(await confirmDialog(`Delete ${current.name} (${current.period}) and all of its aliases? This can't be undone.`, { confirmLabel: 'Delete class', danger: true }))) return;
       await api(`/api/teach/classes/${current.id}`, { method: 'DELETE' });
       current = null;
       aliases = [];
@@ -202,7 +204,7 @@
       const msg = signOutAll
         ? 'Make a new class code AND sign every student device out of this class?'
         : 'Make a new class code? Students already signed in stay signed in.';
-      if (!confirm(msg)) return;
+      if (!(await confirmDialog(msg, { confirmLabel: 'Make new code' }))) return;
       current = (await api<{ class: Cls }>(`/api/teach/classes/${current.id}/passcode`, { body: { signOutAll } })).class;
       signOutAll = false;
       await refreshCurrent();
@@ -223,7 +225,7 @@
   const resetPin = (a: Alias) =>
     run(async () => {
       if (!current) return;
-      if (!confirm(`New PIN for ${a.alias}? Their old card stops working and their devices are signed out.`)) return;
+      if (!(await confirmDialog(`New PIN for ${a.alias}? Their old card stops working and their devices are signed out.`, { confirmLabel: 'Make new PIN', danger: true }))) return;
       const r = await api<Card>(`/api/teach/classes/${current.id}/aliases/${a.id}/pin`, { body: {} });
       cards = [{ alias: r.alias, pin: r.pin }];
       await refreshCurrent();
@@ -232,26 +234,27 @@
   const setRetired = (a: Alias, retired: boolean) =>
     run(async () => {
       if (!current) return;
-      if (retired && !confirm(`Retire ${a.alias}? It can't sign in until you bring it back.`)) return;
       await api(`/api/teach/classes/${current.id}/aliases/${a.id}`, { method: 'PATCH', body: { retired } });
       await refreshCurrent();
       await loadClasses();
+      // Reversible, so no confirm: the toast brings it back.
+      if (retired) showUndo(`${a.alias} retired. It can't sign in until you bring it back.`, () => setRetired(a, false));
     });
 
   const bells = (c: Cls) => (c.bellStart && c.bellEnd ? `${c.bellStart}-${c.bellEnd}` : 'no bell times');
 
   const field =
-    'w-full bg-[var(--bg-primary)] border border-[var(--border-color)] p-2 rounded font-mono text-sm focus:outline-none focus:border-[var(--accent)]';
+    'w-full bg-[var(--bg-primary)] border border-[var(--border-color)] p-2 rounded-sm font-mono text-sm focus:border-[var(--accent)]';
   const btn =
-    'px-3 py-1.5 rounded border border-[var(--border-color)] text-xs hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+    'px-3 py-1.5 rounded-sm border border-[var(--border-color)] text-xs hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
   const btnDanger =
-    'px-3 py-1.5 rounded border border-[var(--border-color)] text-xs hover:border-[var(--bad)] hover:text-[var(--bad)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+    'px-3 py-1.5 rounded-sm border border-[var(--border-color)] text-xs hover:border-[var(--bad)] hover:text-[var(--bad)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
   const btnMain =
-    'px-3 py-1.5 rounded border border-[var(--accent)] text-[var(--accent)] text-xs font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+    'px-3 py-1.5 rounded-sm border border-[var(--accent)] text-[var(--accent)] text-xs font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 </script>
 
 {#if error}
-  <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)] text-xs no-print">{error}</p>
+  <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)] text-xs no-print">{error}</p>
 {/if}
 
 {#if cards && current}
@@ -354,7 +357,7 @@
       <p class="text-xs text-[var(--text-muted)] pt-8">pick a class, or make one with [+ new].</p>
     {:else}
       {#if current.archived}
-        <p class="p-3 rounded border border-[var(--warn)] text-[var(--warn)] text-xs">
+        <p class="p-3 rounded-sm border border-[var(--warn)] text-[var(--warn)] text-xs">
           archived: students can't join this class. <button type="button" class="underline cursor-pointer" onclick={() => setArchived(false)}>restore it</button>
         </p>
       {/if}
@@ -379,7 +382,7 @@
         <label class="flex flex-wrap items-center gap-2">
           <span>follows</span>
           <select
-            class="px-2 py-1 rounded border border-[var(--border-color)] bg-[var(--bg-primary)]"
+            class="px-2 py-1 rounded-sm border border-[var(--border-color)] bg-[var(--bg-primary)]"
             value={current.courseId ?? ''}
             disabled={busy}
             onchange={(e) => setCourse((e.currentTarget as HTMLSelectElement).value)}
@@ -463,7 +466,7 @@
         <label class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-color)]">
           <span>students can join</span>
           <select
-            class="px-2 py-1 rounded border border-[var(--border-color)] bg-[var(--bg-primary)]"
+            class="px-2 py-1 rounded-sm border border-[var(--border-color)] bg-[var(--bg-primary)]"
             value={current.earlyJoinMin ?? 3}
             disabled={busy}
             onchange={(e) => setEarlyJoin(Number((e.currentTarget as HTMLSelectElement).value))}

@@ -16,6 +16,7 @@
 </script>
 
 <script lang="ts">
+  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { clock12, clockMinutes, mmss } from '../../lib/lesson/time.ts';
@@ -100,7 +101,7 @@
   }
 
   async function remove(r: Run) {
-    if (!confirm(`Take this lesson off ${r.period} on ${niceDate(r.date)}?`)) return;
+    if (!(await confirmDialog(`Take this lesson off ${r.period} on ${niceDate(r.date)}?`, { confirmLabel: 'Take it off', danger: true }))) return;
     error = '';
     busy = true;
     try {
@@ -125,7 +126,7 @@
   </div>
 
   {#if error}
-    <p class="p-2 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>
+    <p class="p-2 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>
   {/if}
   {#if classes.length > 0 && openClasses.length === 0}
     <p class={label}>all your classes are archived. restore one under [classes].</p>
@@ -135,7 +136,7 @@
 
   {#snippet editor()}
     <form
-      class="grid gap-2 sm:grid-cols-[1fr_9rem_7rem_7rem_auto] items-end p-3 rounded border border-[var(--accent)]"
+      class="grid gap-2 sm:grid-cols-[1fr_9rem_7rem_7rem_auto] items-end p-3 rounded-sm border border-[var(--accent)]"
       onsubmit={(e) => {
         e.preventDefault();
         saveDraft();
@@ -190,7 +191,7 @@
         {#if editing === r.id}
           {@render editor()}
         {:else}
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 p-2 rounded border border-[var(--line)]">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 p-2 rounded-sm border border-[var(--line)]">
             <span class="font-bold text-sm w-40">{r.period} · {r.className}</span>
             <span class="w-28">{niceDate(r.date)}</span>
             <span class={label}>{clock12(r.startTime)} - {clock12(r.endTime)}</span>

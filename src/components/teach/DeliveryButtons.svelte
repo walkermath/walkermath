@@ -25,7 +25,7 @@
   const minsLeft = $derived(Math.max(1, Math.ceil((run.scheduledStart - now) / 60_000)));
 
   const main =
-    'px-2 py-1 rounded border border-[var(--accent)] text-[var(--accent)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors whitespace-nowrap';
+    'px-2 py-1 rounded-sm border border-[var(--accent)] text-[var(--accent)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors whitespace-nowrap';
   const quiet = 'px-1 hover:text-[var(--accent)] text-[var(--text-muted)] whitespace-nowrap';
 </script>
 

@@ -159,7 +159,7 @@
         </p>
       </div>
 
-      <div class="p-4 border border-[var(--border-color)] bg-black/20 rounded space-y-2 text-xs text-[var(--text-muted)]">
+      <div class="p-4 border border-[var(--border-color)] bg-black/20 rounded-sm space-y-2 text-xs text-[var(--text-muted)]">
         <div>// SYSTEM_RULES:</div>
         <div>* identify and click every button that divides the number evenly.</div>
         <div>* correct factor: +time bonus | wrong factor: -3.0s penalty.</div>
@@ -168,7 +168,7 @@
 
       <button 
         on:click={startGame}
-        class="w-full p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+        class="w-full p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
       >
         <div class="font-bold text-sm">[engage division protocol]</div>
         <div class="text-xs text-[var(--text-muted)] mt-1">don't miss.</div>
@@ -187,19 +187,19 @@
       <div class="space-y-1">
         <div class="flex justify-between text-xs text-[var(--text-muted)]">
           <span>// BUFFER_REMAINING</span>
-          <span class={timeLeft <= 5 ? 'text-red-400 animate-pulse font-bold' : ''}>
+          <span class={timeLeft <= 5 ? 'text-[var(--bad)] animate-pulse font-bold' : ''}>
             {timeLeft.toFixed(2)}s
           </span>
         </div>
         <div class="w-full h-4 border border-[var(--border-color)] bg-black/40 p-0.5 rounded-sm">
           <div 
-            class="h-full bg-[var(--accent)] transition-all duration-75 rounded-2xs"
+            class="h-full bg-[var(--accent)] transition-all duration-75 rounded-sm"
             style="width: {percentage}%"
           ></div>
         </div>
       </div>
 
-      <div class="p-6 border border-[var(--border-color)] bg-black/20 rounded text-center space-y-6">
+      <div class="p-6 border border-[var(--border-color)] bg-black/20 rounded-sm text-center space-y-6">
         <div>
           <span class="text-xs text-[var(--text-muted)] uppercase tracking-widest">// TARGET NUMBER</span>
           <div class="text-5xl font-black tracking-widest py-1 text-white">
@@ -216,10 +216,10 @@
             <button 
               on:click={() => handleSelect(i)}
               disabled={opt.status !== 'unselected'}
-              class="h-14 rounded border text-lg font-bold transition-all cursor-pointer select-none
+              class="h-14 rounded-sm border text-lg font-bold transition-all cursor-pointer select-none
                 {opt.status === 'unselected' ? 'border-[var(--border-color)] bg-black/60 text-white hover:border-[var(--accent)] hover:text-[var(--accent)]' : ''}
-                {opt.status === 'correct' ? 'border-emerald-500 bg-emerald-950/40 text-emerald-400 opacity-60 cursor-default' : ''}
-                {opt.status === 'wrong' ? 'border-red-500 bg-red-950/40 text-red-400 opacity-60 cursor-default' : ''}
+                {opt.status === 'correct' ? 'border-[var(--ok)] bg-[var(--ok-bg)] text-[var(--ok)] opacity-60 cursor-default' : ''}
+                {opt.status === 'wrong' ? 'border-[var(--bad)] bg-[var(--bad-bg)] text-[var(--bad)] opacity-60 cursor-default' : ''}
               "
             >
               {opt.value}

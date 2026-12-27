@@ -206,7 +206,7 @@
         </p>
       </div>
 
-      <div class="p-4 border border-[var(--border-color)] bg-black/20 rounded space-y-2 text-xs text-[var(--text-muted)]">
+      <div class="p-4 border border-[var(--border-color)] bg-black/20 rounded-sm space-y-2 text-xs text-[var(--text-muted)]">
         <div>// SYSTEM_RULES:</div>
         <div>* find the 2 numbers in [-15, 15] that multiply to PRODUCT and add to SUM.</div>
         <div>* correct hit: +2 pts (+3 clear bonus) | wrong hit: -3 pts.</div>
@@ -216,7 +216,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button 
           on:click={() => startGame('60s')}
-          class="p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+          class="p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
         >
           <div class="font-bold text-sm">[sprint_60s]</div>
           <div class="text-xs text-[var(--text-muted)] mt-1">the clock is ticking.</div>
@@ -225,7 +225,7 @@
 
         <button 
           on:click={() => startGame('endurance')}
-          class="p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+          class="p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
         >
           <div class="font-bold text-sm">[endurance_buffer]</div>
           <div class="text-xs text-[var(--text-muted)] mt-1">stay afloat.</div>
@@ -245,20 +245,20 @@
       <div class="space-y-1">
         <div class="flex justify-between text-xs text-[var(--text-muted)]">
           <span>// {mode === 'endurance' ? 'BUFFER_REMAINING' : 'TIME_REMAINING'}</span>
-          <span class={timeLeft <= 5 ? 'text-red-400 animate-pulse font-bold' : ''}>
+          <span class={timeLeft <= 5 ? 'text-[var(--bad)] animate-pulse font-bold' : ''}>
             {timeLeft.toFixed(2)}s
           </span>
         </div>
         <div class="w-full h-4 border border-[var(--border-color)] bg-black/40 p-0.5 rounded-sm">
           <div 
-            class="h-full bg-[var(--accent)] transition-all duration-75 rounded-2xs"
+            class="h-full bg-[var(--accent)] transition-all duration-75 rounded-sm"
             style="width: {percentage}%"
           ></div>
         </div>
       </div>
 
       <!-- X-PUZZLE DISPLAY -->
-      <div class="p-6 border border-[var(--border-color)] bg-black/20 rounded space-y-6">
+      <div class="p-6 border border-[var(--border-color)] bg-black/20 rounded-sm space-y-6">
         
         <div class="relative max-w-md mx-auto py-1">
           <!-- Top-Left Corner Readout: Emphasized Given -->
@@ -292,7 +292,7 @@
             <!-- Left Quadrant: First Answer Slot -->
             <div class="absolute left-2 top-1/2 -translate-y-1/2 text-center w-16">
               {#if foundValues.length >= 1}
-                <span class="text-3xl font-black text-emerald-400">{foundValues[0]}</span>
+                <span class="text-3xl font-black text-[var(--ok)]">{foundValues[0]}</span>
               {:else}
                 <span class="text-2xl font-bold text-[var(--text-muted)] opacity-35">?</span>
               {/if}
@@ -301,7 +301,7 @@
             <!-- Right Quadrant: Second Answer Slot -->
             <div class="absolute right-2 top-1/2 -translate-y-1/2 text-center w-16">
               {#if foundValues.length >= 2}
-                <span class="text-3xl font-black text-emerald-400">{foundValues[1]}</span>
+                <span class="text-3xl font-black text-[var(--ok)]">{foundValues[1]}</span>
               {:else}
                 <span class="text-2xl font-bold text-[var(--text-muted)] opacity-35">?</span>
               {/if}
@@ -324,10 +324,10 @@
             <button 
               on:click={() => handleSelect(i)}
               disabled={opt.status !== 'unselected'}
-              class="h-14 rounded border text-lg font-bold transition-all cursor-pointer select-none
+              class="h-14 rounded-sm border text-lg font-bold transition-all cursor-pointer select-none
                 {opt.status === 'unselected' ? 'border-[var(--border-color)] bg-black/60 text-white hover:border-[var(--accent)] hover:text-[var(--accent)]' : ''}
-                {opt.status === 'correct' ? 'border-emerald-500 bg-emerald-950/40 text-emerald-400 opacity-60 cursor-default' : ''}
-                {opt.status === 'wrong' ? 'border-red-500 bg-red-950/40 text-red-400 opacity-60 cursor-default' : ''}
+                {opt.status === 'correct' ? 'border-[var(--ok)] bg-[var(--ok-bg)] text-[var(--ok)] opacity-60 cursor-default' : ''}
+                {opt.status === 'wrong' ? 'border-[var(--bad)] bg-[var(--bad-bg)] text-[var(--bad)] opacity-60 cursor-default' : ''}
               "
             >
               {opt.value}

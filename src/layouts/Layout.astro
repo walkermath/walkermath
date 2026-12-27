@@ -14,6 +14,8 @@ interface Props {
 }
 
 const { title, wide = false, full = false } = Astro.props;
+// Student screens (/class/...) get the larger 44px tap targets in global.css.
+const surface = Astro.url.pathname.startsWith('/class') ? 'student' : 'teacher';
 ---
 
 <!doctype html>
@@ -34,6 +36,7 @@ const { title, wide = false, full = false } = Astro.props;
     </script>
   </head>
   <body
+    data-surface={surface}
     class:list={[
       'min-h-screen mx-auto',
       // pt-16 on every page: the fixed [?] (top left) and [menu] (top right) end about 3.25rem down.

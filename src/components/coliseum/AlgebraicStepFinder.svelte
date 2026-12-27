@@ -372,7 +372,7 @@
         </p>
       </div>
 
-      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded space-y-2 text-xs text-[var(--text-muted)]">
+      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded-sm space-y-2 text-xs text-[var(--text-muted)]">
         <div>// SYSTEM_RULES:</div>
         <div>* choose an operation, then choose the number to apply to both sides.</div>
         <div>* optimal step: +{OPTIMAL_PTS} pts | messy step: -{MESSY_PENALTY} pts | solved: +{SOLVE_PTS} pts.</div>
@@ -382,7 +382,7 @@
         <div>* the clock pauses between equations.</div>
       </div>
 
-      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded space-y-3 text-xs">
+      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded-sm space-y-3 text-xs">
         <div class="text-[var(--text-muted)]">// equation types (at least one)</div>
         {#each FAMILY_OPTIONS as fam}
           <label class="flex items-start gap-3 cursor-pointer">
@@ -401,7 +401,7 @@
         {/each}
       </div>
 
-      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded space-y-3 text-xs">
+      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded-sm space-y-3 text-xs">
         <div class="flex justify-between items-center">
           <label for="asf-level" class="text-[var(--text-muted)]">// difficulty level</label>
           <span class="font-bold">
@@ -421,7 +421,7 @@
         <div class="text-[var(--text-muted)]">// mix: {stepMix}</div>
       </div>
 
-      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded text-xs">
+      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded-sm text-xs">
         <label class="flex items-start gap-3 cursor-pointer">
           <input type="checkbox" bind:checked={typedMode} class="accent-[var(--accent)] mt-0.5" />
           <span>
@@ -434,7 +434,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button
           on:click={() => startGame('race10')}
-          class="p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+          class="p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
         >
           <div class="font-bold text-sm">[race]</div>
           <div class="text-xs text-[var(--text-muted)] mt-1">ten equations. fastest time wins the leaderboard.</div>
@@ -442,7 +442,7 @@
         </button>
         <button
           on:click={() => startGame('60s')}
-          class="p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+          class="p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
         >
           <div class="font-bold text-sm">[sprint]</div>
           <div class="text-xs text-[var(--text-muted)] mt-1">solve as many as you can in 60 seconds.</div>
@@ -470,14 +470,14 @@
       <!-- Unified visual track -->
       <div class="w-full h-4 border border-[var(--border-color)] bg-[var(--well-strong)] p-0.5 rounded-sm">
         <div
-          class="h-full transition-all duration-75 rounded-2xs {paused ? 'bg-[var(--warn)]' : 'bg-[var(--accent)]'}"
+          class="h-full transition-all duration-75 rounded-sm {paused ? 'bg-[var(--warn)]' : 'bg-[var(--accent)]'}"
           style="width: {percentage}%"
         ></div>
       </div>
 
       {#if intermission}
         <!-- INTERMISSION -->
-        <div class="p-8 border border-[var(--warn)] bg-[var(--well)] rounded text-center space-y-4">
+        <div class="p-8 border border-[var(--warn)] bg-[var(--well)] rounded-sm text-center space-y-4">
           <div class="text-xs text-[var(--warn)] font-bold">// EQUATION SOLVED</div>
           <div class="text-xs text-[var(--text-muted)]">{fmtState([startEq])[0]}</div>
           <div class="text-3xl sm:text-4xl font-black tracking-wider text-[var(--text-primary)] break-words">{solvedText}</div>
@@ -492,20 +492,20 @@
           </div>
           <button
             on:click={nextEquation}
-            class="px-5 py-2 rounded border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer text-sm"
+            class="px-5 py-2 rounded-sm border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer text-sm"
           >
             {finishingRace ? '[finish race ->]' : '[next equation ->]'}
           </button>
         </div>
       {:else}
         <!-- ACTIVE EQUATION CARD -->
-        <div class="p-6 border border-[var(--border-color)] bg-[var(--well)] rounded space-y-4">
+        <div class="p-6 border border-[var(--border-color)] bg-[var(--well)] rounded-sm space-y-4">
           <div class="flex justify-between items-center text-xs text-[var(--text-muted)]">
             <span>// EQUATION | LVL {level}</span>
             <button
               on:click={undo}
               disabled={!canUndo}
-              class="px-2 py-1 rounded border transition-colors
+              class="px-2 py-1 rounded-sm border transition-colors
                 {canUndo
                   ? feedback?.kind === 'messy'
                     ? 'border-[var(--warn)] text-[var(--warn)] hover:bg-[var(--warn)] hover:text-[var(--bg-surface)] cursor-pointer'
@@ -563,7 +563,7 @@
               {#each OP_BUTTONS as btn}
                 <button
                   on:click={() => chooseOp(btn.op)}
-                  class="h-14 px-2 rounded border-2 border-[var(--edge)] bg-[var(--tile)] text-[var(--text-primary)] text-xs sm:text-sm font-bold hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer select-none
+                  class="h-14 px-2 rounded-sm border-2 border-[var(--edge)] bg-[var(--tile)] text-[var(--text-primary)] text-xs sm:text-sm font-bold hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer select-none
                     {(btn.op === 'dist' && !hasGroups) || (btn.op === 'pow' && !hasPower) ? 'opacity-60' : ''}"
                 >
                   {btn.label}
@@ -598,7 +598,7 @@
                 {#each bank as tile, i}
                   <button
                     on:click={() => pickTile(i)}
-                    class="h-12 rounded border-2 border-[var(--edge)] bg-[var(--tile)] text-[var(--text-primary)] text-base sm:text-lg font-bold hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer select-none"
+                    class="h-12 rounded-sm border-2 border-[var(--edge)] bg-[var(--tile)] text-[var(--text-primary)] text-base sm:text-lg font-bold hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer select-none"
                   >
                     {tileText(pendingOp, tile)}
                   </button>
@@ -613,11 +613,11 @@
                   autocomplete="off"
                   spellcheck="false"
                   placeholder={pendingOp === 'add' || pendingOp === 'sub' ? '8, -3, 8/3, 2x' : pendingOp === 'pow' ? '2, 1/2, 3/2' : '8, -3, 8/3'}
-                  class="w-40 px-4 py-2 text-center text-xl rounded border-2 border-[var(--edge)] bg-[var(--tile)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] font-bold"
+                  class="w-40 px-4 py-2 text-center text-xl rounded-sm border-2 border-[var(--edge)] bg-[var(--tile)] text-[var(--text-primary)] focus:border-[var(--accent)] font-bold"
                 />
                 <button
                   type="submit"
-                  class="px-5 py-2 rounded border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer"
+                  class="px-5 py-2 rounded-sm border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer"
                 >
                   [apply]
                 </button>

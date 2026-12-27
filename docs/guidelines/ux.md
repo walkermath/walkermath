@@ -16,21 +16,29 @@ describes existing practice so new work matches it.
 - Math is typeset with KaTeX; never type math as plain text.
 
 ## Look
-- **Colors come from the tokens** in `src/styles/global.css` (`--bg-primary`, `--bg-surface`, `--text-primary`, `--text-muted`, `--border-color`, `--line`, `--accent`, `--ok/--bad/--warn` and their `-bg`, `--ink-*`). Use `var(--token)`; every token has a light and dark value, so a screen using tokens gets dark mode free.
-- Use `--line` for boxes people must find and click (fields, tiles, panels); `--border-color` for quiet dividers.
-- Right/wrong/caution use `--ok`, `--bad`, `--warn` (not raw Tailwind greens/reds). **(new)** See inconsistencies below.
-- Body font is monospace (Courier New). Keep it; it is the site's identity.
-- Corners: `rounded-md` is the default (47 uses); `rounded-sm`/`rounded-2xs` for small chips; `rounded-full` only for avatars/pills. **(new)** Don't add other radii.
+- **Minimal text.** Show words only when the user needs them. Explanations live behind [?] and the glossary; empty lists stay empty (keep the normal add button); a disabled button gives its reason only when pressed or with [?] on.
+- **Colors come from the tokens** in `src/styles/global.css` (`--bg-primary`, `--bg-surface`, `--text-primary`, `--text-muted`, `--border-color`, `--line`, `--accent`, `--ok/--bad/--warn` and their `-bg`, `--ink-*`). Use `var(--token)`; every token has a light and dark value. No raw Tailwind reds/greens/ambers for status. Exception: identity colors that label a thing rather than a state (tape-diagram x/y/z blocks).
+- Use `--line` for boxes people must find and click; `--border-color` for quiet dividers.
+- Status never relies on color alone: pair it with a symbol or word (✓, ✕, "unsaved").
+- Body font is monospace (Courier New). Keep it; it is the site's identity. No thin weights on small text: weight 400 minimum, 14px body, 12px labels.
+- Corners: `rounded-md` for panels and fields, `rounded-sm` for buttons and chips, `rounded-full` only for avatars/pills. Do not use `rounded-2xs`, `rounded-lg`, or a bare `rounded`.
+- Few lines: use space and weight for hierarchy, not extra dividers or boxes. Highlights may overhang text slightly.
+- Shadows take the page's ink color (`--shadow-tint`), never pure black. Gradients use eased stops where it looks better.
 - Tailwind utility classes in components; shared styling goes in `global.css` only when 3+ places need it.
 
 ## Behavior
 - **Light and dark** both work, always. Check both before calling a screen done.
-- **Help is opt-in:** explanatory text gets `.help-text` (shown only when [?] is on). Don't put tutorials in always-visible text.
-- **Vocabulary** terms come from the site glossary in the database (matching in `src/lib/glossary.ts`; first use per screen only). Screens that render lesson text call `useSiteGlossaryLoad()` and pass `glossaryFor(...)` to `renderMarkdown`.
-- **Destructive actions** (delete class, remove alias, reset PIN) need a confirm step and say what will be lost.
-- **Saving:** show saved/failed state; never silently drop an edit. Failed API calls surface the server's `error` string (`ApiError.message`).
-- **Live lessons:** student actions give instant local feedback, then confirm from the room. A dropped connection shows a visible reconnecting state.
-- **Keyboard and touch:** every control reachable by keyboard with a visible focus ring; tap targets about 44px on student screens **(new: not currently checked anywhere)**.
+- **Help is opt-in:** explanatory text gets `.help-text` (shown only when [?] is on).
+- **Vocabulary** terms go through `src/lib/glossary.ts` (first use per screen only).
+- **Undo before confirm.** Reversible actions happen at once and show an Undo toast (`showUndo` in `src/lib/dialogs.ts`). Confirm only when data or access is truly lost or other people are affected (delete class/course/unit/lesson/document, remove teacher, new PIN, new class code, post to leaderboard, share lesson, end lesson, cull). Use `confirmDialog`, never the browser `confirm()`; say what is lost; name the button for what it does ("Delete class"); danger buttons are red and sit apart from Cancel. Unsaved-changes guards ("leave without saving?") stay.
+- **Destructive actions** (delete, remove, retire) are visually separated from normal buttons.
+- **Saving:** editors show unsaved / saving / saved, tiny. A successful save pulses the button (`pulseOk`) and adds a check mark to its label ("saved ✓"). Errors show next to the control and as a shared toast (`notify`); never silently drop an edit. Failed API calls surface the server's `error` string.
+- **Live lessons:** student actions give instant local feedback, then confirm from the room. A dropped connection shows a visible reconnecting state. The lesson presentation screen follows the same rules as the rest of the site.
+- **Keyboard and touch:** every control reachable by keyboard. The focus ring is global (3px accent outline plus halo); don't remove it. Tap targets: 44px on student screens (`/class`), 32px elsewhere, never under 24px, 8px between small controls (`global.css`; `min-h-0` opts out).
+- **No layout jumps** while loading: reserve space, set image width/height, show text before images.
+- **Motion** animates transform/opacity only and stops under `prefers-reduced-motion`.
+- **No sideways page scrolling.** Avoid sideways scroll when possible; allowed only inside a wide table or app panel. Button labels stay on one line.
+- **Optional fields** are marked "(optional)".
 - **Scores** are never presented as a school record or gradebook; no running totals across lessons.
 
 ## Layout and navigation
@@ -42,7 +50,5 @@ describes existing practice so new work matches it.
 2. Words pass: "score" not "grade"; no student identifiers.
 3. Svelte can't be compiled in the cloud workspace, so Brett confirms with local `npm run build`.
 
-## Inconsistencies found (for Brett to decide)
-1. Raw Tailwind colors (`text-red-400`, `text-emerald-400`, `bg-red-950`, ~30 uses) sit beside the `--ok/--bad` tokens. Suggest migrating to tokens so dark/light stay correct.
-2. `rounded-2xs` and `rounded-sm` both exist for small elements; pick one.
-3. No documented tap-target or contrast rule; none is tested.
+## Inconsistencies found
+All three from the first pass are decided and handled in the design-pass PR (#20): tokens replace raw colors (#17), one small radius (#18), tap-target rule (#19). Remaining reviews: rows where a delete button still sits beside normal buttons.

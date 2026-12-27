@@ -170,7 +170,7 @@
 
 <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] items-start text-xs">
   <div class="space-y-6 min-w-0">
-    {#if error}<p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>{/if}
+    {#if error}<p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>{/if}
 
     <!-- Today -->
     <section class="{panel} space-y-2">
@@ -201,13 +201,13 @@
         <span class={label}>classes:</span>
         <button
           type="button"
-          class="px-2 py-0.5 rounded border cursor-pointer {!shown.length ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--line)]'}"
+          class="px-2 py-0.5 rounded-sm border cursor-pointer {!shown.length ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--line)]'}"
           onclick={() => setShown([])}>all</button
         >
         {#each active as c (c.id)}
           <button
             type="button"
-            class="px-2 py-0.5 rounded border cursor-pointer {shown.includes(c.id) ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--line)]'}"
+            class="px-2 py-0.5 rounded-sm border cursor-pointer {shown.includes(c.id) ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--line)]'}"
             aria-pressed={shown.includes(c.id)}
             onclick={() => setShown(shown.includes(c.id) ? shown.filter((x) => x !== c.id) : [...shown, c.id])}
             title="{c.period} · {c.name}">{c.period}</button
@@ -240,7 +240,7 @@
                   <p class="{label} italic">empty</p>
                 {/if}
                 {#each list as r (r.id)}
-                  <div class="p-1 rounded border border-[var(--line)] space-y-0.5 {r.status === 'live' ? 'border-[var(--accent)]' : ''}">
+                  <div class="p-1 rounded-sm border border-[var(--line)] space-y-0.5 {r.status === 'live' ? 'border-[var(--accent)]' : ''}">
                     <div class="flex items-baseline gap-1">
                       <span class="font-bold shrink-0">{r.period}</span>
                       <a href="/teach/lesson?id={r.lessonId}" class="truncate hover:text-[var(--accent)]" title={r.lessonTitle}>{r.lessonTitle}</a>
@@ -248,7 +248,7 @@
                     <div class="flex flex-wrap items-center gap-1">
                       {#if STATUS[r.status]}<span class={r.status === 'live' ? 'text-[var(--accent)]' : 'text-[var(--ok)]'}>{STATUS[r.status]}</span>{/if}
                       {#if scoreRuns.has(r.id)}<span class="text-[var(--warn)]">to score</span>{/if}
-                      {#if floatingIds.has(r.lessonId)}<span class="{label} border border-[var(--line)] rounded px-1" title="A floating lesson in its unit (reteach, catch-up)">extra</span>{/if}
+                      {#if floatingIds.has(r.lessonId)}<span class="{label} border border-[var(--line)] rounded-sm px-1" title="A floating lesson in its unit (reteach, catch-up)">extra</span>{/if}
                       <DeliveryButtons run={r} toScore={scoreRuns.has(r.id)} compact />
                     </div>
                   </div>

@@ -255,7 +255,7 @@
         </p>
       </div>
 
-      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded space-y-2 text-xs text-[var(--text-muted)]">
+      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded-sm space-y-2 text-xs text-[var(--text-muted)]">
         <div>// SYSTEM_RULES:</div>
         <div>* find the two middle x-terms that multiply to A·C and add to B, from 12 candidates or by typing them.</div>
         <div>* wrong selection triggers a <strong>2.0s system lockout</strong> and -3 pts.</div>
@@ -263,7 +263,7 @@
       </div>
 
       <!-- DIFFICULTY -->
-      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded space-y-3 text-xs">
+      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded-sm space-y-3 text-xs">
         <div class="text-[var(--text-muted)]">// difficulty</div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {#each LEVEL_IDS as lvl}
@@ -271,7 +271,7 @@
               type="button"
               aria-pressed={difficulty === lvl}
               on:click={() => { difficulty = lvl; }}
-              class="p-3 rounded border-2 text-left transition-colors cursor-pointer
+              class="p-3 rounded-sm border-2 text-left transition-colors cursor-pointer
                 {difficulty === lvl ? 'border-[var(--accent)] bg-[var(--tile)]' : 'border-[var(--edge)] hover:border-[var(--accent)]'}"
             >
               <div class="font-bold text-sm {difficulty === lvl ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'}">
@@ -286,7 +286,7 @@
       </div>
 
       <!-- TYPED ANSWERS -->
-      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded space-y-2 text-xs">
+      <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded-sm space-y-2 text-xs">
         <label class="flex items-center gap-3 cursor-pointer">
           <input type="checkbox" bind:checked={typedMode} class="accent-[var(--accent)]" />
           <span class="font-bold text-[var(--text-primary)]">type the answers instead of picking tiles [{TYPED_MULTIPLIER}&times; points]</span>
@@ -299,7 +299,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button
           on:click={() => startGame('60s')}
-          class="p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+          class="p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
         >
           <div class="font-bold text-sm">[sprint_60s]</div>
           <div class="text-xs text-[var(--text-muted)] mt-1">30 seconds, twice.</div>
@@ -308,7 +308,7 @@
 
         <button
           on:click={() => startGame('endurance')}
-          class="p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+          class="p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
         >
           <div class="font-bold text-sm">[endurance_buffer]</div>
           <div class="text-xs text-[var(--text-muted)] mt-1">keep the buffer full.</div>
@@ -341,19 +341,19 @@
         </div>
         <div class="w-full h-4 border border-[var(--border-color)] bg-[var(--well-strong)] p-0.5 rounded-sm">
           <div
-            class="h-full bg-[var(--accent)] transition-all duration-75 rounded-2xs"
+            class="h-full bg-[var(--accent)] transition-all duration-75 rounded-sm"
             style="width: {percentage}%"
           ></div>
         </div>
       </div>
 
       <!-- QUADRATIC TARGET & SPLIT VISUALIZER -->
-      <div class="relative p-6 border border-[var(--border-color)] bg-[var(--well)] rounded text-center space-y-6 overflow-hidden">
+      <div class="relative p-6 border border-[var(--border-color)] bg-[var(--well)] rounded-sm text-center space-y-6 overflow-hidden">
         {#if isLockedOut}
-          <div class="absolute inset-0 bg-red-950/85 backdrop-blur-xs z-20 flex flex-col items-center justify-center space-y-2">
-            <div class="text-red-400 font-bold text-sm tracking-widest uppercase">// SYSTEM LOCKOUT //</div>
+          <div class="absolute inset-0 bg-[color-mix(in_srgb,var(--bad-bg)_90%,var(--bg-primary))] backdrop-blur-xs z-20 flex flex-col items-center justify-center space-y-2">
+            <div class="text-[var(--bad)] font-bold text-sm tracking-widest uppercase">// SYSTEM LOCKOUT //</div>
             <div class="text-3xl font-black text-white">{lockoutTimeLeft.toFixed(1)}s</div>
-            <div class="text-xs text-red-300">invalid factor split</div>
+            <div class="text-xs text-[var(--bad)]">invalid factor split</div>
           </div>
         {/if}
 
@@ -371,7 +371,7 @@
         </div>
 
         <!-- Split Decomposition Slots -->
-        <div class="flex items-center justify-center gap-2 text-base sm:text-lg font-bold py-3 px-3 bg-[var(--well-strong)] border-2 border-[var(--edge)] rounded max-w-md mx-auto">
+        <div class="flex items-center justify-center gap-2 text-base sm:text-lg font-bold py-3 px-3 bg-[var(--well-strong)] border-2 border-[var(--edge)] rounded-sm max-w-md mx-auto">
           <span class="text-[var(--text-primary)]">{coeffA === 1 ? 'x²' : coeffA === -1 ? '-x²' : `${coeffA}x²`} + (</span>
           {#if typedMode}
             <input
@@ -386,7 +386,7 @@
               maxlength="8"
               placeholder="?x"
               aria-label="first term"
-              class="w-20 px-1 py-0.5 text-center text-base sm:text-lg font-bold rounded border-2 focus:outline-none {remainingCount === 0 ? 'border-[var(--ok)] text-[var(--ok)] bg-[var(--ok-bg)]' : 'border-dashed border-[var(--accent)] text-[var(--accent)] bg-[var(--tile)] focus:border-solid'}"
+              class="w-20 px-1 py-0.5 text-center text-base sm:text-lg font-bold rounded-sm border-2 {remainingCount === 0 ? 'border-[var(--ok)] text-[var(--ok)] bg-[var(--ok-bg)]' : 'border-dashed border-[var(--accent)] text-[var(--accent)] bg-[var(--tile)] focus:border-solid'}"
             />
             <span class="text-[var(--text-primary)]">+</span>
             <input
@@ -401,14 +401,14 @@
               maxlength="8"
               placeholder="?x"
               aria-label="second term"
-              class="w-20 px-1 py-0.5 text-center text-base sm:text-lg font-bold rounded border-2 focus:outline-none {remainingCount === 0 ? 'border-[var(--ok)] text-[var(--ok)] bg-[var(--ok-bg)]' : 'border-dashed border-[var(--accent)] text-[var(--accent)] bg-[var(--tile)] focus:border-solid'}"
+              class="w-20 px-1 py-0.5 text-center text-base sm:text-lg font-bold rounded-sm border-2 {remainingCount === 0 ? 'border-[var(--ok)] text-[var(--ok)] bg-[var(--ok-bg)]' : 'border-dashed border-[var(--accent)] text-[var(--accent)] bg-[var(--tile)] focus:border-solid'}"
             />
           {:else}
-            <span class="min-w-[3.5rem] px-2 py-0.5 rounded border-2 {foundTerms.length >= 1 ? 'border-[var(--ok)] text-[var(--ok)] bg-[var(--ok-bg)]' : 'border-dashed border-[var(--accent)] text-[var(--accent)] bg-[var(--tile)]'}">
+            <span class="min-w-[3.5rem] px-2 py-0.5 rounded-sm border-2 {foundTerms.length >= 1 ? 'border-[var(--ok)] text-[var(--ok)] bg-[var(--ok-bg)]' : 'border-dashed border-[var(--accent)] text-[var(--accent)] bg-[var(--tile)]'}">
               {foundTerms.length >= 1 ? formatXTerm(foundTerms[0]) : '?x'}
             </span>
             <span class="text-[var(--text-primary)]">+</span>
-            <span class="min-w-[3.5rem] px-2 py-0.5 rounded border-2 {foundTerms.length >= 2 ? 'border-[var(--ok)] text-[var(--ok)] bg-[var(--ok-bg)]' : 'border-dashed border-[var(--accent)] text-[var(--accent)] bg-[var(--tile)]'}">
+            <span class="min-w-[3.5rem] px-2 py-0.5 rounded-sm border-2 {foundTerms.length >= 2 ? 'border-[var(--ok)] text-[var(--ok)] bg-[var(--ok-bg)]' : 'border-dashed border-[var(--accent)] text-[var(--accent)] bg-[var(--tile)]'}">
               {foundTerms.length >= 2 ? formatXTerm(foundTerms[1]) : '?x'}
             </span>
           {/if}
@@ -430,7 +430,7 @@
               type="button"
               on:click={submitTyped}
               disabled={isLockedOut || remainingCount === 0}
-              class="px-6 py-3 rounded border-2 border-[var(--accent)] text-[var(--accent)] bg-[var(--tile)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer"
+              class="px-6 py-3 rounded-sm border-2 border-[var(--accent)] text-[var(--accent)] bg-[var(--tile)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer"
             >
               [check]
             </button>
@@ -446,7 +446,7 @@
               <button
                 on:click={() => handleSelect(i)}
                 disabled={opt.status !== 'unselected' || isLockedOut}
-                class="h-14 rounded border-2 text-base sm:text-lg font-bold transition-all cursor-pointer select-none
+                class="h-14 rounded-sm border-2 text-base sm:text-lg font-bold transition-all cursor-pointer select-none
                   {opt.status === 'unselected' ? 'border-[var(--edge)] bg-[var(--tile)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]' : ''}
                   {opt.status === 'correct' ? 'border-[var(--ok)] bg-[var(--ok-bg)] text-[var(--ok)] opacity-70 cursor-default' : ''}
                   {opt.status === 'wrong' ? 'border-[var(--bad)] bg-[var(--bad-bg)] text-[var(--bad)] opacity-70 cursor-default' : ''}

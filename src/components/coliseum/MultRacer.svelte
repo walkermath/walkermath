@@ -134,7 +134,7 @@
         </p>
       </div>
 
-      <div class="p-4 border border-[var(--border-color)] bg-black/20 rounded space-y-4 text-xs">
+      <div class="p-4 border border-[var(--border-color)] bg-black/20 rounded-sm space-y-4 text-xs">
         <label class="flex items-center gap-3 cursor-pointer">
           <input type="checkbox" bind:checked={allowNegatives} class="accent-[var(--accent)]" />
           <span>enable negatives (-12 to 12) [+1 bonus per question]</span>
@@ -144,7 +144,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button 
           on:click={() => startGame('60s')}
-          class="p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+          class="p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
         >
           <div class="font-bold text-sm">[sprint]</div>
           <div class="text-xs text-[var(--text-muted)] mt-1">what can you do with 60 seconds?</div>
@@ -153,7 +153,7 @@
 
         <button 
           on:click={() => startGame('streak')}
-          class="p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+          class="p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
         >
           <div class="font-bold text-sm">[streak]</div>
           <div class="text-xs text-[var(--text-muted)] mt-1">flawless execution.</div>
@@ -177,13 +177,13 @@
         </div>
         <div class="w-full h-4 border border-[var(--border-color)] bg-black/40 p-0.5 rounded-sm">
           <div 
-            class="h-full bg-[var(--accent)] transition-all duration-75 rounded-2xs"
+            class="h-full bg-[var(--accent)] transition-all duration-75 rounded-sm"
             style="width: {percentage}%"
           ></div>
         </div>
       </div>
 
-      <form on:submit={handleAnswerSubmit} class="p-8 border border-[var(--border-color)] bg-black/20 rounded text-center space-y-6">
+      <form on:submit={handleAnswerSubmit} class="p-8 border border-[var(--border-color)] bg-black/20 rounded-sm text-center space-y-6">
         <div class="text-4xl font-bold tracking-wider py-2">
           {numA} &times; {numB} = ?
         </div>
@@ -194,20 +194,20 @@
             bind:value={userAnswer} 
             autofocus
             required
-            class="w-36 px-4 py-2 text-center text-xl rounded border border-[var(--border-color)] bg-black text-white focus:outline-none focus:border-[var(--accent)] font-bold"
+            class="w-36 px-4 py-2 text-center text-xl rounded-sm border border-[var(--border-color)] bg-black text-white focus:border-[var(--accent)] font-bold"
           />
           <button 
             type="submit"
-            class="px-5 py-2 rounded border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-black transition-colors cursor-pointer"
+            class="px-5 py-2 rounded-sm border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-black transition-colors cursor-pointer"
           >
             [submit]
           </button>
         </div>
 
         {#if feedback === 'correct'}
-          <div class="text-xs text-emerald-400 font-bold">// CORRECT (+3)</div>
+          <div class="text-xs text-[var(--ok)] font-bold">// CORRECT (+3)</div>
         {:else if feedback === 'wrong'}
-          <div class="text-xs text-red-400 font-bold">// INCORRECT (-5)</div>
+          <div class="text-xs text-[var(--bad)] font-bold">// INCORRECT (-5)</div>
         {:else}
           <div class="text-xs text-[var(--text-muted)]">// type answer and press enter</div>
         {/if}

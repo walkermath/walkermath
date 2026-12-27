@@ -118,7 +118,7 @@
     <p class="text-xs text-[var(--text-muted)]">{headerSubtitle}</p>
   </div>
 
-  <div class="p-6 border border-[var(--border-color)] bg-[var(--well)] rounded space-y-3">
+  <div class="p-6 border border-[var(--border-color)] bg-[var(--well)] rounded-sm space-y-3">
     <div class="text-3xl font-bold text-[var(--accent)]">{score}</div>
     <div class="text-xs text-[var(--text-muted)] space-y-1">
       {#each stats as statLine}
@@ -128,9 +128,9 @@
     </div>
   </div>
 
-  <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded space-y-3 text-xs text-left">
+  <div class="p-4 border border-[var(--border-color)] bg-[var(--well)] rounded-sm space-y-3 text-xs text-left">
     {#if errorMsg}
-      <div class="p-2 border border-[var(--bad)] bg-[var(--bad-bg)] text-[var(--bad)] rounded">[!] {errorMsg}</div>
+      <div class="p-2 border border-[var(--bad)] bg-[var(--bad-bg)] text-[var(--bad)] rounded-sm">[!] {errorMsg}</div>
     {/if}
     {#if signedOut}
       {#if lesson}
@@ -142,14 +142,14 @@
             href="/class"
             target="_blank"
             rel="noopener"
-            class="flex-1 text-center py-2 rounded border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors"
+            class="flex-1 text-center py-2 rounded-sm border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors"
           >
             [sign in to your class]
           </a>
           <button
             type="button"
             on:click={retrySignIn}
-            class="flex-1 py-2 rounded border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+            class="flex-1 py-2 rounded-sm border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
           >
             [i've signed in]
           </button>
@@ -168,14 +168,14 @@
     {:else if board?.posting && !board.fixed}
       <div class="text-[var(--text-muted)]">// your class posts to the public leaderboard. this is your leaderboard name, used for every game. it isn't your class alias.</div>
       <div class="flex items-center gap-2">
-        <div class="flex-1 px-3 py-1.5 rounded border-2 border-[var(--edge)] bg-[var(--tile)] text-[var(--accent)] text-sm font-bold tracking-wide">
+        <div class="flex-1 px-3 py-1.5 rounded-sm border-2 border-[var(--edge)] bg-[var(--tile)] text-[var(--accent)] text-sm font-bold tracking-wide">
           {board.name ?? '...'}
         </div>
         <button
           type="button"
           on:click={rerollBoardName}
           disabled={isSubmitting}
-          class="px-3 py-1.5 rounded border-2 border-[var(--edge)] bg-[var(--tile)] text-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+          class="px-3 py-1.5 rounded-sm border-2 border-[var(--edge)] bg-[var(--tile)] text-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
         >
           <span aria-hidden="true">&#127922;</span> reroll
         </button>
@@ -184,7 +184,7 @@
       <button
         on:click={() => saveScore()}
         disabled={isSubmitting || !board.name}
-        class="w-full py-3 rounded border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer text-xs disabled:opacity-50"
+        class="w-full py-3 rounded-sm border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer text-xs disabled:opacity-50"
       >
         {isSubmitting ? '[posting...]' : '[post score]'}
       </button>

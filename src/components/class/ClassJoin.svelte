@@ -145,9 +145,9 @@
   const pinPattern = `\\d{${PIN_LENGTH}}`;
 
   const field =
-    'w-full bg-[var(--bg-primary)] border border-[var(--border-color)] p-3 rounded font-mono text-lg tracking-wide focus:outline-none focus:border-[var(--accent)]';
+    'w-full bg-[var(--bg-primary)] border border-[var(--border-color)] p-3 rounded-sm font-mono text-lg tracking-wide focus:border-[var(--accent)]';
   const btnMain =
-    'w-full px-4 py-3 rounded border border-[var(--accent)] text-[var(--accent)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+    'w-full px-4 py-3 rounded-sm border border-[var(--accent)] text-[var(--accent)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 </script>
 
 <div class="space-y-6 font-mono max-w-md mx-auto">
@@ -160,7 +160,7 @@
     <p class="text-xs text-[var(--text-muted)]">loading...</p>
   {:else if student}
     {#if student.test}
-      <p class="p-3 rounded border-2 border-[var(--warn)] text-[var(--warn)] text-sm font-bold text-center">TEST CLASS</p>
+      <p class="p-3 rounded-sm border-2 border-[var(--warn)] text-[var(--warn)] text-sm font-bold text-center">TEST CLASS</p>
     {/if}
     <section class="p-6 border border-[var(--border-color)] bg-[var(--bg-surface)] rounded-md space-y-4">
       <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">// signed in</div>
@@ -216,7 +216,7 @@
       <section class="p-6 border border-[var(--border-color)] bg-[var(--bg-surface)] rounded-md space-y-3">
         <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">// {c.title}</div>
         {#each c.documents as d (d.id)}
-          <details class="rounded border border-[var(--line)]">
+          <details class="rounded-sm border border-[var(--line)]">
             <summary class="cursor-pointer p-2 font-bold text-sm">{d.title}</summary>
             <div class="slide-text p-3 pt-0 text-sm">{@html renderMarkdown(d.body)}</div>
           </details>
@@ -227,7 +227,7 @@
               <li>
                 <span class="font-bold">{ui + 1}. {u.title}</span>
                 {#each u.documents as d (d.id)}
-                  <details class="ml-4 mt-1 rounded border border-[var(--line)]">
+                  <details class="ml-4 mt-1 rounded-sm border border-[var(--line)]">
                     <summary class="cursor-pointer p-1.5">{d.title}</summary>
                     <div class="slide-text p-3 pt-0">{@html renderMarkdown(d.body)}</div>
                   </details>
@@ -262,7 +262,7 @@
     </form>
   {:else}
     {#if found?.test}
-      <p class="p-3 rounded border-2 border-[var(--warn)] text-[var(--warn)] text-sm font-bold text-center">TEST CLASS</p>
+      <p class="p-3 rounded-sm border-2 border-[var(--warn)] text-[var(--warn)] text-sm font-bold text-center">TEST CLASS</p>
     {/if}
     <form class="p-6 border border-[var(--border-color)] bg-[var(--bg-surface)] rounded-md space-y-4" onsubmit={signIn}>
       <div class="text-sm">
@@ -301,6 +301,6 @@
   {/if}
 
   {#if error}
-    <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)] text-sm">{error}</p>
+    <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)] text-sm">{error}</p>
   {/if}
 </div>

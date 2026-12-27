@@ -163,7 +163,7 @@
             <button
               type="button"
               on:click={() => (level = id)}
-              class="p-3 border rounded text-left cursor-pointer transition-colors {level === id
+              class="p-3 border rounded-sm text-left cursor-pointer transition-colors {level === id
                 ? 'border-[var(--accent)] text-[var(--accent)]'
                 : 'border-[var(--border-color)] hover:border-[var(--accent)]'}"
             >
@@ -177,7 +177,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button
           on:click={() => startGame('60s')}
-          class="p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+          class="p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
         >
           <div class="font-bold text-sm">[sprint]</div>
           <div class="text-xs text-[var(--text-muted)] mt-1">60 seconds. how much can you pull out?</div>
@@ -186,7 +186,7 @@
 
         <button
           on:click={() => startGame('streak')}
-          class="p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+          class="p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
         >
           <div class="font-bold text-sm">[streak]</div>
           <div class="text-xs text-[var(--text-muted)] mt-1">{STREAK_START}s each, then less. a miss costs {STREAK_WRONG_SEC}s.</div>
@@ -208,11 +208,11 @@
           <span>{timeLeft.toFixed(2)}s</span>
         </div>
         <div class="w-full h-4 border border-[var(--border-color)] bg-black/40 p-0.5 rounded-sm">
-          <div class="h-full bg-[var(--accent)] transition-all duration-75 rounded-2xs" style="width: {percentage}%"></div>
+          <div class="h-full bg-[var(--accent)] transition-all duration-75 rounded-sm" style="width: {percentage}%"></div>
         </div>
       </div>
 
-      <form on:submit={submit} class="p-6 sm:p-8 border border-[var(--border-color)] bg-black/20 rounded text-center space-y-5">
+      <form on:submit={submit} class="p-6 sm:p-8 border border-[var(--border-color)] bg-black/20 rounded-sm text-center space-y-5">
         <div class="text-xs text-[var(--text-muted)]">// factor out the GCF</div>
         <div class="text-2xl sm:text-3xl py-1">{@html tex(problem.latex)}</div>
 
@@ -227,11 +227,11 @@
             placeholder="3x(x+2)"
             aria-label="Your answer"
             maxlength="120"
-            class="w-full max-w-xs px-3 py-2 text-center text-lg rounded border border-[var(--border-color)] bg-black text-white focus:outline-none focus:border-[var(--accent)] font-bold"
+            class="w-full max-w-xs px-3 py-2 text-center text-lg rounded-sm border border-[var(--border-color)] bg-black text-white focus:border-[var(--accent)] font-bold"
           />
           <button
             type="submit"
-            class="px-4 py-2 rounded border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-black transition-colors cursor-pointer"
+            class="px-4 py-2 rounded-sm border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-black transition-colors cursor-pointer"
           >
             [submit]
           </button>
@@ -241,7 +241,7 @@
           {#each KEYS as [label, text, back]}
             <button
               type="button"
-              class="min-w-9 px-2 py-0.5 rounded border border-[var(--border-color)] text-sm hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+              class="min-w-9 px-2 py-0.5 rounded-sm border border-[var(--border-color)] text-sm hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
               on:pointerdown|preventDefault
               on:click={() => insert(text, back)}>{label}</button
             >
@@ -256,14 +256,14 @@
 
         <div class="min-h-10 text-xs font-bold space-y-1" aria-live="polite">
           {#if feedback?.kind === 'correct'}
-            <div class="text-emerald-400">// {feedback.message}</div>
+            <div class="text-[var(--ok)]">// {feedback.message}</div>
           {:else if feedback?.kind === 'wrong'}
-            <div class="text-red-400">// {feedback.message}</div>
+            <div class="text-[var(--bad)]">// {feedback.message}</div>
             {#if feedback.answerLatex}
               <div class="text-[var(--text-muted)] font-normal">it was: <span class="text-base text-white">{@html tex(feedback.answerLatex)}</span></div>
             {/if}
           {:else if feedback?.kind === 'unreadable'}
-            <div class="text-amber-400">// {feedback.message} (not counted, try again)</div>
+            <div class="text-[var(--warn)]">// {feedback.message} (not counted, try again)</div>
           {/if}
         </div>
       </form>

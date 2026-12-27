@@ -694,7 +694,7 @@
           <button class="btn" onclick={() => setN(n - 1)} disabled={n <= 1} aria-label="Smaller sample size">−</button>
           <input id="sd-n" type="number" min="1" max={maxN} value={n}
             onchange={(e) => setN(Number(e.currentTarget.value), e.currentTarget)}
-            class="w-14 text-center bg-transparent border-b border-[var(--line)] px-1 py-0.5 focus:outline-none focus:border-[var(--accent)]" />
+            class="w-14 text-center bg-transparent border-b border-[var(--line)] px-1 py-0.5 focus:border-[var(--accent)]" />
           <button class="btn" onclick={() => setN(n + 1)} disabled={n >= maxN} aria-label="Larger sample size">+</button>
         </div>
       {:else}

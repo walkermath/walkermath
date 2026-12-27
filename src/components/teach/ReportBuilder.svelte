@@ -200,7 +200,7 @@
   </section>
 
   {#if error}
-    <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)] text-xs">{error}</p>
+    <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)] text-xs">{error}</p>
   {/if}
 
   {#if loaded && !lessons.length}

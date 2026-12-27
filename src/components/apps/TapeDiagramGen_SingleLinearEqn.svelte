@@ -29,13 +29,13 @@
         type="text"
         bind:value={equationText}
         placeholder="e.g. 3x + 5 = 2x + 12"
-        class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] px-4 py-2.5 rounded font-mono text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+        class="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] px-4 py-2.5 rounded-sm font-mono text-sm text-[var(--text-primary)] focus:border-[var(--accent)] transition-colors"
       />
     </div>
     
     <!-- Error State Display -->
     {#if !equation.isValid && equation.error}
-      <p class="text-red-500 text-sm font-mono mt-2">Error: {equation.error}</p>
+      <p class="text-[var(--bad)] text-sm font-mono mt-2">Error: {equation.error}</p>
     {/if}
   </div>
 
@@ -43,7 +43,7 @@
     <!-- Top Strip (Left Side of Equation) -->
     <div class="space-y-1">
       <span class="text-xs text-[var(--text-muted)] font-mono">// Left Expression</span>
-      <div class="min-h-[52px] border border-[var(--border-color)] bg-[var(--bg-primary)] p-1.5 rounded flex -space-x-px w-full">
+      <div class="min-h-[52px] border border-[var(--border-color)] bg-[var(--bg-primary)] p-1.5 rounded-sm flex -space-x-px w-full">
         {#if layout.leftSide.length === 0}
           <span class="text-xs text-[var(--text-muted)] px-2 font-mono italic">[ empty expression ]</span>
         {:else}
@@ -56,7 +56,7 @@
 
     <!-- Bottom Strip (Right Side of Equation) -->
     <div class="space-y-1">
-      <div class="min-h-[52px] border border-[var(--border-color)] bg-[var(--bg-primary)] p-1.5 rounded flex -space-x-px w-full">
+      <div class="min-h-[52px] border border-[var(--border-color)] bg-[var(--bg-primary)] p-1.5 rounded-sm flex -space-x-px w-full">
         {#if layout.rightSide.length === 0}
           <span class="text-xs text-[var(--text-muted)] px-2 font-mono italic">[ awaiting '=' or term ]</span>
         {:else}
@@ -80,7 +80,7 @@
       aria-checked={isNegativeMode}
       aria-label="Shift negatives to opposite side"
       onclick={() => (isNegativeMode = !isNegativeMode)}
-      class={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${
+      class={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
         isNegativeMode ? 'bg-[var(--accent)]' : 'bg-[var(--border-color)]'
       }`}
     >

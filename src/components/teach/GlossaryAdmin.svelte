@@ -3,6 +3,7 @@
      changed term shows up for students within a few minutes; no deploy. Teachers add their own
      per-lesson terms from the lesson builder; those win over this list for that lesson. -->
 <script lang="ts">
+  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { siteGlossaryRev, useSiteGlossary } from '../../lib/glossaryStore.svelte.ts';
@@ -77,7 +78,7 @@
 
   const remove = (t: Row) =>
     run(async () => {
-      if (!confirm(`Delete "${t.term}"? It stops being underlined everywhere. Lessons with their own definition of it are not affected.`)) return;
+      if (!(await confirmDialog(`Delete "${t.term}"? It stops being underlined everywhere. Lessons with their own definition of it are not affected.`, { confirmLabel: 'Delete term', danger: true }))) return;
       await api(`/api/teach/admin/glossary?id=${encodeURIComponent(t.id)}`, { method: 'DELETE' });
       if (editId === t.id) clear();
       await load();
@@ -86,7 +87,7 @@
 
 <div class="space-y-6 text-xs">
   {#if error}
-    <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>
+    <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>
   {/if}
 
   <form

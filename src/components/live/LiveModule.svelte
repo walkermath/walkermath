@@ -128,7 +128,7 @@
   );
 
   const field =
-    'w-full p-2 rounded border border-[var(--line)] bg-[var(--bg)] text-sm focus:outline-none focus:border-[var(--accent)] disabled:opacity-80 disabled:cursor-not-allowed';
+    'w-full p-2 rounded-sm border border-[var(--line)] bg-[var(--bg)] text-sm focus:border-[var(--accent)] disabled:opacity-80 disabled:cursor-not-allowed';
 </script>
 
 {#snippet status()}
@@ -158,7 +158,7 @@
     <div class="flex flex-wrap items-center gap-3">
       <button
         type="button"
-        class="px-3 py-1.5 rounded border-2 text-sm font-bold cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 {mine.done === '1'
+        class="px-3 py-1.5 rounded-sm border-2 text-sm font-bold cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 {mine.done === '1'
           ? 'border-[var(--ok)] text-[var(--ok)]'
           : 'border-[var(--accent)] text-[var(--accent)]'}"
         disabled={!editable}
@@ -175,7 +175,7 @@
 
 {#snippet teacherFeedback(f: Feedback | undefined, current: string | undefined)}
   {#if f && (f.mark || f.message)}
-    <div class="p-2 rounded border-l-4 bg-[var(--well)] text-sm space-y-1" style="border-left-color: {f.mark ? MARK_COLOR[f.mark] : 'var(--accent)'}" aria-live="polite">
+    <div class="p-2 rounded-sm border-l-4 bg-[var(--well)] text-sm space-y-1" style="border-left-color: {f.mark ? MARK_COLOR[f.mark] : 'var(--accent)'}" aria-live="polite">
       <div class="text-xs {label}">
         // from your teacher{#if student && isRevised(f, current)} · you've changed your answer since{/if}
       </div>
@@ -189,7 +189,7 @@
   <!-- A prompt's questions, or an Active Feedback activity's (same form; feedback ones have no key). -->
   <ol class="space-y-3">
     {#each c.questions ?? [] as q, i (q.id)}
-      <li class="p-4 rounded border border-[var(--line)] bg-[var(--bg-surface)] space-y-2">
+      <li class="p-4 rounded-sm border border-[var(--line)] bg-[var(--bg-surface)] space-y-2">
         <div class="font-bold">
           Q{i + 1}
           {#if marks?.[q.id] === true}
@@ -211,7 +211,7 @@
           {/if}
         </div>
         {#if points?.questions[q.id]?.comment}
-          <p class="text-sm p-2 rounded border-l-4 border-[var(--accent)] bg-[var(--accent)]/5">
+          <p class="text-sm p-2 rounded-sm border-l-4 border-[var(--accent)] bg-[var(--accent)]/5">
             <span class="{label} text-xs">from your teacher:</span> {points.questions[q.id].comment}
           </p>
         {/if}
@@ -224,7 +224,7 @@
               <li>
                 {#if student}
                   <label
-                    class="flex gap-2 items-start p-2 rounded border {picked.includes(String(ci))
+                    class="flex gap-2 items-start p-2 rounded-sm border {picked.includes(String(ci))
                       ? 'border-[var(--accent)] bg-[var(--accent)]/10'
                       : 'border-[var(--line)]'} {editable ? 'cursor-pointer hover:border-[var(--accent)]' : 'cursor-default'}"
                   >
@@ -255,7 +255,7 @@
               <li>
                 {#if student}
                   <label
-                    class="flex gap-2 items-start p-2 rounded border {mine[q.id] === String(ci)
+                    class="flex gap-2 items-start p-2 rounded-sm border {mine[q.id] === String(ci)
                       ? 'border-[var(--accent)] bg-[var(--accent)]/10'
                       : 'border-[var(--line)]'} {editable ? 'cursor-pointer hover:border-[var(--accent)]' : 'cursor-default'}"
                   >
@@ -414,7 +414,7 @@
           type="button"
           role="tab"
           aria-selected={!board}
-          class="px-2 py-1 rounded border cursor-pointer {!board ? 'border-[var(--accent)] font-bold' : 'border-[var(--line)] hover:border-[var(--accent)]'}"
+          class="px-2 py-1 rounded-sm border cursor-pointer {!board ? 'border-[var(--accent)] font-bold' : 'border-[var(--line)] hover:border-[var(--accent)]'}"
           onclick={() => (browsing = null)}
         >{kindName}</button>
         {#each pages as p, k (p.id)}
@@ -422,7 +422,7 @@
             type="button"
             role="tab"
             aria-selected={board?.id === p.id}
-            class="px-2 py-1 rounded border cursor-pointer {board?.id === p.id ? 'border-[var(--accent)] font-bold' : 'border-[var(--line)] hover:border-[var(--accent)]'}"
+            class="px-2 py-1 rounded-sm border cursor-pointer {board?.id === p.id ? 'border-[var(--accent)] font-bold' : 'border-[var(--line)] hover:border-[var(--accent)]'}"
             onclick={() => (browsing = p.id)}
           >board {k + 1}{liveBoardId === p.id ? ' · live' : ''}</button>
         {/each}
@@ -438,13 +438,13 @@
     {@render questionList()}
   {:else}
     {#if c.instructions}
-      <div class="p-4 rounded border border-[var(--line)] bg-[var(--bg-surface)] slide-text">{@html renderMarkdown(c.instructions, { glossary: glossaryFor(lessonTerms()) })}</div>
+      <div class="p-4 rounded-sm border border-[var(--line)] bg-[var(--bg-surface)] slide-text">{@html renderMarkdown(c.instructions, { glossary: glossaryFor(lessonTerms()) })}</div>
     {/if}
     {#if module.type === 'activity' && c.category === 'coliseum' && c.coliseumId}
       <iframe
         title={module.title}
         src={coliseumSrc}
-        class="w-full h-[75vh] min-h-[32rem] rounded border border-[var(--line)] bg-[var(--bg-surface)]"
+        class="w-full h-[75vh] min-h-[32rem] rounded-sm border border-[var(--line)] bg-[var(--bg-surface)]"
       ></iframe>
     {/if}
     {#if (c.links ?? []).length}
@@ -464,7 +464,7 @@
             {#if p.status === 'unscored'}<span class={label}>unscored</span>{:else if p.status === 'pending'}<span class={label}>not scored yet · {p.of} point{p.of === 1 ? '' : 's'}</span>{:else}<span class="font-bold">{p.points} / {p.of} point{p.of === 1 ? '' : 's'}</span>{/if}
           </p>
           {#if p.comment}
-            <p class="text-sm p-2 rounded border-l-4 border-[var(--accent)] bg-[var(--accent)]/5">
+            <p class="text-sm p-2 rounded-sm border-l-4 border-[var(--accent)] bg-[var(--accent)]/5">
               <span class="{label} text-xs">from your teacher:</span> {p.comment}
             </p>
           {/if}
