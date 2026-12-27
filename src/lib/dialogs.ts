@@ -110,15 +110,15 @@ let notice: HTMLElement | null = null;
 let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** One shared message toast, bottom center: errors stay longer than successes. */
-export function notify(message: string, kind: 'ok' | 'bad' = 'ok') {
+export function notify(message: string, kind: 'ok' | 'bad' | 'info' = 'ok') {
   notice?.remove();
   clearTimeout(noticeTimer);
   const el = document.createElement('div');
   el.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
   el.className = `undo-toast fixed bottom-4 left-1/2 z-50 max-w-[92vw] -translate-x-1/2 rounded-md border bg-[var(--bg-surface)] px-4 py-2 text-sm ${
-    kind === 'bad' ? 'border-[var(--bad)] text-[var(--bad)]' : 'border-[var(--ok)] text-[var(--ok)]'
+    kind === 'bad' ? 'border-[var(--bad)] text-[var(--bad)]' : kind === 'info' ? 'border-[var(--line)] text-[var(--text-primary)]' : 'border-[var(--ok)] text-[var(--ok)]'
   }`;
-  el.textContent = (kind === 'bad' ? '✕ ' : '✓ ') + message; // a symbol as well as a color
+  el.textContent = (kind === 'bad' ? '✕ ' : kind === 'info' ? '• ' : '✓ ') + message; // a symbol as well as a color
   document.body.append(el);
   notice = el;
   noticeTimer = setTimeout(() => {
@@ -135,5 +135,5 @@ export function pulseActive() {
 
 /** A button that can't act yet explains itself only when pressed (never as standing text). */
 export function whyNot(reason: string) {
-  notify(reason, 'bad');
+  notify(reason, 'info');
 }

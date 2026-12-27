@@ -16,7 +16,7 @@
 </script>
 
 <script lang="ts">
-  import { confirmDialog } from '../../lib/dialogs.ts';
+  import { confirmDialog, notify, whyNot } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { clock12, clockMinutes, mmss } from '../../lib/lesson/time.ts';
@@ -93,8 +93,10 @@
           : await api<{ runs: Run[] }>(`/api/teach/lessons/${lessonId}/runs/${editing}`, { method: 'PATCH', body: draft });
       runs = res.runs;
       editing = null;
+      notify('Saved');
     } catch (e) {
       error = (e as Error).message;
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -108,6 +110,7 @@
       runs = (await api<{ runs: Run[] }>(`/api/teach/lessons/${lessonId}/runs/${r.id}`, { method: 'DELETE' })).runs;
     } catch (e) {
       error = (e as Error).message;
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -121,7 +124,7 @@
       <div class="{label} mt-1 help-text">each class period that gets this lesson. picking a class fills in its bell times.</div>
     </div>
     {#if !archived && editing === null}
-      <button type="button" class={btnMain} onclick={startNew} disabled={busy || openClasses.length === 0}>[+ add a class]</button>
+      <button type="button" class={btnMain} onclick={() => (openClasses.length ? startNew() : whyNot('Make a class first.'))} disabled={busy} class:opacity-50={openClasses.length === 0}>[+ add a class]</button>
     {/if}
   </div>
 

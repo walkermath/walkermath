@@ -124,7 +124,7 @@
     <div class="flex flex-wrap items-center gap-3">
       <button type="submit" class={btnMain} disabled={busy}>[{editId ? 'save' : 'add'}]</button>
       {#if editId}<button type="button" class={btn} onclick={clear} disabled={busy}>[cancel]</button>{/if}
-      <span class={label}>// the term's id comes from its words and can't change, so lessons keep working.</span>
+      <span class="help-text {label}">// the term's id comes from its words and can't change, so lessons keep working.</span>
     </div>
   </form>
 

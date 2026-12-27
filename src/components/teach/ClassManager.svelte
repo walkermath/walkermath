@@ -356,7 +356,7 @@
   <!-- open class -->
   <section class="space-y-6 min-w-0">
     {#if !current}
-      <p class="text-xs text-[var(--text-muted)] pt-8">pick a class, or make one with [+ new].</p>
+      <p class="help-text text-xs text-[var(--text-muted)] pt-8">pick a class, or make one with [+ new].</p>
     {:else}
       {#if current.archived}
         <p class="p-3 rounded-sm border border-[var(--warn)] text-[var(--warn)] text-xs">
@@ -409,7 +409,7 @@
               </li>
             {/if}
           {/each}
-          {#if !ds.live && !ds.next && !ds.last}<li class="text-[var(--text-muted)]">// nothing scheduled. use [+] on the Calendar page.</li>{/if}
+          {#if !ds.live && !ds.next && !ds.last}<li class="text-[var(--text-muted)]">// nothing scheduled.<span class="help-text"> use [+] on the Calendar page.</span></li>{/if}
         </ul>
       </div>
 
