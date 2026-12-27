@@ -16,7 +16,7 @@ import remarkMath from 'remark-math';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
-import { GLOSSARY, SITE_MATCHER, buildMatcher, mergeGlossaries, rehypeGlossary, type GlossaryEntry, type Matcher } from '../glossary.ts';
+import { buildMatcher, getSiteGlossary, getSiteMatcher, mergeGlossaries, rehypeGlossary, siteGlossaryVersion, type GlossaryEntry, type Matcher } from '../glossary.ts';
 
 /* Allow class="" on every allowed tag (the notes' diagrams are Tailwind classes), and nothing else
    beyond the default safe set. Tag-specific className rules are dropped so '*' decides. */
@@ -69,7 +69,8 @@ const build = (matcher: Matcher | null) => {
   return p.use(rehypeStringify);
 };
 const processor = build(null);
-const siteProcessor = build(SITE_MATCHER);
+let siteProcessor = build(getSiteMatcher());
+let seenSiteVersion = siteGlossaryVersion();
 /** Processors for a layered dictionary (a lesson's own terms over the site's), by the layer's content. */
 const layered = new Map<string, ReturnType<typeof build>>();
 
@@ -80,7 +81,7 @@ function processorFor(glossary: boolean | GlossaryEntry[] | undefined): { key: s
   let p = layered.get(key);
   if (!p) {
     if (layered.size > 20) layered.clear();
-    p = build(buildMatcher(mergeGlossaries(GLOSSARY, glossary)));
+    p = build(buildMatcher(mergeGlossaries(getSiteGlossary(), glossary)));
     layered.set(key, p);
   }
   return { key, p };
@@ -95,6 +96,13 @@ const cache = new Map<string, string>();
  * choices, card sort cards and grid cells, where a tap must select, not open a definition.
  */
 export function renderMarkdown(md: string, opts: { glossary?: boolean | GlossaryEntry[] } = {}): string {
+  // The site glossary was replaced (it loads after the page does): rebuild what depended on it.
+  if (seenSiteVersion !== siteGlossaryVersion()) {
+    seenSiteVersion = siteGlossaryVersion();
+    siteProcessor = build(getSiteMatcher());
+    layered.clear();
+    cache.clear();
+  }
   const { key: which, p } = processorFor(opts.glossary);
   const key = which + '|' + md;
   const hit = cache.get(key);

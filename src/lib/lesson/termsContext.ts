@@ -6,6 +6,7 @@
 
 import { getContext, setContext } from 'svelte';
 import type { GlossaryEntry } from '../glossary.ts';
+import { loadSiteGlossary, siteGlossaryRev } from '../glossaryStore.svelte.ts';
 
 const KEY = Symbol('lesson-terms');
 type Getter = () => GlossaryEntry[] | undefined;
@@ -21,5 +22,17 @@ export function useTerms(): () => GlossaryEntry[] {
   return () => get?.() ?? [];
 }
 
-/** What renderMarkdown wants for `glossary`: the lesson's terms over the site's, or just the site's. */
-export const glossaryFor = (terms: GlossaryEntry[]): true | GlossaryEntry[] => (terms.length ? terms : true);
+/**
+ * What renderMarkdown wants for `glossary`: the lesson's terms over the site's, or just the site's.
+ * Reading the site glossary's revision here makes a $derived that calls this re-run when the site
+ * glossary finishes loading.
+ */
+export const glossaryFor = (terms: GlossaryEntry[]): true | GlossaryEntry[] => {
+  siteGlossaryRev();
+  return terms.length ? terms : true;
+};
+
+/** Call once while a screen that renders lesson text is set up: fetches the site glossary if needed. */
+export const useSiteGlossaryLoad = (): void => {
+  void loadSiteGlossary();
+};

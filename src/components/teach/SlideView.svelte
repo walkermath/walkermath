@@ -18,7 +18,7 @@
   import 'katex/dist/katex.min.css';
   import type { Snippet } from 'svelte';
   import { renderMarkdown } from '../../lib/lesson/markdown.ts';
-  import { glossaryFor, useTerms } from '../../lib/lesson/termsContext.ts';
+  import { glossaryFor, useSiteGlossaryLoad, useTerms } from '../../lib/lesson/termsContext.ts';
 
   let {
     markdown,
@@ -42,6 +42,7 @@
   let content = $state<HTMLDivElement | null>(null);
   // Vocabulary is marked; it's underlined only where the site's help script runs (not the projector).
   const lessonTerms = useTerms();
+  useSiteGlossaryLoad();
   const html = $derived(renderMarkdown(markdown, { glossary: glossaryFor(lessonTerms()) }));
   const scale = $derived(width > 0 ? width / SLIDE_W : 0);
 

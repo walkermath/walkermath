@@ -4,7 +4,12 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GLOSSARY, buildMatcher, glossaryEntry, markGlossary, mergeGlossaries, splitText } from '../src/lib/glossary.ts';
+import { buildMatcher, getSiteGlossary, glossaryEntry, markGlossary, mergeGlossaries, setSiteGlossary, splitText } from '../src/lib/glossary.ts';
+import { GLOSSARY_SEED } from '../src/lib/glossarySeed.ts';
+
+// The site glossary now comes from the database; the tests use the starting list.
+setSiteGlossary(GLOSSARY_SEED);
+const GLOSSARY = getSiteGlossary();
 
 const text = (value) => ({ type: 'text', value });
 const el = (tagName, children, properties = {}) => ({ type: 'element', tagName, properties, children });
