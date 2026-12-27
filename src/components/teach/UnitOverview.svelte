@@ -6,6 +6,7 @@
        - Each lesson shows which classes following the course have had it, or have it scheduled.
        - [+ lesson] adds one from the library (or a new one); unit documents; prev/next unit. -->
 <script lang="ts">
+  import { confirmDialog, notify, pulseActive } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import DocumentsPanel from './DocumentsPanel.svelte';
@@ -54,8 +55,10 @@
     error = '';
     try {
       await task();
+      pulseActive();
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not save that.';
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -135,7 +138,7 @@
 
   const remove = () =>
     act(async () => {
-      if (!view || !confirm(`Delete the unit "${view.unit.title}" and its documents?\n\nIts lessons stay in your library.`)) return;
+      if (!view || !(await confirmDialog(`Delete the unit "${view.unit.title}" and its documents?\n\nIts lessons stay in your library.`, { confirmLabel: 'Delete unit', danger: true }))) return;
       await api(`/api/teach/units/${unitId}`, { method: 'DELETE' });
       location.href = `/teach/courses?course=${view.course.id}`;
     });
@@ -207,7 +210,7 @@
       <ul class="space-y-1">
         {#each candidates as l (l.id)}
           <li>
-            <button type="button" class="w-full text-left p-1.5 rounded border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer" onclick={() => add(l)}>
+            <button type="button" class="w-full text-left p-1.5 rounded-sm border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer" onclick={() => add(l)}>
               <span class="font-bold">{l.title}</span>{#if l.topic}<span class={label}> · {l.topic}</span>{/if}
             </button>
           </li>
@@ -229,7 +232,7 @@
   <span class="text-[var(--text-primary)] font-bold">{view?.unit.title ?? '…'}</span>
 </nav>
 
-{#if error}<p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>{/if}
+{#if error}<p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>{/if}
 
 {#if view}
   <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] items-start">
@@ -290,7 +293,7 @@
       </section>
 
       <div class="pt-2">
-        <button type="button" class={btnDanger} disabled={busy} onclick={remove}>[delete unit]</button>
+        <button type="button" class="{btnDanger} ml-auto" disabled={busy} onclick={remove}>[delete unit]</button>
       </div>
     </div>
 

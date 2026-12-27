@@ -3,6 +3,7 @@
 <!-- the open tile's settings, a timeline against the planned duration, and a utility zone on the right -->
 <!-- (collapsed by default) holding the "what if a module runs long" preview. -->
 <script lang="ts">
+  import { confirmDialog, notify, pulseOk, showUndo, whyNot } from '../../lib/dialogs.ts';
   import { provideTerms } from '../../lib/lesson/termsContext.ts';
   import { onMount, tick } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
@@ -59,6 +60,8 @@
   let loadError = $state('');
   let error = $state('');
   let saving = $state(false);
+  let saveBtn = $state<HTMLButtonElement | null>(null);
+  let justSaved = $state(false);
   let savedAt = $state<number | null>(null);
 
   /** 'lesson' (the main tile) or a module id. */
@@ -156,8 +159,12 @@
       });
       loaded(fresh);
       savedAt = Date.now();
+      pulseOk(saveBtn);
+      justSaved = true;
+      setTimeout(() => (justSaved = false), 2000);
     } catch (e) {
       error = (e as Error).message;
+      notify(error, 'bad');
     } finally {
       saving = false;
     }
@@ -186,7 +193,6 @@
   function removeModule(i: number) {
     if (!lesson) return;
     const m = lesson.modules[i];
-    if (!confirm(`Remove "${m.title}"? (Nothing is lost until you save.)`)) return;
     lesson.modules.splice(i, 1);
     if (selected === m.id) selected = lesson.modules[Math.min(i, lesson.modules.length - 1)]?.id ?? 'lesson';
   }
@@ -213,7 +219,6 @@
 
   async function duplicate() {
     if (!lesson) return;
-    if (dirty && !confirm('Duplicate the last saved version? Your unsaved changes stay here.')) return;
     try {
       const { lesson: copy } = await api<{ lesson: Lesson }>('/api/teach/lessons', { body: { copyFrom: lesson.id } });
       window.open(`/teach/lesson?id=${copy.id}`, '_blank');
@@ -242,8 +247,8 @@
   }
   async function share() {
     if (!lesson) return;
-    if (dirty && !confirm('Share the last saved version? Save first if you want your latest changes in it.')) return;
-    if (!shared && !confirm('Share this lesson with the other teachers on walkerMath? They can copy it, answer keys and your teacher notes included. Students never see the library.')) return;
+    if (dirty && !(await confirmDialog('Share the last saved version? Save first if you want your latest changes in it.', { confirmLabel: 'Share saved version', cancelLabel: 'Go back' }))) return;
+    if (!shared && !(await confirmDialog('Share this lesson with the other teachers on walkerMath? They can copy it, answer keys and your teacher notes included. Students never see the library.', { confirmLabel: 'Share lesson' }))) return;
     sharing = true;
     try {
       shared = (await api<{ entry: Shared }>('/api/teach/library', { body: { lessonId: lesson.id } })).entry;
@@ -254,10 +259,19 @@
     }
   }
   async function unshare() {
-    if (!shared || !confirm('Take this lesson out of the library? Copies teachers already made stay theirs.')) return;
+    if (!shared) return;
+    const lessonId = lesson?.id;
     try {
       await api(`/api/teach/library/${shared.id}`, { method: 'DELETE' });
       shared = null;
+      // Reversible, so no confirm: the toast shares it again.
+      if (lessonId) showUndo('Taken out of the library. Copies teachers already made stay theirs.', async () => {
+        try {
+          shared = (await api<{ entry: Shared }>('/api/teach/library', { body: { lessonId } })).entry;
+        } catch (e) {
+          error = (e as Error).message;
+        }
+      });
     } catch (e) {
       error = (e as Error).message;
     }
@@ -276,7 +290,7 @@
 
   async function remove() {
     if (!lesson) return;
-    if (!confirm(`Delete "${lesson.title}" and its schedule? This can't be undone.`)) return;
+    if (!(await confirmDialog(`Delete "${lesson.title}" and its schedule? This can't be undone.`, { confirmLabel: 'Delete lesson', danger: true }))) return;
     try {
       await api(`/api/teach/lessons/${lesson.id}`, { method: 'DELETE' });
       savedJson = editable(lesson); // don't warn on the way out
@@ -313,7 +327,7 @@
 </script>
 
 {#if loadError}
-  <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)] text-xs">
+  <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)] text-xs">
     {loadError} <a class="underline" href="/teach/lessons">back to the library</a>
   </p>
 {:else if !lesson}
@@ -329,7 +343,7 @@
       {:else if savedAt}
         <span class={label}>saved</span>
       {/if}
-      <button type="button" class={btnMain} onclick={save} disabled={saving || !dirty} title="Ctrl+S">{saving ? '[saving...]' : '[save]'}</button>
+      <button type="button" bind:this={saveBtn} class={btnMain} onclick={() => (dirty ? save() : whyNot('Nothing to save: no changes since the last save.'))} disabled={saving} class:opacity-50={!dirty} title="Ctrl+S">{saving ? '[saving...]' : justSaved ? '[saved ✓]' : '[save]'}</button>
       <button type="button" class={btn} onclick={duplicate}>[duplicate]</button>
       <button type="button" class={btn} onclick={exportMd} title="A Markdown file you can read anywhere and import back">[export .md]</button>
       {#if shared}
@@ -343,14 +357,14 @@
       {:else}
         <button type="button" class={btn} onclick={() => setArchived(true)}>[archive]</button>
       {/if}
-      <button type="button" class={btnDanger} onclick={remove}>[delete]</button>
+      <button type="button" class="{btnDanger} ml-auto" onclick={remove}>[delete]</button>
     </div>
 
     {#if error}
-      <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>
+      <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>
     {/if}
     {#if lesson.archived}
-      <p class="p-3 rounded border border-[var(--warn)] text-[var(--warn)]">archived: you can still edit it, but it can't be scheduled until you restore it.</p>
+      <p class="p-3 rounded-sm border border-[var(--warn)] text-[var(--warn)]">archived: you can still edit it, but it can't be scheduled until you restore it.</p>
     {/if}
 
     <!-- lesson fields (top of the sketch) -->
@@ -532,16 +546,16 @@
                   <div class="mt-2 flex items-center gap-2">
                     <span class="text-sm">{mmss(m.plannedSec)}</span>
                     {#if m.pacing === 'locked'}
-                      <span class="px-1 rounded border border-[var(--line)]" title="Locked: always gets its planned time">locked</span>
+                      <span class="px-1 rounded-sm border border-[var(--line)]" title="Locked: always gets its planned time">locked</span>
                     {/if}
                     {#if m.onTimeUp === 'hold'}
-                      <span class="px-1 rounded border border-[var(--line)]" title="Holds when time runs out">hold</span>
+                      <span class="px-1 rounded-sm border border-[var(--line)]" title="Holds when time runs out">hold</span>
                     {/if}
                   </div>
                 </button>
                 <button
                   type="button"
-                  class="absolute top-1 right-1 w-6 h-6 rounded hover:text-[var(--bad)] cursor-pointer {label}"
+                  class="absolute top-1 right-1 w-6 h-6 rounded-sm hover:text-[var(--bad)] cursor-pointer {label}"
                   onclick={() => removeModule(i)}
                   aria-label="Remove {m.title}">x</button
                 >
@@ -573,7 +587,7 @@
                 {#each MENU_TYPES as t}
                   <button
                     type="button"
-                    class="flex justify-between w-full text-left px-2 py-1 rounded hover:bg-[var(--well-strong)] cursor-pointer"
+                    class="flex justify-between w-full text-left px-2 py-1 rounded-sm hover:bg-[var(--well-strong)] cursor-pointer"
                     onclick={() => (t === 'activity' ? (adding = 'activity') : addModule(t))}
                   >
                     <span><span class="font-mono {label} mr-1">{TYPE_MARK[t]}</span>{MODULE_TYPES[t].label}</span>
@@ -588,7 +602,7 @@
                 {#each ACTIVITY_MENU as c}
                   <button
                     type="button"
-                    class="block w-full text-left px-2 py-1 rounded hover:bg-[var(--well-strong)] cursor-pointer"
+                    class="block w-full text-left px-2 py-1 rounded-sm hover:bg-[var(--well-strong)] cursor-pointer"
                     onclick={() => (c.id === 'questions' ? addModule('prompt', 'check-in') : addModule('activity', c.id as ActivityCategory))}
                     >{c.label}</button
                   >
@@ -614,7 +628,7 @@
 
         <!-- timeline against the duration -->
         <div class="space-y-1">
-          <div class="flex h-5 w-full rounded overflow-hidden border border-[var(--line)] bg-[var(--well)]">
+          <div class="flex h-5 w-full rounded-sm overflow-hidden border border-[var(--line)] bg-[var(--well)]">
             {#each lesson.modules as m (m.id)}
               <button
                 type="button"

@@ -2,6 +2,7 @@
 <!-- Freshly made alias + PIN pairs: printable cut-out cards and a CSV for the teacher's own log.
      This is the only time PINs are visible; the server keeps only a keyed hash. -->
 <script lang="ts">
+  import { confirmDialog } from '../../lib/dialogs.ts';
   type Card = { alias: string; pin: string };
   let {
     className,
@@ -25,8 +26,8 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  function close() {
-    if (confirm("Close the cards? The PINs won't be shown again (you can still give one student a new PIN later).")) onclose();
+  async function close() {
+    if (await confirmDialog("Close the cards? The PINs won't be shown again (you can still give one student a new PIN later).", { confirmLabel: 'Close cards', cancelLabel: 'Keep open', danger: true })) onclose();
   }
 </script>
 
@@ -36,15 +37,15 @@
       <div class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
         // {cards.length} new {cards.length === 1 ? 'card' : 'cards'} · {period} {className}
       </div>
-      <p class="text-xs text-[var(--text-muted)] max-w-prose">
-        print or save these now: PINs are shown only this once. the CSV has a blank "student" column to fill in and keep
-        in your protected sheet. hand cards out on paper or send each one through Canvas Inbox.
+      <p class="text-xs text-[var(--text-muted)] max-w-prose">print or save these now: PINs are shown only this once.</p>
+      <p class="help-text text-xs text-[var(--text-muted)] max-w-prose">
+        the CSV has a blank "student" column to fill in and keep in your protected sheet. hand cards out on paper or send each one through Canvas Inbox.
       </p>
     </div>
     <div class="flex flex-wrap gap-2 text-xs">
-      <button type="button" onclick={() => window.print()} class="px-3 py-1.5 rounded border border-[var(--accent)] text-[var(--accent)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer">[print cards]</button>
-      <button type="button" onclick={downloadCsv} class="px-3 py-1.5 rounded border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">[download CSV]</button>
-      <button type="button" onclick={close} class="px-3 py-1.5 rounded border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">[done]</button>
+      <button type="button" onclick={() => window.print()} class="px-3 py-1.5 rounded-sm border border-[var(--accent)] text-[var(--accent)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors cursor-pointer">[print cards]</button>
+      <button type="button" onclick={downloadCsv} class="px-3 py-1.5 rounded-sm border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">[download CSV]</button>
+      <button type="button" onclick={close} class="px-3 py-1.5 rounded-sm border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer">[done]</button>
     </div>
   </div>
 

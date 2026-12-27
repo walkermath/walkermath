@@ -77,7 +77,7 @@
 <div class="space-y-4 text-xs">
   <section class="{panel} space-y-2">
     <div class={heading}>// lesson library</div>
-    <p class={label}>
+    <p class="help-text {label}">
       lessons teachers on walkerMath have shared. copy one to make it yours: it lands in your lessons with its questions, answer keys and
       teacher notes, ready to change and schedule. to share one of yours, open it and use [share to library].
     </p>
@@ -85,7 +85,7 @@
   </section>
 
   {#if error}
-    <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>
+    <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>
   {/if}
 
   {#if !loaded}

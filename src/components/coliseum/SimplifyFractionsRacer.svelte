@@ -161,7 +161,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button 
           on:click={() => startGame('60s')}
-          class="p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+          class="p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
         >
           <div class="font-bold text-sm">[sprint]</div>
           <div class="text-xs text-[var(--text-muted)] mt-1">60 seconds on the clock.</div>
@@ -170,7 +170,7 @@
 
         <button 
           on:click={() => startGame('streak')}
-          class="p-4 border border-[var(--border-color)] rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
+          class="p-4 border border-[var(--border-color)] rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-left cursor-pointer"
         >
           <div class="font-bold text-sm">[streak]</div>
           <div class="text-xs text-[var(--text-muted)] mt-1">slow and steady loses this race.</div>
@@ -194,13 +194,13 @@
         </div>
         <div class="w-full h-4 border border-[var(--border-color)] bg-black/40 p-0.5 rounded-sm">
           <div 
-            class="h-full bg-[var(--accent)] transition-all duration-75 rounded-2xs"
+            class="h-full bg-[var(--accent)] transition-all duration-75 rounded-sm"
             style="width: {percentage}%"
           ></div>
         </div>
       </div>
 
-      <form on:submit={handleAnswerSubmit} class="p-8 border border-[var(--border-color)] bg-black/20 rounded text-center space-y-6">
+      <form on:submit={handleAnswerSubmit} class="p-8 border border-[var(--border-color)] bg-black/20 rounded-sm text-center space-y-6">
         
         <div class="flex items-center justify-center gap-6 py-2">
           <div class="inline-flex flex-col items-center justify-center text-3xl font-bold">
@@ -218,7 +218,7 @@
               bind:value={userNum} 
               required
               placeholder="n"
-              class="w-20 px-2 py-1 text-center text-xl rounded border border-[var(--border-color)] bg-black text-white focus:outline-none focus:border-[var(--accent)] font-bold"
+              class="w-20 px-2 py-1 text-center text-xl rounded-sm border border-[var(--border-color)] bg-black text-white focus:border-[var(--accent)] font-bold"
             />
             <div class="w-20 h-0.5 bg-[var(--border-color)]"></div>
             <input 
@@ -226,22 +226,22 @@
               bind:value={userDen} 
               required
               placeholder="d"
-              class="w-20 px-2 py-1 text-center text-xl rounded border border-[var(--border-color)] bg-black text-white focus:outline-none focus:border-[var(--accent)] font-bold"
+              class="w-20 px-2 py-1 text-center text-xl rounded-sm border border-[var(--border-color)] bg-black text-white focus:border-[var(--accent)] font-bold"
             />
           </div>
 
           <button 
             type="submit"
-            class="px-5 py-4 rounded border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-black transition-colors cursor-pointer text-sm"
+            class="px-5 py-4 rounded-sm border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold hover:bg-[var(--accent)] hover:text-black transition-colors cursor-pointer text-sm"
           >
             [enter]
           </button>
         </div>
 
         {#if feedback === 'correct'}
-          <div class="text-xs text-emerald-400 font-bold">// CORRECT (+4)</div>
+          <div class="text-xs text-[var(--ok)] font-bold">// CORRECT (+4)</div>
         {:else if feedback === 'wrong'}
-          <div class="text-xs text-red-400 font-bold">// INCORRECT (-5)</div>
+          <div class="text-xs text-[var(--bad)] font-bold">// INCORRECT (-5)</div>
         {:else}
           <div class="text-xs text-[var(--text-muted)]">// reduce fully, tab between numerator and denominator</div>
         {/if}

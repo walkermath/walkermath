@@ -42,7 +42,7 @@
     <!-- Inputs and Corresponding Visualizations -->
     <div class="space-y-8">
       {#each equationInputs as eq, i}
-        <div class="space-y-4 bg-[var(--bg-primary)] p-4 border border-[var(--border-color)] rounded">
+        <div class="space-y-4 bg-[var(--bg-primary)] p-4 border border-[var(--border-color)] rounded-sm">
           
           <!-- Input Row -->
           <div class="flex items-center gap-3">
@@ -51,12 +51,12 @@
               type="text"
               bind:value={equationInputs[i]}
               placeholder="e.g. 2x + 3y = 12"
-              class="flex-1 bg-transparent border-b border-[var(--border-color)] px-2 py-1 font-mono text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+              class="flex-1 bg-transparent border-b border-[var(--border-color)] px-2 py-1 font-mono text-sm text-[var(--text-primary)] focus:border-[var(--accent)] transition-colors"
             />
             <button 
               onclick={() => removeEquation(i)}
               disabled={equationInputs.length <= 2}
-              class="text-xs text-red-500/70 font-mono text-[var(--accent)] hover:text-red-500 disabled:opacity-20 font-bold px-2 text-xl hover:underline"
+              class="text-xs text-[var(--bad)] font-mono disabled:opacity-20 font-bold px-2 text-xl hover:underline"
               aria-label="Remove equation"
             >
               [- remove]

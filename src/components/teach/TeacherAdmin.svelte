@@ -1,6 +1,7 @@
 <!-- src/components/teach/TeacherAdmin.svelte -->
 <!-- /teach/teachers (admin only): who may sign in as a teacher. Changes apply on the next request. -->
 <script lang="ts">
+  import { confirmDialog, notify, pulseActive } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { btnDanger, btnMain, field, heading, label, panel } from './ui.ts';
@@ -33,8 +34,10 @@
     busy = true;
     try {
       await task();
+      pulseActive();
     } catch (e) {
       error = (e as Error).message;
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -68,7 +71,7 @@
 
   const remove = (t: Account) =>
     run(async () => {
-      if (!confirm(`Remove ${t.email}? They're signed out at once and their classes close to students. Their classes and lessons are kept: adding the email back restores them.`)) return;
+      if (!(await confirmDialog(`Remove ${t.email}? They're signed out at once and their classes close to students. Their classes and lessons are kept: adding the email back restores them.`, { confirmLabel: 'Remove teacher', danger: true }))) return;
       await api(`/api/teach/admin/teachers?email=${encodeURIComponent(t.email)}`, { method: 'DELETE' });
       await load();
     });
@@ -78,7 +81,7 @@
 
 <div class="space-y-6 text-xs">
   {#if error}
-    <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>
+    <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>
   {/if}
 
   <form
@@ -173,7 +176,7 @@
                 <td class="py-2 pr-3 whitespace-nowrap">{when(t.lastLoginAt)}</td>
                 <td class="py-2 text-right">
                   {#if !t.isAdmin}
-                    <button type="button" class={btnDanger} onclick={() => remove(t)} disabled={busy}>[remove]</button>
+                    <button type="button" class="{btnDanger} ml-auto" onclick={() => remove(t)} disabled={busy}>[remove]</button>
                   {/if}
                 </td>
               </tr>

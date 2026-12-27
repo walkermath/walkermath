@@ -6,6 +6,7 @@
        /teach/lesson?id=ID          a lesson (the lesson builder)
      A breadcrumb shows where you are. -->
 <script lang="ts">
+  import { notify, pulseActive } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import CourseOverview from './CourseOverview.svelte';
@@ -69,8 +70,10 @@
     error = '';
     try {
       await task();
+      pulseActive();
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not save that.';
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -100,9 +103,9 @@
     <UnitOverview {unitId} />
   {:else}
     <nav class={label} aria-label="Breadcrumb"><span class="text-[var(--text-primary)] font-bold">Courses</span></nav>
-    {#if error}<p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>{/if}
+    {#if error}<p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>{/if}
     {#if needsMigration}
-      <p class="p-3 rounded border border-[var(--warn)] text-[var(--warn)]">// courses need migration 0018 (see docs/lessons-setup.md).</p>
+      <p class="p-3 rounded-sm border border-[var(--warn)] text-[var(--warn)]">// courses need migration 0018 (see docs/lessons-setup.md).</p>
     {/if}
 
     <div class="flex flex-wrap items-center gap-2">

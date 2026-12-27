@@ -283,7 +283,7 @@
     fbStatus = '// every answer has feedback.';
   }
   const waitingCount = $derived(shown?.feedback && shown.questions ? people.reduce((n, p) => n + shown!.questions!.filter((q) => needsFeedback(p.aliasId, q.id)).length, 0) : 0);
-  const fbBtn = 'px-2 py-1 rounded border-2 font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  const fbBtn = 'px-2 py-1 rounded-sm border-2 font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 </script>
 
 {#if collect.length}
@@ -295,7 +295,7 @@
     <div class="flex flex-wrap items-center gap-2 pt-1">
       <label class="flex items-center gap-2">
         <span class={label}>show</span>
-        <select class="bg-[var(--bg)] border border-[var(--line)] rounded px-1 py-0.5" bind:value={picked}>
+        <select class="bg-[var(--bg)] border border-[var(--line)] rounded-sm px-1 py-0.5" bind:value={picked}>
           <option value="live">{rs ? 'the live module' : 'Active Feedback'}</option>
           {#each collect as m (m.id)}
             <option value={m.id}>{m.title}</option>
@@ -355,7 +355,7 @@
                   <td class="py-1 pr-3 max-w-[14rem]">
                     <button
                       type="button"
-                      class="w-full text-left px-1 rounded border cursor-pointer hover:border-[var(--accent)] {on ? 'border-[var(--accent)] bg-[var(--accent)]/10' : 'border-transparent'}"
+                      class="w-full text-left px-1 rounded-sm border cursor-pointer hover:border-[var(--accent)] {on ? 'border-[var(--accent)] bg-[var(--accent)]/10' : 'border-transparent'}"
                       style={f?.mark ? `color: ${MARK_COLOR[f.mark]}` : ''}
                       title={`${p.alias}, Q${qi + 1}: ${v || 'no answer yet'}${f?.message ? `\nyour message: ${f.message}` : ''}`}
                       aria-label="Feedback for {p.alias}, question {qi + 1}"
@@ -387,13 +387,13 @@
         {@const v = q ? shownAnswer(q, raw) : ''}
         {@const f = fbOf(c.aliasId, c.qid)}
         {#if q}
-          <section class="mt-2 p-3 rounded border-2 border-[var(--accent)] space-y-2" aria-label="Feedback">
+          <section class="mt-2 p-3 rounded-sm border-2 border-[var(--accent)] space-y-2" aria-label="Feedback">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <div class={heading}>// feedback · {who?.alias ?? 'student'} · Q{qi + 1}</div>
               <button type="button" class="hover:text-[var(--accent)] cursor-pointer {label}" onclick={() => (cell = null)}>[close]</button>
             </div>
             <p class="{label} line-clamp-2" title={q.text}>{q.text}</p>
-            <div class="p-2 rounded bg-[var(--well)] whitespace-pre-wrap break-words text-sm">{v || '(no answer yet)'}</div>
+            <div class="p-2 rounded-sm bg-[var(--well)] whitespace-pre-wrap break-words text-sm">{v || '(no answer yet)'}</div>
             {#if f && isRevised(f, raw)}
               <p class="text-[var(--accent)]">↻ changed since you marked it. it was: <span class="whitespace-pre-wrap">{shownAnswer(q, f.answer) || '(blank)'}</span></p>
             {/if}
@@ -413,7 +413,7 @@
             </div>
             <textarea
               bind:this={draftBox}
-              class="w-full p-2 rounded border border-[var(--line)] bg-[var(--bg)] text-sm focus:outline-none focus:border-[var(--accent)]"
+              class="w-full p-2 rounded-sm border border-[var(--line)] bg-[var(--bg)] text-sm focus:border-[var(--accent)]"
               rows="2"
               maxlength={FEEDBACK_MESSAGE_MAX}
               placeholder="A message just for this student (Enter sends, Shift+Enter for a new line)"
@@ -428,7 +428,7 @@
             {#if recentMessages.length}
               <div class="flex flex-wrap gap-1">
                 {#each recentMessages as msg (msg)}
-                  <span class="inline-flex max-w-[16rem] items-center rounded border border-[var(--line)] hover:border-[var(--accent)] {label}">
+                  <span class="inline-flex max-w-[16rem] items-center rounded-sm border border-[var(--line)] hover:border-[var(--accent)] {label}">
                     <button
                       type="button"
                       class="truncate px-1.5 py-0.5 cursor-pointer"
@@ -529,7 +529,7 @@
       <ul class="flex flex-wrap gap-1">
         {#each people as p (p.aliasId)}
           {@const done = filled(rowOf(p.aliasId))}
-          <li class="px-1.5 py-0.5 rounded border {done ? 'border-[var(--ok)] text-[var(--ok)]' : 'border-[var(--line)] ' + label}">
+          <li class="px-1.5 py-0.5 rounded-sm border {done ? 'border-[var(--ok)] text-[var(--ok)]' : 'border-[var(--line)] ' + label}">
             {done ? '✓' : '·'} {p.alias}
           </li>
         {/each}

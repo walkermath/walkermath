@@ -65,7 +65,7 @@
       <textarea
         rows="3"
         maxlength={MAX}
-        class="w-full p-2 rounded border border-[var(--line)] bg-[var(--bg)] text-sm focus:outline-none focus:border-[var(--accent)]"
+        class="w-full p-2 rounded-sm border border-[var(--line)] bg-[var(--bg)] text-sm focus:border-[var(--accent)]"
         placeholder="anything you want to remember about this part of the lesson"
         value={text}
         oninput={(e) => typed(e.currentTarget.value)}

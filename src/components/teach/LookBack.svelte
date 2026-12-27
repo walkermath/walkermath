@@ -5,6 +5,7 @@
      personal notes still in their view. Saving it leaves the deliveries as taught; undo goes back to
      them. After that, the deliveries' board writing can be culled, once the teacher confirms. -->
 <script lang="ts">
+  import { confirmDialog, notify } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import type { Page } from '../../lib/lesson/room.ts';
@@ -109,7 +110,7 @@
   }
 
   async function undo() {
-    if (!confirm('Undo the merge? Students go back to seeing each delivery as it was taught (deliveries already culled stay culled).')) return;
+    if (!(await confirmDialog('Undo the merge? Students go back to seeing each delivery as it was taught (deliveries already culled stay culled).', { confirmLabel: 'Undo the merge' }))) return;
     busy = true;
     try {
       await api(`/api/teach/lessons/${lessonId}/look-back`, { method: 'DELETE' });
@@ -146,10 +147,12 @@
     try {
       const v = await api<{ culled: number }>(`/api/teach/lessons/${lessonId}/look-back/cull`, { method: 'POST', body: { runIds: ids, confirm: true } });
       status = `Culled the board writing of ${v.culled} deliver${v.culled === 1 ? 'y' : 'ies'}.`;
+      notify(status);
       cull = {};
       await load();
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not cull.';
+      notify(error, 'bad');
     } finally {
       confirming = false;
       busy = false;
@@ -167,8 +170,8 @@
   </div>
 
   {#snippet notices()}
-    {#if error}<p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)] text-xs bg-[var(--bg-primary)]" role="alert">{error}</p>{/if}
-    {#if status}<p class="p-3 rounded border border-[var(--ok)] text-[var(--ok)] text-xs bg-[var(--bg-primary)]" role="status">{status}</p>{/if}
+    {#if error}<p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)] text-xs bg-[var(--bg-primary)]" role="alert">{error}</p>{/if}
+    {#if status}<p class="p-3 rounded-sm border border-[var(--ok)] text-[var(--ok)] text-xs bg-[var(--bg-primary)]" role="status">{status}</p>{/if}
   {/snippet}
 
   {#if loading || !runs.length}{@render notices()}{/if}
@@ -176,7 +179,7 @@
   {#if loading}
     <p class="text-xs {label}">loading...</p>
   {:else if !runs.length}
-    <p class="text-xs {label}">No finished deliveries of this lesson yet. Once you've taught it, come back to look at your boards.</p>
+    <p class="text-xs {label}">No finished deliveries yet.</p>
   {:else}
     <!-- The messages sit in the bar, so a result is seen wherever the page is scrolled to. -->
     <div class="sticky top-0 z-10 py-2 space-y-2 bg-[var(--bg-primary)]">
@@ -228,7 +231,7 @@
     {#if bestOf}
       <section class={panel}>
         <h3 class={heading}>Cull the originals</h3>
-        <p class="mt-2 text-xs {label}">
+        <p class="help-text mt-2 text-xs {label}">
           Once you're happy with the best of, you can delete the board writing of the deliveries it came from. Confirming asks once more.
         </p>
         <ul class="mt-3 space-y-1 text-xs">
@@ -246,7 +249,7 @@
           {/each}
         </ul>
         {#if confirming}
-          <div class="mt-3 p-3 rounded border border-[var(--bad)] text-xs space-y-2" role="alertdialog" aria-label="Confirm cull">
+          <div class="mt-3 p-3 rounded-sm border border-[var(--bad)] text-xs space-y-2" role="alertdialog" aria-label="Confirm cull">
             <p>
               Confirm the merge and cull the board writing of {toCull.length} deliver{toCull.length === 1 ? 'y' : 'ies'}? Their boards and ink are deleted for good and students see the
               merged version. Scores, answers and students' notes stay. This can't be undone.

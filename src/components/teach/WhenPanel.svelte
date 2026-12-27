@@ -16,6 +16,7 @@
 </script>
 
 <script lang="ts">
+  import { confirmDialog, notify, whyNot } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { clock12, clockMinutes, mmss } from '../../lib/lesson/time.ts';
@@ -92,21 +93,24 @@
           : await api<{ runs: Run[] }>(`/api/teach/lessons/${lessonId}/runs/${editing}`, { method: 'PATCH', body: draft });
       runs = res.runs;
       editing = null;
+      notify('Saved');
     } catch (e) {
       error = (e as Error).message;
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
   }
 
   async function remove(r: Run) {
-    if (!confirm(`Take this lesson off ${r.period} on ${niceDate(r.date)}?`)) return;
+    if (!(await confirmDialog(`Take this lesson off ${r.period} on ${niceDate(r.date)}?`, { confirmLabel: 'Take it off', danger: true }))) return;
     error = '';
     busy = true;
     try {
       runs = (await api<{ runs: Run[] }>(`/api/teach/lessons/${lessonId}/runs/${r.id}`, { method: 'DELETE' })).runs;
     } catch (e) {
       error = (e as Error).message;
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -120,12 +124,12 @@
       <div class="{label} mt-1 help-text">each class period that gets this lesson. picking a class fills in its bell times.</div>
     </div>
     {#if !archived && editing === null}
-      <button type="button" class={btnMain} onclick={startNew} disabled={busy || openClasses.length === 0}>[+ add a class]</button>
+      <button type="button" class={btnMain} onclick={() => (openClasses.length ? startNew() : whyNot('Make a class first.'))} disabled={busy} class:opacity-50={openClasses.length === 0}>[+ add a class]</button>
     {/if}
   </div>
 
   {#if error}
-    <p class="p-2 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>
+    <p class="p-2 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>
   {/if}
   {#if classes.length > 0 && openClasses.length === 0}
     <p class={label}>all your classes are archived. restore one under [classes].</p>
@@ -135,7 +139,7 @@
 
   {#snippet editor()}
     <form
-      class="grid gap-2 sm:grid-cols-[1fr_9rem_7rem_7rem_auto] items-end p-3 rounded border border-[var(--accent)]"
+      class="grid gap-2 sm:grid-cols-[1fr_9rem_7rem_7rem_auto] items-end p-3 rounded-sm border border-[var(--accent)]"
       onsubmit={(e) => {
         e.preventDefault();
         saveDraft();
@@ -190,7 +194,7 @@
         {#if editing === r.id}
           {@render editor()}
         {:else}
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 p-2 rounded border border-[var(--line)]">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 p-2 rounded-sm border border-[var(--line)]">
             <span class="font-bold text-sm w-40">{r.period} · {r.className}</span>
             <span class="w-28">{niceDate(r.date)}</span>
             <span class={label}>{clock12(r.startTime)} - {clock12(r.endTime)}</span>
@@ -204,7 +208,7 @@
             <span class="flex-1"></span>
             {#if r.status === 'scheduled' && editing === null}
               <button type="button" class={btn} onclick={() => startEdit(r)} disabled={busy}>[edit]</button>
-              <button type="button" class={btnDanger} onclick={() => remove(r)} disabled={busy}>[remove]</button>
+              <button type="button" class="{btnDanger} ml-auto" onclick={() => remove(r)} disabled={busy}>[remove]</button>
             {:else if r.status === 'live'}
               <span class="text-[var(--ok)] font-bold">LIVE</span>
             {/if}

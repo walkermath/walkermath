@@ -7,6 +7,7 @@
      Save checks it the way the server will (cleanQuestion), so a broken question never goes in.
      Closing with unsaved changes asks first; switching kind warns before it drops a key. -->
 <script lang="ts">
+  import { confirmDialog, showUndo } from '../../lib/dialogs.ts';
   import {
     KEYLESS_KINDS,
     QUESTION_KINDS,
@@ -62,18 +63,17 @@
   const hasKey = (q: Question) => (q.answer.trim().startsWith('[') ? parseList(q.answer).some((k) => k.trim()) : q.answer.trim() !== '');
   function switchKind(kind: QuestionKind) {
     if (!draft || kind === draft.kind) return;
-    if (hasKey(draft) && !confirm(`Switching to ${QUESTION_KINDS[kind].label} clears this question's answer key. Switch anyway?`)) {
-      // put the select back
-      draft = { ...draft };
-      return;
-    }
+    const before = draft;
+    const hadKey = hasKey(draft);
     const fresh = newQuestion(kind);
     draft = { ...fresh, id: draft.id, text: draft.text };
     tries = {};
+    // Reversible: the toast restores the old question, answer key included.
+    if (hadKey) showUndo('Answer key cleared.', () => { draft = before; });
   }
 
-  function close() {
-    if ((dirty || (!question && draft && (draft.text.trim() || hasKey(draft)))) && !confirm('Close without saving this question?')) return;
+  async function close() {
+    if ((dirty || (!question && draft && (draft.text.trim() || hasKey(draft)))) && !(await confirmDialog('Close without saving this question? Your changes will be lost.', { confirmLabel: 'Close without saving', cancelLabel: 'Keep editing', danger: true }))) return;
     onclose();
   }
 
@@ -159,7 +159,7 @@
   <!-- Drag the left edge to resize (arrow keys work too). Hidden when the panel is full screen. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div
-    class="hidden md:block absolute inset-y-0 left-0 z-20 w-2 cursor-col-resize touch-none hover:bg-[var(--accent)]/40 focus-visible:bg-[var(--accent)]/40 focus:outline-none {dragging
+    class="hidden md:block absolute inset-y-0 left-0 z-20 w-2 cursor-col-resize touch-none hover:bg-[var(--accent)]/40 focus-visible:bg-[var(--accent)]/40 {dragging
       ? 'bg-[var(--accent)]/40'
       : ''}"
     role="separator"
@@ -179,7 +179,7 @@
   <div class="@container flex-1 min-w-0 overflow-y-auto">
     <div class="sticky top-0 z-10 flex items-center gap-2 px-4 py-3 border-b border-[var(--line)] bg-[var(--bg-surface)]">
       <div class="{heading} flex-1">// {question ? `question ${number}` : 'new question'}{draft ? ` · ${QUESTION_KINDS[draft.kind].label}` : ''}</div>
-      {#if draft}<button type="button" class={btnMain} onclick={save}>[save]</button>{/if}
+      {#if draft}{#if dirty}<span class="text-xs text-[var(--warn)]">unsaved</span>{/if}<button type="button" class={btnMain} onclick={save}>[save]</button>{/if}
       <button type="button" class={btn} onclick={close}>[close]</button>
     </div>
 
@@ -191,7 +191,7 @@
           {#each kinds as k}
             <button
               type="button"
-              class="text-left p-3 rounded border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer space-y-1"
+              class="text-left p-3 rounded-sm border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer space-y-1"
               onclick={() => pick(k)}
             >
               <div class="font-bold text-sm">{QUESTION_KINDS[k].label}</div>
@@ -235,7 +235,7 @@
 
           <div class="space-y-2 min-w-0">
             <div class={heading}>// what students see</div>
-            <div class="p-2 rounded border border-dashed border-[var(--line)]">
+            <div class="p-2 rounded-sm border border-dashed border-[var(--line)]">
               {#if preview}
                 {#key draft.kind}
                   <LiveModule module={preview} answers={tries} editable={true} quiet {marks} onanswer={(a) => (tries = a)} />

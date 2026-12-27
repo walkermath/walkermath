@@ -3,6 +3,7 @@
      automatic ones worked out from the calendar and the scoring list (never stored): lessons to
      score, school days next week with nothing scheduled, and a lesson longer than its period. -->
 <script lang="ts">
+  import { notify, pulseActive } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import { btnMain, field, heading, label, panel } from './ui.ts';
@@ -35,8 +36,10 @@
     error = '';
     try {
       todos = (await task()).todos;
+      pulseActive();
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not save that.';
+      notify(error, 'bad');
     } finally {
       busy = false;
     }

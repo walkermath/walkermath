@@ -119,7 +119,7 @@
 </script>
 
 <section class="space-y-4 text-xs">
-  {#if error}<p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>{/if}
+  {#if error}<p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>{/if}
 
   <div class="flex flex-wrap justify-between items-center gap-2">
     <h2 class={heading}>// my lessons ({shown.length})</h2>
@@ -173,7 +173,7 @@
           {#if l.units?.length}
             <div class="flex flex-wrap gap-1">
               {#each l.units as u (u.unitId)}
-                <span class="px-1 rounded border border-[var(--line)] {label}" title="{u.courseTitle} › {u.unitTitle}">{u.unitTitle}{u.floating ? ' (extra)' : ''}</span>
+                <span class="px-1 rounded-sm border border-[var(--line)] {label}" title="{u.courseTitle} › {u.unitTitle}">{u.unitTitle}{u.floating ? ' (extra)' : ''}</span>
               {/each}
             </div>
           {/if}

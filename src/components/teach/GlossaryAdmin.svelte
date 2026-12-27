@@ -3,6 +3,7 @@
      changed term shows up for students within a few minutes; no deploy. Teachers add their own
      per-lesson terms from the lesson builder; those win over this list for that lesson. -->
 <script lang="ts">
+  import { confirmDialog, notify, pulseActive } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.ts';
   import { siteGlossaryRev, useSiteGlossary } from '../../lib/glossaryStore.svelte.ts';
@@ -35,8 +36,10 @@
     busy = true;
     try {
       await task();
+      pulseActive();
     } catch (e) {
       error = (e as Error).message;
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -77,7 +80,7 @@
 
   const remove = (t: Row) =>
     run(async () => {
-      if (!confirm(`Delete "${t.term}"? It stops being underlined everywhere. Lessons with their own definition of it are not affected.`)) return;
+      if (!(await confirmDialog(`Delete "${t.term}"? It stops being underlined everywhere. Lessons with their own definition of it are not affected.`, { confirmLabel: 'Delete term', danger: true }))) return;
       await api(`/api/teach/admin/glossary?id=${encodeURIComponent(t.id)}`, { method: 'DELETE' });
       if (editId === t.id) clear();
       await load();
@@ -86,7 +89,7 @@
 
 <div class="space-y-6 text-xs">
   {#if error}
-    <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>
+    <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>
   {/if}
 
   <form
@@ -121,7 +124,7 @@
     <div class="flex flex-wrap items-center gap-3">
       <button type="submit" class={btnMain} disabled={busy}>[{editId ? 'save' : 'add'}]</button>
       {#if editId}<button type="button" class={btn} onclick={clear} disabled={busy}>[cancel]</button>{/if}
-      <span class={label}>// the term's id comes from its words and can't change, so lessons keep working.</span>
+      <span class="help-text {label}">// the term's id comes from its words and can't change, so lessons keep working.</span>
     </div>
   </form>
 
@@ -149,7 +152,7 @@
                 </div>
                 <div class="flex gap-2 shrink-0">
                   <button type="button" class={btn} onclick={() => edit(t)} disabled={busy}>[edit]</button>
-                  <button type="button" class={btnDanger} onclick={() => remove(t)} disabled={busy}>[delete]</button>
+                  <button type="button" class="{btnDanger} ml-auto" onclick={() => remove(t)} disabled={busy}>[delete]</button>
                 </div>
               </li>
             {/each}

@@ -31,13 +31,13 @@ const topics = Array.from(new Set(challenges.map((c) => c.data.topic))).sort();
         <button
           data-tab-target="challenges"
           id="tab-btn-challenges"
-          class="tab-btn px-3 py-1.5 rounded border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold transition-colors cursor-pointer"
+          class="tab-btn px-3 py-1.5 rounded-sm border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-surface)] font-bold transition-colors cursor-pointer"
         >
           [challenges (<span id="challenge-count">{challenges.length}</span>)]
         </button>
         <button
           data-tab-target="leaderboards"
-          class="tab-btn px-3 py-1.5 rounded border border-[var(--border-color)] text-[var(--text-muted)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+          class="tab-btn px-3 py-1.5 rounded-sm border border-[var(--border-color)] text-[var(--text-muted)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
         >
           [leaderboards]
         </button>
@@ -49,7 +49,7 @@ const topics = Array.from(new Set(challenges.map((c) => c.data.topic))).sort();
           <span class="text-[var(--text-muted)]">// type:</span>
           <select
             id="topic-filter"
-            class="px-2.5 py-1.5 rounded border border-[var(--border-color)] bg-[var(--bg-surface)] text-xs text-[var(--text-main)] hover:bg-black/40 focus:outline-none focus:border-[var(--accent)] transition-colors cursor-pointer"
+            class="px-2.5 py-1.5 rounded-sm border border-[var(--border-color)] bg-[var(--bg-surface)] text-xs text-[var(--text-main)] hover:bg-black/40 focus:border-[var(--accent)] transition-colors cursor-pointer"
           >
             <option value="ALL" class="bg-[var(--bg-surface)] text-white">all ({challenges.length})</option>
             {topics.map((topic) => {
@@ -119,7 +119,7 @@ const topics = Array.from(new Set(challenges.map((c) => c.data.topic))).sort();
       <span><a href="/">walkermath.com</a></span>
       <a 
         href="/contact" 
-        class="border border-[var(--border-color)] bg-[var(--bg-surface)] px-3 py-1.5 rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors font-bold"
+        class="border border-[var(--border-color)] bg-[var(--bg-surface)] px-3 py-1.5 rounded-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors font-bold"
       >
         [contact]
       </a>

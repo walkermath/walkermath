@@ -71,7 +71,7 @@
   const showTools = $derived(!disabled && (!compact || focused));
 
   const field =
-    'w-full p-2 rounded border border-[var(--line)] bg-[var(--bg)] text-sm font-mono focus:outline-none focus:border-[var(--accent)] disabled:opacity-80 disabled:cursor-not-allowed';
+    'w-full p-2 rounded-sm border border-[var(--line)] bg-[var(--bg)] text-sm font-mono focus:border-[var(--accent)] disabled:opacity-80 disabled:cursor-not-allowed';
 </script>
 
 <div class="space-y-1" onfocusin={() => (focused = true)} onfocusout={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && (focused = false)}>
@@ -95,7 +95,7 @@
       {#each KEYS as [label, text, at]}
         <button
           type="button"
-          class="min-w-8 px-1.5 py-0.5 rounded border border-[var(--line)] text-sm hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+          class="min-w-8 px-1.5 py-0.5 rounded-sm border border-[var(--line)] text-sm hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
           onpointerdown={(e) => e.preventDefault()}
           onclick={() => insert(text, at)}
           title="type {text.trim()}"

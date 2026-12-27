@@ -80,7 +80,7 @@
 </script>
 
 <div
-  class="relative w-full aspect-video overflow-hidden bg-[var(--bg-surface)] {framed ? 'rounded border border-[var(--line)]' : ''}"
+  class="relative w-full aspect-video overflow-hidden bg-[var(--bg-surface)] {framed ? 'rounded-sm border border-[var(--line)]' : ''}"
   bind:clientWidth={width}
 >
   <div

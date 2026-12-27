@@ -231,7 +231,7 @@
     <div class="flex flex-wrap items-center gap-2">
       <span class={label}>periods:</span>
       {#each runs as r (r.id)}
-        <label class="flex items-center gap-1 px-2 py-1 rounded border {shown.has(r.id) ? 'border-[var(--accent)]' : 'border-[var(--line)]'} cursor-pointer">
+        <label class="flex items-center gap-1 px-2 py-1 rounded-sm border {shown.has(r.id) ? 'border-[var(--accent)]' : 'border-[var(--line)]'} cursor-pointer">
           <input
             type="checkbox"
             checked={shown.has(r.id)}
@@ -308,7 +308,7 @@
             {#if q.kind === 'long'}
               {@const list = answersTo(m.id, q).filter((a) => !ungradedOnly || ungraded(a))}
               {@const waiting = answersTo(m.id, q).filter((a) => a.grade?.source === 'llm')}
-              {#if q.rubric}<p class="text-xs p-2 rounded bg-[var(--bg-primary)]"><span class={label}>rubric:</span> {q.rubric}</p>{/if}
+              {#if q.rubric}<p class="text-xs p-2 rounded-sm bg-[var(--bg-primary)]"><span class={label}>rubric:</span> {q.rubric}</p>{/if}
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 {#if ai.available}
                   <button type="button" class={btn} disabled={suggesting !== null || !ungradedIn(m.id, q)} onclick={() => suggest(m.id, q)}>
@@ -323,7 +323,7 @@
               </div>
               {#if !list.length}<p class={label}>// {ungradedOnly ? 'everything here is scored.' : 'no answers.'}</p>{/if}
               {#each list as a (a.runId + a.aliasId)}
-                <div class="grid gap-2 md:grid-cols-[1fr_16rem] p-2 rounded border {ungraded(a) ? 'border-[var(--warn)]' : 'border-[var(--line)]'}">
+                <div class="grid gap-2 md:grid-cols-[1fr_16rem] p-2 rounded-sm border {ungraded(a) ? 'border-[var(--warn)]' : 'border-[var(--line)]'}">
                   <div class="min-w-0">
                     <div class="text-xs {label}">{a.alias} · {a.period}</div>
                     <p class="whitespace-pre-wrap break-words">{a.answer}</p>
@@ -371,7 +371,7 @@
                 {#each gs as g (g.key)}
                   {@const given = g.list.filter((a) => a.grade)}
                   {@const allSame = given.length === g.list.length && given.every((a) => a.grade?.score === given[0].grade?.score)}
-                  <div class="p-2 rounded border border-[var(--line)] space-y-1">
+                  <div class="p-2 rounded-sm border border-[var(--line)] space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="w-5 {g.auto === 'right' ? 'text-[var(--ok)]' : g.auto === 'partial' ? 'text-[var(--warn)]' : 'text-[var(--bad)]'}">{MARK[g.auto] ?? '·'}</span>
                       <span class="font-mono break-all flex-1 min-w-0">{g.shown}</span>

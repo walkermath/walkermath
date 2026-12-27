@@ -5,6 +5,7 @@
      The same list is used wherever questions go: prompts (Bellwork, Check-in, Exit ticket) and
      Active Feedback (`keyless`). -->
 <script lang="ts">
+  import { showUndo } from '../../lib/dialogs.ts';
   import { QUESTION_KINDS, keyText, questionTags, type Question } from '../../lib/questions/index.ts';
   import { label } from '../teach/ui.ts';
   import QuestionPanel from './QuestionPanel.svelte';
@@ -39,8 +40,9 @@
   }
   function remove(i: number) {
     const q = questions[i];
-    if ((q.text.trim() || q.answer) && !confirm(`Delete question ${i + 1}?`)) return;
     questions.splice(i, 1);
+    // Reversible, so no confirm: an Undo toast puts it back (only worth offering if it had content).
+    if (q.text.trim() || q.answer) showUndo(`Question ${i + 1} deleted.`, () => questions.splice(Math.min(i, questions.length), 0, q));
   }
   function drop(to: number) {
     if (dragFrom !== null) move(dragFrom, to > dragFrom ? to - 1 : to);
@@ -67,7 +69,7 @@
       {#if dropAt === at}<div class="flex-1 h-0.5 bg-[var(--accent)]"></div>{/if}
       <button
         type="button"
-        class="{end ? 'px-3 py-1.5 rounded border border-[var(--line)]' : 'text-[10px]'} hover:text-[var(--accent)] hover:border-[var(--accent)] cursor-pointer whitespace-nowrap"
+        class="{end ? 'px-3 py-1.5 rounded-sm border border-[var(--line)]' : 'text-[10px]'} hover:text-[var(--accent)] hover:border-[var(--accent)] cursor-pointer whitespace-nowrap"
         onclick={() => (open = { index: at, isNew: true })}
         aria-label={end ? 'Add a question' : `Add a question before question ${at + 1}`}
       >[+ question]</button>
@@ -80,7 +82,7 @@
   {#each questions as q, qi (q.id)}
     {#if qi > 0}{@render adder(qi, false)}{/if}
     <div
-      class="group flex gap-2 items-start p-2 rounded border bg-[var(--bg-surface)] {dragFrom === qi ? 'opacity-50' : ''} border-[var(--line)] hover:border-[var(--accent)]"
+      class="group flex gap-2 items-start p-2 rounded-sm border bg-[var(--bg-surface)] {dragFrom === qi ? 'opacity-50' : ''} border-[var(--line)] hover:border-[var(--accent)]"
       draggable="true"
       role="listitem"
       ondragstart={(e) => {
@@ -106,8 +108,8 @@
         <div class="flex flex-wrap items-baseline gap-x-2">
           <span class="font-bold">Q{qi + 1}</span>
           <span class={label}>{QUESTION_KINDS[q.kind]?.label ?? q.kind}</span>
-          {#each questionTags(q) as t}<span class="{label} border border-[var(--line)] rounded px-1">{t}</span>{/each}
-          {#if (q.points ?? 1) !== 1}<span class="{label} border border-[var(--line)] rounded px-1">{q.points} points</span>{/if}
+          {#each questionTags(q) as t}<span class="{label} border border-[var(--line)] rounded-sm px-1">{t}</span>{/each}
+          {#if (q.points ?? 1) !== 1}<span class="{label} border border-[var(--line)] rounded-sm px-1">{q.points} points</span>{/if}
         </div>
         <div class="truncate">{clip(plain(q.text), 140) || '(no question text yet)'}</div>
         {#if !keyless}

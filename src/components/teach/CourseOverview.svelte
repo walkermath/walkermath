@@ -2,6 +2,7 @@
 <!-- A course (/teach/courses?course=ID): its units linked in order (drag or [up]/[down]), course
      documents, the classes following it, and its switches: active, and students can see it. -->
 <script lang="ts">
+  import { confirmDialog, notify, pulseActive } from '../../lib/dialogs.ts';
   import { onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.ts';
   import DocumentsPanel from './DocumentsPanel.svelte';
@@ -43,8 +44,10 @@
     error = '';
     try {
       await task();
+      pulseActive();
     } catch (e) {
       error = e instanceof ApiError ? e.message : 'Could not save that.';
+      notify(error, 'bad');
     } finally {
       busy = false;
     }
@@ -70,7 +73,7 @@
 
   const remove = () =>
     act(async () => {
-      if (!view || !confirm(`Delete the course "${view.course.title}" and its units and documents?\n\nIts lessons stay in your library.`)) return;
+      if (!view || !(await confirmDialog(`Delete the course "${view.course.title}" and its units and documents?\n\nIts lessons stay in your library.`, { confirmLabel: 'Delete course', danger: true }))) return;
       await api(`/api/teach/courses/${courseId}`, { method: 'DELETE' });
       location.href = '/teach/courses';
     });
@@ -81,7 +84,7 @@
   <span class="text-[var(--text-primary)] font-bold">{view?.course.title ?? '…'}</span>
 </nav>
 
-{#if error}<p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)]">{error}</p>{/if}
+{#if error}<p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)]">{error}</p>{/if}
 
 {#if view}
   <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] items-start">
@@ -180,7 +183,7 @@
       {/if}
 
       <div class="pt-2">
-        <button type="button" class={btnDanger} disabled={busy} onclick={remove}>[delete course]</button>
+        <button type="button" class="{btnDanger} ml-auto" disabled={busy} onclick={remove}>[delete course]</button>
         <a class="{btn} ml-2" href="/teach/lessons?course={courseId}">[its lessons in the library]</a>
       </div>
     </div>

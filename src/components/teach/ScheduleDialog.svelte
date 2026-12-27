@@ -107,7 +107,7 @@
         {#each classes as c (c.id)}
           <button
             type="button"
-            class="px-2 py-1 rounded border cursor-pointer {classId === c.id ? 'border-[var(--accent)] text-[var(--accent)] font-bold' : 'border-[var(--line)] hover:border-[var(--accent)]'}"
+            class="px-2 py-1 rounded-sm border cursor-pointer {classId === c.id ? 'border-[var(--accent)] text-[var(--accent)] font-bold' : 'border-[var(--line)] hover:border-[var(--accent)]'}"
             onclick={() => (classId = c.id)}>{c.period} · {c.name}</button
           >
         {/each}
@@ -123,7 +123,7 @@
           <ul class="space-y-1">
             {#each suggestions as s (s.lessonId)}
               <li>
-                <label class="flex items-baseline gap-2 p-2 rounded border cursor-pointer {lessonId === s.lessonId ? 'border-[var(--accent)]' : 'border-[var(--line)] hover:border-[var(--accent)]'}">
+                <label class="flex items-baseline gap-2 p-2 rounded-sm border cursor-pointer {lessonId === s.lessonId ? 'border-[var(--accent)]' : 'border-[var(--line)] hover:border-[var(--accent)]'}">
                   <input type="radio" name="pick" value={s.lessonId} bind:group={lessonId} />
                   <span class="flex-1 min-w-0">
                     <span class="font-bold">{s.title}</span>
@@ -144,7 +144,7 @@
           <ul class="space-y-1">
             {#each found as l (l.id)}
               <li>
-                <label class="flex items-baseline gap-2 p-1.5 rounded border cursor-pointer {lessonId === l.id ? 'border-[var(--accent)]' : 'border-[var(--line)] hover:border-[var(--accent)]'}">
+                <label class="flex items-baseline gap-2 p-1.5 rounded-sm border cursor-pointer {lessonId === l.id ? 'border-[var(--accent)]' : 'border-[var(--line)] hover:border-[var(--accent)]'}">
                   <input type="radio" name="pick" value={l.id} bind:group={lessonId} />
                   <span class="font-bold">{l.title}</span>
                   {#if l.topic}<span class={label}>{l.topic}</span>{/if}

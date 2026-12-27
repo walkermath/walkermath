@@ -35,7 +35,7 @@
   {:else if !loaded}
     <p class={label}>loading...</p>
   {:else if !items.length}
-    <p class={label}>// nothing waiting. long answers to score and scores to release show up here once a lesson ends.</p>
+    <p class={label}>// nothing waiting.</p>
   {:else}
     <ul class="divide-y divide-[var(--line)]">
       {#each items as t (t.lessonId)}

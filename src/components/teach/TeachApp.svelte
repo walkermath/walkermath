@@ -147,7 +147,7 @@
       <div class="text-xs text-right space-y-1">
         <div class="text-[var(--text-muted)]">
           {teacher.email}
-          {#if teacher.sandbox}<span class="ml-2 px-1.5 py-0.5 rounded border border-[var(--warn)] text-[var(--warn)] font-bold">SANDBOX</span>{/if}
+          {#if teacher.sandbox}<span class="ml-2 px-1.5 py-0.5 rounded-sm border border-[var(--warn)] text-[var(--warn)] font-bold">SANDBOX</span>{/if}
         </div>
         <button type="button" onclick={signOut} class="hover:text-[var(--accent)] cursor-pointer">[sign out]</button>
       </div>
@@ -155,17 +155,17 @@
   </header>
 
   {#if notice}
-    <p class="p-3 rounded border border-[var(--warn)] text-[var(--warn)] text-xs">{notice}</p>
+    <p class="p-3 rounded-sm border border-[var(--warn)] text-[var(--warn)] text-xs">{notice}</p>
   {/if}
   {#if error}
-    <p class="p-3 rounded border border-[var(--bad)] text-[var(--bad)] text-xs">{error}</p>
+    <p class="p-3 rounded-sm border border-[var(--bad)] text-[var(--bad)] text-xs">{error}</p>
   {/if}
 
   {#if loading}
     <p class="text-xs text-[var(--text-muted)]">loading...</p>
   {:else if teacher}
     {#if teacher.sandbox}
-      <p class="p-3 rounded border border-[var(--warn)] text-xs text-[var(--text-muted)]">
+      <p class="p-3 rounded-sm border border-[var(--warn)] text-xs text-[var(--text-muted)]">
         // sandbox account: classes here show a TEST banner to anyone who joins. use your school account for real classes.
       </p>
     {/if}
@@ -210,7 +210,7 @@
       <p class="text-sm">Sign in with the Google account on the teacher list.</p>
       <a
         href="/api/auth/google/start"
-        class="inline-block px-4 py-2 rounded border border-[var(--accent)] text-[var(--accent)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors"
+        class="inline-block px-4 py-2 rounded-sm border border-[var(--accent)] text-[var(--accent)] font-bold hover:bg-[var(--accent)] hover:text-[var(--bg-surface)] transition-colors"
       >[sign in with Google]</a>
       <p class="text-xs text-[var(--text-muted)]">Students: go to <a href="/class" class="underline">/class</a> instead.</p>
     </section>
