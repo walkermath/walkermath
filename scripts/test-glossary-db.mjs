@@ -7,17 +7,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { GLOSSARY_SEED } from '../src/lib/glossarySeed.ts';
 import * as publicRoute from '../functions/api/glossary.js';
 import * as adminRoute from '../functions/api/teach/admin/glossary.js';
 import { MAX_GLOSSARY_TERMS, cleanGlossaryInput } from '../src/lib/server/glossary.ts';
 
-const repo = new URL('..', import.meta.url).pathname;
+// fileURLToPath, not URL.pathname: on Windows the latter gives "/C:/..." and breaks the path.
+const repo = fileURLToPath(new URL('..', import.meta.url));
 
 function makeD1() {
   const sql = new DatabaseSync(':memory:');
-  for (const f of readdirSync(`${repo}migrations`).filter((f) => f.endsWith('.sql')).sort()) {
-    sql.exec(readFileSync(`${repo}migrations/${f}`, 'utf8'));
+  for (const f of readdirSync(join(repo, 'migrations')).filter((f) => f.endsWith('.sql')).sort()) {
+    sql.exec(readFileSync(join(repo, 'migrations', f), 'utf8'));
   }
   const stmt = (text, args = []) => ({
     bind: (...a) => stmt(text, a),
@@ -49,7 +52,7 @@ test('migration 0022 seeds exactly the starting list, and is safe to run twice',
     assert.deepEqual(JSON.parse(r.also_json), e.also ?? []);
   }
   env.DB.sql.prepare("UPDATE glossary_terms SET def = 'edited' WHERE id = 'slope'").run();
-  env.DB.sql.exec(readFileSync(`${repo}migrations/0022_glossary.sql`, 'utf8'));
+  env.DB.sql.exec(readFileSync(join(repo, 'migrations', '0022_glossary.sql'), 'utf8'));
   assert.equal(env.DB.sql.prepare('SELECT COUNT(*) n FROM glossary_terms').get().n, GLOSSARY_SEED.length);
   assert.equal(env.DB.sql.prepare("SELECT def FROM glossary_terms WHERE id = 'slope'").get().def, 'edited', 're-run keeps edits');
 });
